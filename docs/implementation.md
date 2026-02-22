@@ -23,6 +23,7 @@ A static web application for loan portfolio investment analysis with three core 
 ### Local Development
 
 ```bash
+cd frontend
 npm install        # Install dependencies
 npm run dev        # Start dev server with hot reload (http://localhost:5173)
 npm run test       # Run unit tests
@@ -61,7 +62,7 @@ GitHub Actions builds and deploys on push to main. This avoids merge conflicts w
 
 ### GitHub Actions Workflow
 
-**File:** `.github/workflows/deploy.yml`
+**File:** `.github/workflows/deploy-pages.yml`
 
 ```yaml
 name: Deploy to Cloudflare Pages
@@ -83,11 +84,14 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
+        working-directory: frontend
         run: npm ci
 
       - name: Build
+        working-directory: frontend
         run: npm run build
 
       - name: Deploy to Cloudflare Pages
@@ -95,7 +99,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=lending-prototype
+          command: pages deploy frontend/dist --project-name=lending-prototype
 ```
 
 ### Cloudflare Setup
@@ -122,78 +126,72 @@ dist/
 
 ```
 lending-prototype/
-├── src/
-│   ├── main.tsx                 # Entry point
-│   ├── App.tsx                  # Root component with routing
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── Header.tsx
-│   │   │   ├── Sidebar.tsx
-│   │   │   └── Layout.tsx
-│   │   ├── analytics/           # Part 1 components
-│   │   │   ├── PortfolioSummary.tsx
-│   │   │   ├── StratificationTable.tsx
-│   │   │   ├── VintagePerformanceChart.tsx
-│   │   │   ├── CreditMetricsCard.tsx
-│   │   │   ├── RollRateMatrix.tsx
-│   │   │   ├── GeographicHeatmap.tsx
-│   │   │   └── InsightsPanel.tsx
-│   │   ├── cashflow/            # Part 2 components
-│   │   │   ├── CashFlowProjection.tsx
-│   │   │   ├── ProjectionInputs.tsx
-│   │   │   ├── CashFlowChart.tsx
-│   │   │   ├── IRRGauge.tsx
-│   │   │   └── CashFlowTable.tsx
-│   │   └── scenarios/           # Part 3 components
-│   │       ├── ScenarioManager.tsx
-│   │       ├── ScenarioComparison.tsx
-│   │       ├── ScenarioEditor.tsx
-│   │       └── SensitivityHeatmap.tsx
-│   ├── lib/
-│   │   ├── calculations/
-│   │   │   ├── cashflow.ts      # Cash flow projection math
-│   │   │   ├── irr.ts           # IRR solver (bisection method)
-│   │   │   └── metrics.ts       # Metric calculations
-│   │   ├── data/
-│   │   │   └── loader.ts        # Load pre-computed JSON
-│   │   └── types/
-│   │       └── index.ts         # TypeScript interfaces
-│   ├── data/                    # Pre-computed JSON (from ETL)
-│   │   ├── summary.json
-│   │   ├── stratifications/
-│   │   │   ├── by-grade.json
-│   │   │   ├── by-term.json
-│   │   │   ├── by-purpose.json
-│   │   │   ├── by-state.json
-│   │   │   └── by-vintage.json
-│   │   ├── performance/
-│   │   │   ├── vintage-curves.json
-│   │   │   └── roll-rates.json
-│   │   ├── credit-metrics.json
-│   │   ├── insights.json
-│   │   └── base-assumptions.json
-│   └── styles/
-│       └── globals.css
-├── etl/                         # One-time data processing
+├── frontend/                        # Static site (React + Vite)
+│   ├── src/
+│   │   ├── main.tsx                 # Entry point
+│   │   ├── App.tsx                  # Root component with routing
+│   │   ├── components/
+│   │   │   ├── layout/
+│   │   │   │   ├── Header.tsx
+│   │   │   │   ├── Sidebar.tsx
+│   │   │   │   └── Layout.tsx
+│   │   │   ├── analytics/           # Part 1 components
+│   │   │   │   ├── PortfolioSummary.tsx
+│   │   │   │   ├── StratificationTable.tsx
+│   │   │   │   ├── VintagePerformanceChart.tsx
+│   │   │   │   ├── CreditMetricsCard.tsx
+│   │   │   │   ├── RollRateMatrix.tsx
+│   │   │   │   ├── GeographicHeatmap.tsx
+│   │   │   │   └── InsightsPanel.tsx
+│   │   │   ├── cashflow/            # Part 2 components
+│   │   │   │   ├── CashFlowProjection.tsx
+│   │   │   │   ├── ProjectionInputs.tsx
+│   │   │   │   ├── CashFlowChart.tsx
+│   │   │   │   ├── IRRGauge.tsx
+│   │   │   │   └── CashFlowTable.tsx
+│   │   │   └── scenarios/           # Part 3 components
+│   │   │       ├── ScenarioManager.tsx
+│   │   │       ├── ScenarioComparison.tsx
+│   │   │       ├── ScenarioEditor.tsx
+│   │   │       └── SensitivityHeatmap.tsx
+│   │   ├── lib/
+│   │   │   ├── calculations/
+│   │   │   │   ├── cashflow.ts      # Cash flow projection math
+│   │   │   │   ├── irr.ts           # IRR solver (bisection method)
+│   │   │   │   └── metrics.ts       # Metric calculations
+│   │   │   ├── data/
+│   │   │   │   └── loader.ts        # Load pre-computed JSON
+│   │   │   └── types/
+│   │   │       └── index.ts         # TypeScript interfaces
+│   │   └── data/                    # Pre-computed JSON (from ETL)
+│   │       ├── summary.json
+│   │       ├── stratifications/
+│   │       │   ├── by-grade.json
+│   │       │   ├── by-term.json
+│   │       │   ├── by-purpose.json
+│   │       │   ├── by-state.json
+│   │       │   └── by-vintage.json
+│   │       ├── performance/
+│   │       │   ├── vintage-curves.json
+│   │       │   └── roll-rates.json
+│   │       ├── credit-metrics.json
+│   │       ├── insights.json
+│   │       └── base-assumptions.json
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   └── tailwind.config.js
+├── etl/                             # One-time data processing
 │   ├── requirements.txt
-│   ├── download.py              # Download from Kaggle
-│   ├── etl.py                   # Transform CSV → JSON
+│   ├── download.py                  # Download from Kaggle
+│   ├── etl.py                       # Transform CSV → JSON
 │   └── README.md
-├── public/
-│   └── favicon.ico
-├── tests/
-│   ├── calculations/
-│   │   ├── cashflow.test.ts
-│   │   └── irr.test.ts
-│   └── components/
-│       └── ...
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── tailwind.config.js
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml         # Cloudflare Pages deploy
 └── docs/
-    ├── coding_project.md        # Original spec
+    ├── coding_project.md            # Original spec
     ├── implementation.md        # This file
     └── writeup.md               # Deliverable writeup
 ```

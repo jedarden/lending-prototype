@@ -20,6 +20,9 @@ node_modules/
 out/
 .cache/
 
+# frontend/dist/ is built in CI, not committed
+# (avoids merge conflicts with multiple agents)
+
 # IDE
 .vscode/
 .idea/
