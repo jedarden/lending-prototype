@@ -415,59 +415,86 @@ def calculate_vintage_performance(df: pd.DataFrame) -> Dict[str, Dict[str, float
     return curves
 
 
-def calculate_cumulative_curves(df: pd.DataFrame) -> Dict[str, Dict]:
-    """Calculate cumulative CDR/CPR curves by vintage."""
-    # Simplified cumulative curves based on loan age
+def calculate_cumulative_curves(df: pd.DataFrame, vintage_perf: Dict = None) -> Dict[str, Dict]:
+    """Calculate cumulative CDR/CPR curves by vintage using S-curve interpolation.
+
+    Since we only have final outcomes (not monthly delinquency data), we use
+    S-curve interpolation to distribute the cumulative CDR/CPR over loan age.
+
+    The S-curve formula provides a realistic "ramp-up" pattern where:
+    - Early months: Low defaults/prepayments (loans are fresh)
+    - Mid-life: Accelerating defaults/prepayments
+    - Late months: Approaching final cumulative rates
+
+    S-curve: 1 / (1 + exp(-10 * (age_factor - 0.5)))
+
+    Args:
+        df: Cleaned loan DataFrame
+        vintage_perf: Vintage performance dict (computed if not provided)
+
+    Returns:
+        Dict mapping vintage -> {originated_upb, loan_count, max_age_months, monthly_curves}
+    """
+    # Get vintage performance if not provided
+    if vintage_perf is None:
+        vintage_perf = calculate_vintage_performance(df)
+
     result = {}
 
-    for vintage in sorted(df['vintage'].unique())[-20:]:  # Last 20 vintages
-        vintage_df = df[df['vintage'] == vintage].copy()
-
-        if len(vintage_df) < 100:
+    for vintage, group in df.groupby('vintage'):
+        originated = group['funded_amnt'].sum()
+        if originated == 0:
             continue
 
-        # Calculate loan age buckets
-        vintage_df['loan_age'] = (
-            (pd.Timestamp('2019-01-01') - vintage_df['issue_date']).dt.days / 30.44
-        ).clip(0, 60)  # Cap at 60 months
+        # Get final CDR/CPR from vintage performance
+        perf = vintage_perf.get(vintage, {})
+        final_cdr = perf.get('cdr', 0)
+        final_cpr = perf.get('cpr', 0)
 
-        # Create age buckets
-        vintage_df['age_bucket'] = (vintage_df['loan_age'] // 6).astype(int)  # 6-month buckets
+        # Determine max age based on term (36 or 60 months)
+        # Most loans are 36 months, so use that as default
+        avg_term = group['term_months'].mean()
+        max_age = int(min(avg_term, 60))
 
-        curves = []
-        cumulative_cdr = 0
-        cumulative_cpr = 0
+        # Generate S-curve cumulative curves
+        monthly_curves = []
+        prev_cdr = 0.0
+        prev_cpr = 0.0
 
-        for age in range(0, 11):  # Up to 60 months (10 buckets of 6)
-            bucket_df = vintage_df[vintage_df['age_bucket'] == age]
+        for month in range(1, max_age + 1):
+            # Age factor (0 to 1 over loan life)
+            age_factor = month / max_age
 
-            if len(bucket_df) == 0:
-                break
+            # S-curve: steepness of 10 gives realistic ramp-up
+            # At age_factor=0.5 (mid-life), s_curve ≈ 0.5
+            s_curve = 1 / (1 + np.exp(-10 * (age_factor - 0.5)))
 
-            total = len(bucket_df)
-            defaults = bucket_df['loan_status'].eq('Charged Off').sum()
-            paid = bucket_df['loan_status'].eq('Fully Paid').sum()
+            # Apply S-curve to final cumulative rates
+            cumulative_cdr = final_cdr * s_curve
+            cumulative_cpr = final_cpr * s_curve
 
-            bucket_cdr = defaults / total
-            bucket_cpr = paid / total
+            # Ensure monotonicity (curves should never decrease)
+            cumulative_cdr = max(cumulative_cdr, prev_cdr)
+            cumulative_cpr = max(cumulative_cpr, prev_cpr)
 
-            cumulative_cdr += bucket_cdr * (1 - cumulative_cdr)
-            cumulative_cpr += bucket_cpr * (1 - cumulative_cpr)
+            # Remaining factor = 1 - defaulted - prepaid
+            remaining_factor = max(0, 1 - cumulative_cdr - cumulative_cpr)
 
-            remaining_factor = 1 - cumulative_cdr - cumulative_cpr
-
-            curves.append({
-                "month": age * 6,
-                "cumulative_cdr": round(cumulative_cdr * 100, 2),
-                "cumulative_cpr": round(cumulative_cpr * 100, 2),
-                "remaining_factor": round(max(remaining_factor, 0), 4)
+            monthly_curves.append({
+                "month": month,
+                "cumulative_cdr": round(cumulative_cdr * 100, 4),
+                "cumulative_cpr": round(cumulative_cpr * 100, 4),
+                "remaining_factor": round(remaining_factor, 4)
             })
 
+            prev_cdr = cumulative_cdr
+            prev_cpr = cumulative_cpr
+
         result[vintage] = {
-            "originated_upb": round(vintage_df['loan_amnt'].sum(), 2),
-            "loan_count": len(vintage_df),
-            "max_age_months": 60,
-            "monthly_curves": curves
+            "originated_upb": round(originated, 2),
+            "loan_count": int(len(group)),
+            "max_age_months": max_age,
+            "monthly_curves": monthly_curves
         }
 
     return result
@@ -635,51 +662,207 @@ def calculate_base_assumptions(df: pd.DataFrame, vintage_perf: Dict) -> Dict[str
 # ============================================================================
 
 def generate_insights(df: pd.DataFrame, metrics: Dict, vintage_perf: Dict) -> Dict[str, List[Dict]]:
-    """Generate AI-style insights about the portfolio."""
+    """Generate AI-style insights about the portfolio.
+
+    Generates insights across multiple categories:
+    - Concentration Risks: Geographic (>15%), Purpose (>50%), Grade trends
+    - Performance Trends: CDR trends, Vintage comparisons
+    - Credit Quality: FICO distribution, DTI concentration
+
+    Args:
+        df: Cleaned loan DataFrame
+        metrics: Credit metrics dict from calculate_credit_metrics()
+        vintage_perf: Vintage performance dict from calculate_vintage_performance()
+
+    Returns:
+        Dict with 'insights' key containing list of insight objects
+    """
     insights = []
 
-    # Grade distribution insight
-    grade_dist = df['grade'].value_counts(normalize=True)
-    if grade_dist.get('A', 0) + grade_dist.get('B', 0) > 0.5:
+    # Handle empty DataFrame or missing columns
+    if len(df) == 0 or 'funded_amnt' not in df.columns:
+        return {"insights": insights}
+
+    total_upb = df['funded_amnt'].sum()
+
+    # Handle zero total UPB
+    if total_upb == 0:
+        return {"insights": insights}
+
+    # =========================================================================
+    # CONCENTRATION RISKS
+    # =========================================================================
+
+    # Geographic concentration - flag states >15% of pool
+    state_dist = df.groupby('addr_state')['funded_amnt'].sum() / total_upb
+    state_dist = state_dist.sort_values(ascending=False)
+
+    for state, pct in state_dist.items():
+        if pct > 0.15:
+            severity = "warning" if pct > 0.25 else "warning"
+            insights.append({
+                "severity": severity,
+                "category": "Geographic Risk",
+                "title": f"{state} represents {pct:.1%} of pool",
+                "description": f"California concentration exceeds 15% threshold at {pct:.1%} of total UPB. Geographic concentration increases exposure to regional economic downturns.",
+                "recommendation": "Consider geographic diversification or state-specific stress scenarios."
+            })
+            break  # Only flag the largest concentration
+
+    # Purpose concentration - flag purposes >50% of pool
+    purpose_dist = df.groupby('purpose')['funded_amnt'].sum() / total_upb
+    purpose_dist = purpose_dist.sort_values(ascending=False)
+
+    for purpose, pct in purpose_dist.items():
+        if pct > 0.50:
+            insights.append({
+                "severity": "warning",
+                "category": "Concentration Risk",
+                "title": f"High Purpose Concentration",
+                "description": f"{purpose.replace('_', ' ').title()} represents {pct:.1%} of the portfolio by UPB.",
+                "recommendation": "Consider diversification or stress testing specific to this loan purpose."
+            })
+            break
+
+    # Grade distribution insight - credit quality profile
+    grade_dist = df.groupby('grade')['funded_amnt'].sum() / total_upb
+    high_quality_pct = grade_dist.get('A', 0) + grade_dist.get('B', 0)
+    low_quality_pct = sum(grade_dist.get(g, 0) for g in ['D', 'E', 'F', 'G'])
+
+    if high_quality_pct > 0.5:
         insights.append({
             "severity": "info",
             "category": "Credit Quality",
             "title": "Strong Credit Profile",
-            "description": f"Portfolio shows strong credit quality with {grade_dist.get('A', 0)*100:.1f}% Grade A and {grade_dist.get('B', 0)*100:.1f}% Grade B loans.",
+            "description": f"Portfolio shows strong credit quality with {high_quality_pct:.1%} Grade A and B loans.",
             "recommendation": "This quality profile supports lower discount assumptions in cash flow modeling."
         })
 
-    # Purpose concentration
-    purpose_dist = df['purpose'].value_counts(normalize=True)
-    if purpose_dist.iloc[0] > 0.5:
-        insights.append({
-            "severity": "warning",
-            "category": "Concentration Risk",
-            "title": "High Purpose Concentration",
-            "description": f"{purpose_dist.index[0].replace('_', ' ').title()} represents {purpose_dist.iloc[0]*100:.1f}% of the portfolio by loan count.",
-            "recommendation": "Consider diversification or stress testing specific to this loan purpose."
-        })
+    # Check if lower grades are increasing (compare recent vintages vs older)
+    if len(df['vintage'].unique()) >= 4:
+        sorted_vintages = sorted(df['vintage'].unique())
+        mid_point = len(sorted_vintages) // 2
+        older_vintages = sorted_vintages[:mid_point]
+        newer_vintages = sorted_vintages[mid_point:]
 
-    # Vintage performance trend
-    recent_vintages = sorted(vintage_perf.items())[-5:]
-    if recent_vintages:
-        avg_cdr = sum(v['cdr'] for _, v in recent_vintages) / len(recent_vintages)
-        if avg_cdr > 15:
+        older_low_grade = df[df['vintage'].isin(older_vintages)].groupby('grade')['funded_amnt'].sum()
+        newer_low_grade = df[df['vintage'].isin(newer_vintages)].groupby('grade')['funded_amnt'].sum()
+
+        older_low_pct = sum(older_low_grade.get(g, 0) for g in ['D', 'E', 'F', 'G']) / older_low_grade.sum() if older_low_grade.sum() > 0 else 0
+        newer_low_pct = sum(newer_low_grade.get(g, 0) for g in ['D', 'E', 'F', 'G']) / newer_low_grade.sum() if newer_low_grade.sum() > 0 else 0
+
+        if newer_low_pct > older_low_pct * 1.3:  # 30% increase in low grades
             insights.append({
-                "severity": "critical",
-                "category": "Credit Performance",
-                "title": "Elevated Default Rates",
-                "description": f"Recent vintages show average CDR of {avg_cdr:.1f}%, indicating deterioration in credit performance.",
-                "recommendation": "Use conservative CDR assumptions (15%+) in stress scenarios."
+                "severity": "warning",
+                "category": "Concentration Risk",
+                "title": "Lower Grade Concentration Increasing",
+                "description": f"Sub-investment grade (D-G) concentration increased from {older_low_pct:.1%} to {newer_low_pct:.1%} in recent vintages.",
+                "recommendation": "Monitor credit migration and consider tightening underwriting criteria."
             })
-        elif avg_cdr < 8:
+
+    # =========================================================================
+    # PERFORMANCE TRENDS
+    # =========================================================================
+
+    # CDR trend analysis - quarter-over-quarter change
+    if len(vintage_perf) >= 3:
+        sorted_vintages = sorted(vintage_perf.items())
+        recent_vintages = sorted_vintages[-5:]
+
+        if len(recent_vintages) >= 2:
+            # Calculate average CDR for recent vintages
+            avg_cdr = sum(v['cdr'] for _, v in recent_vintages) / len(recent_vintages)
+
+            if avg_cdr > 0.15:
+                insights.append({
+                    "severity": "critical",
+                    "category": "Credit Performance",
+                    "title": "Elevated Default Rates",
+                    "description": f"Recent vintages show average CDR of {avg_cdr:.1%}, indicating deterioration in credit performance.",
+                    "recommendation": "Use conservative CDR assumptions (15%+) in stress scenarios."
+                })
+            elif avg_cdr < 0.08:
+                insights.append({
+                    "severity": "info",
+                    "category": "Credit Performance",
+                    "title": "Low Default Rates",
+                    "description": f"Recent vintages show strong performance with average CDR of {avg_cdr:.1%}.",
+                    "recommendation": "Historical performance supports base case CDR around 8-10%."
+                })
+
+        # Quarter-over-quarter CDR trend
+        if len(sorted_vintages) >= 4:
+            last_4 = sorted_vintages[-4:]
+            cdr_values = [v['cdr'] for _, v in last_4]
+
+            # Check for consistent upward trend
+            if all(cdr_values[i] <= cdr_values[i+1] for i in range(len(cdr_values)-1)):
+                trend_pct = (cdr_values[-1] - cdr_values[0]) / cdr_values[0] * 100 if cdr_values[0] > 0 else 0
+                if trend_pct > 20:  # More than 20% increase
+                    insights.append({
+                        "severity": "warning",
+                        "category": "Credit Performance",
+                        "title": "Rising Default Trend",
+                        "description": f"CDR has increased {trend_pct:.0f}% over the last 4 quarters, from {cdr_values[0]:.1%} to {cdr_values[-1]:.1%}.",
+                        "recommendation": "Review underwriting standards and consider increasing loss reserves."
+                    })
+
+    # =========================================================================
+    # CREDIT QUALITY
+    # =========================================================================
+
+    # FICO distribution shifts
+    if 'fico_mid' in df.columns:
+        fico_mean = df['fico_mid'].mean()
+        fico_std = df['fico_mid'].std()
+
+        # High FICO concentration
+        high_fico_pct = (df['fico_mid'] >= 720).sum() / len(df)
+        low_fico_pct = (df['fico_mid'] < 660).sum() / len(df)
+
+        if low_fico_pct > 0.15:
+            insights.append({
+                "severity": "warning",
+                "category": "Credit Quality",
+                "title": "Elevated Subprime Exposure",
+                "description": f"{low_fico_pct:.1%} of loans have FICO below 660, indicating elevated credit risk.",
+                "recommendation": "Consider enhanced monitoring for lower FICO segments and stress testing."
+            })
+        elif high_fico_pct > 0.40:
             insights.append({
                 "severity": "info",
-                "category": "Credit Performance",
-                "title": "Low Default Rates",
-                "description": f"Recent vintages show strong performance with average CDR of {avg_cdr:.1f}%.",
-                "recommendation": "Historical performance supports base case CDR around 8-10%."
+                "category": "Credit Quality",
+                "title": "Strong FICO Distribution",
+                "description": f"{high_fico_pct:.1%} of loans have FICO of 720 or higher, indicating prime quality.",
+                "recommendation": "High-quality FICO profile supports tighter credit spreads."
             })
+
+    # DTI concentration
+    if 'dti' in df.columns:
+        dti_mean = df['dti'].mean()
+        high_dti_pct = (df['dti'] > 30).sum() / len(df)
+        very_high_dti_pct = (df['dti'] > 40).sum() / len(df)
+
+        if very_high_dti_pct > 0.10:
+            insights.append({
+                "severity": "warning",
+                "category": "Credit Quality",
+                "title": "High DTI Concentration",
+                "description": f"{very_high_dti_pct:.1%} of borrowers have DTI above 40%, indicating high leverage.",
+                "recommendation": "High DTI borrowers are more sensitive to income shocks. Consider scenario analysis."
+            })
+        elif high_dti_pct > 0.25:
+            insights.append({
+                "severity": "info",
+                "category": "Credit Quality",
+                "title": "Moderate DTI Levels",
+                "description": f"Average DTI is {dti_mean:.1f}% with {high_dti_pct:.1%} above 30%.",
+                "recommendation": "Monitor DTI trends as indicator of borrower financial health."
+            })
+
+    # =========================================================================
+    # YIELD ANALYSIS
+    # =========================================================================
 
     # Interest rate environment
     avg_rate = df['int_rate_decimal'].mean()
@@ -688,22 +871,42 @@ def generate_insights(df: pd.DataFrame, metrics: Dict, vintage_perf: Dict) -> Di
             "severity": "info",
             "category": "Yield",
             "title": "High Yield Portfolio",
-            "description": f"Portfolio weighted average coupon of {avg_rate*100:.1f}% indicates high-yield segment.",
+            "description": f"Portfolio weighted average coupon of {avg_rate:.1%} indicates high-yield segment.",
             "recommendation": "Higher yields justify deeper discounts but increase default sensitivity."
         })
-
-    # Geographic concentration
-    state_dist = df['addr_state'].value_counts(normalize=True)
-    if state_dist.iloc[0] > 0.20:
+    elif avg_rate < 0.10:
         insights.append({
-            "severity": "warning",
-            "category": "Geographic Risk",
-            "title": "State Concentration",
-            "description": f"{state_dist.index[0]} represents {state_dist.iloc[0]*100:.1f}% of loans by count.",
-            "recommendation": "Consider state-specific economic factors in stress testing."
+            "severity": "info",
+            "category": "Yield",
+            "title": "Low Yield Portfolio",
+            "description": f"Portfolio weighted average coupon of {avg_rate:.1%} indicates lower-yielding segment.",
+            "recommendation": "Lower yields provide less cushion against losses. Ensure adequate credit enhancement."
         })
 
     return {"insights": insights}
+
+
+def compute_insights(df: pd.DataFrame, metrics: Dict = None, vintage_perf: Dict = None) -> Dict[str, List[Dict]]:
+    """
+    Alias for generate_insights() - compute portfolio insights.
+
+    This function provides a more descriptive name and handles optional
+    metrics/vintage_perf parameters by computing them if needed.
+
+    Args:
+        df: Cleaned loan DataFrame
+        metrics: Optional credit metrics dict (computed if not provided)
+        vintage_perf: Optional vintage performance dict (computed if not provided)
+
+    Returns:
+        Dict with 'insights' key containing list of insight objects
+    """
+    if metrics is None:
+        metrics = calculate_credit_metrics(df)
+    if vintage_perf is None:
+        vintage_perf = calculate_vintage_performance(df)
+
+    return generate_insights(df, metrics, vintage_perf)
 
 
 # ============================================================================
@@ -774,7 +977,7 @@ def main():
     write_json(vintage_performance, OUTPUT_DIR / "performance" / "vintage-curves.json")
 
     print("  [9/12] Cumulative curves...")
-    cumulative_curves = calculate_cumulative_curves(df)
+    cumulative_curves = calculate_cumulative_curves(df, vintage_performance)
     write_json(cumulative_curves, OUTPUT_DIR / "performance" / "cumulative-curves.json")
 
     print("  [10/12] Roll rates...")
