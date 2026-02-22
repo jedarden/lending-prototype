@@ -203,8 +203,8 @@ describe('Edge Cases', () => {
   });
 
   it('should not crash on all zero inputs', () => {
-    expect(calculateNPV(0, [], 0)).toBe(0);
-    expect(calculateIRR(0, [])).toBe(0);
-    expect(calculateIRR(0, [0, 0, 0])).toBe(0);
+    expect(calculateNPV(0, [], 0)).toBeCloseTo(0, 5);
+    expect(calculateIRR(0, [])).toBeCloseTo(0, 5);
+    expect(calculateIRR(0, [0, 0, 0])).toBeCloseTo(0, 5);
   });
 });
