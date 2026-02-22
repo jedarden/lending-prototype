@@ -8,7 +8,7 @@ import { VintagePerformanceChart } from '@/components/VintagePerformanceChart';
 import { CumulativeCurvesChart } from '@/components/CumulativeCurvesChart';
 import { CreditMetricsCard } from '@/components/CreditMetricsCard';
 import { RollRateMatrix } from '@/components/RollRateMatrix';
-import { useState } from 'react';
+import { StratificationTable } from '@/components/StratificationTable';
 
 // Format helpers
 function formatCurrency(value: number): string {
@@ -39,68 +39,6 @@ function KPICards() {
           <p className={`text-2xl font-bold text-${kpi.color}-600 mt-2`}>{kpi.value}</p>
         </div>
       ))}
-    </div>
-  );
-}
-
-// Stratification Table Component
-function StratificationTable() {
-  const [stratType, setStratType] = useState<'grade' | 'term' | 'purpose' | 'state' | 'vintage'>('grade');
-  const stratData = data.stratifications[stratType];
-  const maxUpb = Math.max(...stratData.map(s => s.upb));
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Pool Stratification</h2>
-        <select
-          value={stratType}
-          onChange={(e) => setStratType(e.target.value as any)}
-          className="rounded border px-3 py-2 text-sm"
-        >
-          <option value="grade">By Grade</option>
-          <option value="term">By Term</option>
-          <option value="purpose">By Purpose</option>
-          <option value="state">By State</option>
-          <option value="vintage">By Vintage</option>
-        </select>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left">
-              <th className="py-2">Segment</th>
-              <th className="py-2 text-right">UPB</th>
-              <th className="py-2 w-32">Distribution</th>
-              <th className="py-2 text-right">Count</th>
-              <th className="py-2 text-right">% Pool</th>
-              <th className="py-2 text-right">Avg Rate</th>
-              <th className="py-2 text-right">CDR</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stratData.map((row) => (
-              <tr key={row.segment} className="border-b hover:bg-gray-50">
-                <td className="py-2 font-medium">{row.segment}</td>
-                <td className="py-2 text-right">{formatCurrency(row.upb)}</td>
-                <td className="py-2">
-                  <div className="h-3 bg-gray-100 rounded overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500"
-                      style={{ width: `${(row.upb / maxUpb) * 100}%` }}
-                    />
-                  </div>
-                </td>
-                <td className="py-2 text-right">{row.count.toLocaleString()}</td>
-                <td className="py-2 text-right">{formatPercent(row.pct_of_pool)}</td>
-                <td className="py-2 text-right">{formatPercent(row.avg_rate)}</td>
-                <td className="py-2 text-right">{formatPercent(row.cdr)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
@@ -163,8 +101,8 @@ export function PortfolioAnalytics() {
       </div>
 
       <KPICards />
+      <StratificationTable />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <StratificationTable />
         <CreditMetricsCard creditMetrics={data.creditMetrics} />
       </div>
       <VintagePerformanceChart data={data.performance.vintageCurves} />
