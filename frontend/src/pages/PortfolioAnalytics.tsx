@@ -6,7 +6,7 @@
 import { data } from '@/lib/data/loader';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 // Format helpers
 function formatCurrency(value: number): string {
@@ -51,27 +51,73 @@ function KPICards() {
 }
 
 // Stratification Table Component
+type Dimension = 'grade' | 'term' | 'purpose' | 'state' | 'vintage';
+type SortField = 'segment' | 'upb' | 'count' | 'pct_of_pool' | 'avg_rate' | 'cdr';
+
 function StratificationTable() {
-  const [stratType, setStratType] = useState<'grade' | 'term' | 'purpose' | 'state' | 'vintage'>('grade');
+  const [dimension, setDimension] = useState<Dimension>('grade');
+  const [sortField, setSortField] = useState<SortField>('pct_of_pool');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  const stratData = data.stratifications[stratType];
-  const maxUpb = Math.max(...stratData.map(s => s.upb));
+  const stratData = data.stratifications[dimension];
 
-  const labels: Record<string, string> = {
-    grade: 'By Grade',
-    term: 'By Term',
-    purpose: 'By Purpose',
-    state: 'By State',
-    vintage: 'By Vintage',
+  const sortedData = useMemo(() => {
+    return [...stratData].sort((a, b) => {
+      const aVal = a[sortField];
+      const bVal = b[sortField];
+      let cmp: number;
+
+      if (typeof aVal === 'string') {
+        cmp = aVal.localeCompare(bVal as string);
+      } else {
+        cmp = (aVal as number) - (bVal as number);
+      }
+
+      return sortDirection === 'asc' ? cmp : -cmp;
+    });
+  }, [stratData, sortField, sortDirection]);
+
+  const maxUpb = Math.max(...sortedData.map(s => s.upb));
+  const maxPct = Math.max(...sortedData.map(s => s.pct_of_pool));
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('desc');
+    }
   };
+
+  const SortHeader = ({ field, label, tooltip }: { field: SortField; label: string; tooltip?: string }) => (
+    <th
+      className={`py-2 text-right cursor-pointer hover:bg-gray-100 select-none ${
+        sortField === field ? 'bg-gray-50' : ''
+      }`}
+      onClick={() => handleSort(field)}
+    >
+      <div className="flex items-center justify-end gap-1">
+        <span>{label}</span>
+        {tooltip && <InfoTooltip content={tooltip} />}
+        {sortField === field && (
+          <span className="text-xs text-gray-400">
+            {sortDirection === 'asc' ? '↑' : '↓'}
+          </span>
+        )}
+      </div>
+    </th>
+  );
 
   return (
     <div className="bg-white rounded-lg shadow p-6 mb-6">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Pool Stratification</h2>
+        <h2 className="text-lg font-semibold flex items-center gap-2">
+          Pool Stratification
+          <InfoTooltip content="Breakdown of the portfolio by different characteristics" />
+        </h2>
         <select
-          value={stratType}
-          onChange={(e) => setStratType(e.target.value as any)}
+          value={dimension}
+          onChange={(e) => setDimension(e.target.value as Dimension)}
           className="rounded border px-3 py-2 text-sm"
         >
           <option value="grade">By Grade</option>
@@ -86,27 +132,44 @@ function StratificationTable() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-left">
-              <th className="py-2">Segment</th>
-              <th className="py-2 text-right">UPB</th>
-              <th className="py-2 w-32">Distribution</th>
-              <th className="py-2 text-right">Count</th>
-              <th className="py-2 text-right">% Pool</th>
-              <th className="py-2 text-right">Avg Rate</th>
-              <th className="py-2 text-right">CDR</th>
+              <th
+                className={`py-2 cursor-pointer hover:bg-gray-100 select-none ${
+                  sortField === 'segment' ? 'bg-gray-50' : ''
+                }`}
+                onClick={() => handleSort('segment')}
+              >
+                <div className="flex items-center gap-1">
+                  <span>Segment</span>
+                  {sortField === 'segment' && (
+                    <span className="text-xs text-gray-400">
+                      {sortDirection === 'asc' ? '↑' : '↓'}
+                    </span>
+                  )}
+                </div>
+              </th>
+              <SortHeader field="upb" label="UPB" />
+              <th className="py-2 w-32 text-center">Distribution</th>
+              <SortHeader field="count" label="Count" />
+              <SortHeader field="pct_of_pool" label="% Pool" />
+              <SortHeader
+                field="avg_rate"
+                label="Avg Rate"
+                tooltip="Weighted average interest rate for loans in this segment"
+              />
+              <SortHeader
+                field="cdr"
+                label="CDR"
+                tooltip="Cumulative Default Rate - Percentage of loans that have charged off"
+              />
             </tr>
           </thead>
           <tbody>
-            {stratData.map((row) => (
+            {sortedData.map((row) => (
               <tr key={row.segment} className="border-b hover:bg-gray-50">
                 <td className="py-2 font-medium">{row.segment}</td>
                 <td className="py-2 text-right">{formatCurrency(row.upb)}</td>
                 <td className="py-2">
-                  <div className="h-3 bg-gray-100 rounded overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500"
-                      style={{ width: `${(row.upb / maxUpb) * 100}%` }}
-                    />
-                  </div>
+                  <DistributionBar value={row.pct_of_pool} max={maxPct} />
                 </td>
                 <td className="py-2 text-right">{row.count.toLocaleString()}</td>
                 <td className="py-2 text-right">{formatPercent(row.pct_of_pool)}</td>
@@ -117,6 +180,19 @@ function StratificationTable() {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+// Distribution Bar Component
+function DistributionBar({ value, max }: { value: number; max: number }) {
+  const width = max > 0 ? (value / max) * 100 : 0;
+  return (
+    <div className="w-full bg-gray-100 rounded h-3 overflow-hidden">
+      <div
+        className="bg-blue-500 h-full rounded transition-all duration-200"
+        style={{ width: `${width}%` }}
+      />
     </div>
   );
 }
