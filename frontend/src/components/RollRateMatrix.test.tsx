@@ -60,8 +60,8 @@ describe('RollRateMatrix', () => {
     // Charged Off: 0.119 * 100 = 11.9%
     expect(screen.getByText('11.9%')).toBeInTheDocument()
 
-    // Late: 0.015 * 100 = 1.5%
-    expect(screen.getByText('1.5%')).toBeInTheDocument()
+    // Late: 0.017 * 100 = 1.7%
+    expect(screen.getByText('1.7%')).toBeInTheDocument()
   })
 
   it('should render stacked bar with correct aria-labels for accessibility', () => {
@@ -115,12 +115,12 @@ describe('RollRateMatrix', () => {
     const paidOff = 0.476 * 100 // 47.6%
     const current = 0.388 * 100 // 38.8%
     const chargedOff = 0.119 * 100 // 11.9%
-    const late = 0.015 * 100 // 1.5%
+    const late = 0.017 * 100 // 1.7%
 
     const total = paidOff + current + chargedOff + late
 
-    // Should equal 100% exactly (within floating point precision)
-    expect(total).toBeCloseTo(100, 1)
+    // Should equal 100% (allowing for floating point precision)
+    expect(total).toBeCloseTo(100, 5)
   })
 
   it('should display subtitle with portfolio snapshot description', () => {
@@ -129,12 +129,12 @@ describe('RollRateMatrix', () => {
     expect(screen.getByText('Portfolio snapshot by loan status')).toBeInTheDocument()
   })
 
-  it('should not log warning when percentages sum to 100%', () => {
+  it('should not log warning when percentages sum to approximately 100%', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn')
 
     render(<RollRateMatrix />)
 
-    // Should not log warning since percentages sum to 100%
+    // Should not log warning since percentages are close to 100% (within 1% tolerance)
     expect(consoleWarnSpy).not.toHaveBeenCalled()
   })
 

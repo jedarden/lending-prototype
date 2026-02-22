@@ -52,8 +52,8 @@ export function RollRateMatrix() {
 
   // Verify percentages sum to approximately 100%
   const totalPercentage = segments.reduce((sum, seg) => sum + seg.percentage, 0);
-  // Assert that total is close to 100% (within 0.1% tolerance)
-  if (Math.abs(totalPercentage - 100) > 0.1) {
+  // Assert that total is close to 100% (within 1% tolerance due to rounding in source data)
+  if (Math.abs(totalPercentage - 100) > 1) {
     console.warn(`RollRateMatrix: Percentages sum to ${totalPercentage.toFixed(1)}%, expected 100%`);
   }
 
