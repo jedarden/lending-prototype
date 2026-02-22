@@ -8,17 +8,20 @@
  *
  * @param purchasePrice - Initial investment (negative cash flow at t=0)
  * @param cashFlows - Array of future cash flows (indexed by month)
- * @param rate - Discount rate (as decimal, e.g., 0.10 for 10%)
+ * @param rate - ANNUAL discount rate (as decimal, e.g., 0.10 for 10%)
  * @returns NPV value
  *
  * @example
- * calculateNPV(100, [10, 10, 10, 110], 0.10) // Returns ~0
+ * calculateNPV(100, [10, 10, 10, 110], 0.10) // Returns ~0 (annual rate)
  */
 export function calculateNPV(
   purchasePrice: number,
   cashFlows: number[],
   rate: number
 ): number {
+  // Convert annual rate to monthly rate for monthly cash flows
+  const monthlyRate = rate / 12;
+
   // Initial investment (negative cash flow at t=0)
   let npv = -purchasePrice;
 
@@ -26,8 +29,8 @@ export function calculateNPV(
   for (let t = 0; t < cashFlows.length; t++) {
     const cashFlow = cashFlows[t];
     if (cashFlow !== 0) {
-      // Discount factor: 1 / (1 + rate)^t
-      const discountFactor = 1 / Math.pow(1 + rate, t + 1);
+      // Discount factor: 1 / (1 + monthlyRate)^t
+      const discountFactor = 1 / Math.pow(1 + monthlyRate, t + 1);
       npv += cashFlow * discountFactor;
     }
   }
