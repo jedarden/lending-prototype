@@ -84,21 +84,22 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     else:
         df['term_months'] = df['term'].astype('Int64')
 
-    # Normalize employment length to years
-    emp_map = {
-        '< 1 year': 0.5,
-        '1 year': 1,
-        '2 years': 2,
-        '3 years': 3,
-        '4 years': 4,
-        '5 years': 5,
-        '6 years': 6,
-        '7 years': 7,
-        '8 years': 8,
-        '9 years': 9,
-        '10+ years': 10
-    }
-    df['emp_length_years'] = df['emp_length'].map(emp_map)
+    # Normalize employment length to years (optional - may not be present in all datasets)
+    if 'emp_length' in df.columns:
+        emp_map = {
+            '< 1 year': 0.5,
+            '1 year': 1,
+            '2 years': 2,
+            '3 years': 3,
+            '4 years': 4,
+            '5 years': 5,
+            '6 years': 6,
+            '7 years': 7,
+            '8 years': 8,
+            '9 years': 9,
+            '10+ years': 10
+        }
+        df['emp_length_years'] = df['emp_length'].map(emp_map)
 
     # Convert issue date to datetime
     df['issue_date'] = pd.to_datetime(df['issue_d'], format='%b-%Y', errors='coerce')
