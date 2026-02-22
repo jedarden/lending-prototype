@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Insight } from '../lib/types';
 
-interface InsightsPanelProps {
+export interface InsightsPanelProps {
   insights: Insight[];
   title?: string;
   className?: string;
