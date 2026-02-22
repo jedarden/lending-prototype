@@ -200,6 +200,14 @@ lending-prototype/
 
 ## Data Layer
 
+### Key Principle: Data is Pre-computed and Committed to Git
+
+**The ETL runs once. JSON outputs are committed to the repo like source code.**
+
+- CI does NOT process data - it only builds the frontend
+- CI does NOT need Kaggle credentials or the 1.6GB CSV
+- Data changes require re-running ETL locally and committing new JSON files
+
 ### Architecture
 
 ```
@@ -207,32 +215,54 @@ lending-prototype/
 │                              DATA ARCHITECTURE                               │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│   ETL (One-Time, Local or CI)                                                │
+│   ONE-TIME ETL (run locally, commit outputs)                                 │
 │   ┌────────────────────────────────────────────────────────────────────┐    │
-│   │  Raw CSV (1.6GB)                                                    │    │
-│   │       │                                                             │    │
-│   │       ▼                                                             │    │
-│   │  Python ETL Script                                                  │    │
-│   │       │                                                             │    │
-│   │       ├─→ src/data/summary.json              (~50KB)               │    │
-│   │       ├─→ src/data/stratifications/*.json    (~100KB)              │    │
-│   │       ├─→ src/data/performance/*.json        (~200KB)              │    │
-│   │       ├─→ src/data/credit-metrics.json       (~10KB)               │    │
-│   │       ├─→ src/data/insights.json             (~20KB)               │    │
-│   │       └─→ src/data/base-assumptions.json     (~5KB)                │    │
 │   │                                                                     │    │
-│   │  Total: ~500KB (committed to git)                                  │    │
+│   │  1. Download raw data (requires Kaggle credentials)                │    │
+│   │     └─→ python etl/download.py                                     │    │
+│   │     └─→ Saves: data/accepted_2007_to_2018Q4.csv (1.6GB)           │    │
+│   │                                                                     │    │
+│   │  2. Run ETL to generate JSON                                       │    │
+│   │     └─→ python etl/etl.py                                          │    │
+│   │     └─→ Outputs to frontend/src/data/                              │    │
+│   │                                                                     │    │
+│   │  3. Commit JSON files to git                                       │    │
+│   │     └─→ git add frontend/src/data/                                 │    │
+│   │     └─→ git commit -m "data: update pre-computed analytics"        │    │
+│   │     └─→ git push                                                   │    │
+│   │                                                                     │    │
+│   │  Output files (~500KB total):                                      │    │
+│   │     ├─→ frontend/src/data/summary.json                             │    │
+│   │     ├─→ frontend/src/data/stratifications/*.json                   │    │
+│   │     ├─→ frontend/src/data/performance/*.json                       │    │
+│   │     ├─→ frontend/src/data/credit-metrics.json                      │    │
+│   │     ├─→ frontend/src/data/insights.json                            │    │
+│   │     └─→ frontend/src/data/base-assumptions.json                    │    │
+│   │                                                                     │    │
 │   └────────────────────────────────────────────────────────────────────┘    │
 │                                                                              │
-│   Static Site (Runtime)                                                      │
+│   CI/CD (builds frontend, deploys to Cloudflare)                            │
 │   ┌────────────────────────────────────────────────────────────────────┐    │
-│   │  Browser loads JSON files                                           │    │
-│   │       │                                                             │    │
-│   │       ├─→ Part 1: Display pre-computed analytics                   │    │
-│   │       ├─→ Part 2: TypeScript calculates cash flows & IRR           │    │
-│   │       └─→ Part 3: TypeScript runs scenario comparisons             │    │
 │   │                                                                     │    │
-│   │  No server required. All computation in browser.                   │    │
+│   │  GitHub Actions:                                                   │    │
+│   │     └─→ npm ci && npm run build                                    │    │
+│   │     └─→ JSON files bundled into frontend automatically             │    │
+│   │     └─→ wrangler pages deploy                                      │    │
+│   │                                                                     │    │
+│   │  NO data processing in CI. JSON already in repo.                   │    │
+│   │                                                                     │    │
+│   └────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│   BROWSER (runtime)                                                          │
+│   ┌────────────────────────────────────────────────────────────────────┐    │
+│   │                                                                     │    │
+│   │  Loads pre-computed JSON (~500KB, cached)                          │    │
+│   │     ├─→ Part 1: Display pre-computed analytics                     │    │
+│   │     ├─→ Part 2: TypeScript calculates cash flows & IRR             │    │
+│   │     └─→ Part 3: TypeScript runs scenario comparisons               │    │
+│   │                                                                     │    │
+│   │  No server required. All Part 2/3 computation in browser.          │    │
+│   │                                                                     │    │
 │   └────────────────────────────────────────────────────────────────────┘    │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
