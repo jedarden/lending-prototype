@@ -237,24 +237,26 @@ function VintagePerformanceChart() {
 }
 
 // Credit Metrics Card
+// Displays 6 key portfolio metrics in a responsive card layout
+// Layout: 2x3 grid on desktop, 3x2 on tablet, 6x1 on mobile
 function CreditMetricsCard() {
   const metrics = [
-    { label: 'WAC', value: formatPercent(data.creditMetrics.wac), description: 'Weighted Avg Coupon' },
-    { label: 'WAM', value: `${data.creditMetrics.wam.toFixed(1)} mo`, description: 'Weighted Avg Maturity' },
-    { label: 'WALA', value: `${data.creditMetrics.wala.toFixed(1)} mo`, description: 'Weighted Avg Loan Age' },
-    { label: 'Avg FICO', value: data.creditMetrics.avg_fico.toFixed(0), description: 'Weighted Avg FICO' },
-    { label: 'Avg DTI', value: formatPercent(data.creditMetrics.avg_dti), description: 'Weighted Avg DTI' },
-    { label: 'Avg Size', value: formatCurrency(data.creditMetrics.avg_loan_size), description: 'Average Loan Size' },
+    { label: 'WAC', value: formatPercent(data.creditMetrics.wac), description: 'Weighted Average Coupon - The average interest rate of all loans, weighted by loan balance' },
+    { label: 'WAM', value: `${data.creditMetrics.wam.toFixed(1)} mo`, description: 'Weighted Average Maturity - The average remaining term of all loans, weighted by loan balance' },
+    { label: 'WALA', value: `${data.creditMetrics.wala.toFixed(1)} mo`, description: 'Weighted Average Loan Age - The average age (months since origination) of all loans, weighted by loan balance' },
+    { label: 'Avg FICO', value: data.creditMetrics.avg_fico.toFixed(0), description: 'Average FICO Score - The average credit score of borrowers, weighted by loan balance' },
+    { label: 'Avg DTI', value: formatPercent(data.creditMetrics.avg_dti), description: 'Average Debt-to-Income Ratio - The average ratio of debt payments to income, weighted by loan balance' },
+    { label: 'Avg Size', value: formatCurrency(data.creditMetrics.avg_loan_size), description: 'Average Loan Size - The average principal amount of loans in the portfolio' },
   ];
 
   return (
     <div className="bg-white rounded-lg shadow p-6 mb-6">
       <h2 className="text-lg font-semibold mb-4">Credit Metrics</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {metrics.map((m) => (
           <div key={m.label} className="text-center p-4 bg-gray-50 rounded-lg">
             <div className="flex items-center justify-center gap-1">
-              <p className="text-lg font-bold text-gray-800">{m.value}</p>
+              <p className="text-2xl font-bold text-gray-800">{m.value}</p>
               <InfoTooltip content={m.description} />
             </div>
             <p className="text-sm font-medium text-gray-600 mt-1">{m.label}</p>
