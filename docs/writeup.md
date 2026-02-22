@@ -70,7 +70,15 @@ CDR_lifetime = (Charged Off Loans) / (Total Loans in Vintage)
 CPR_lifetime = (Fully Paid Loans) / (Total Non-Defaulted Loans)
 ```
 
-Note: This is a simplified proxy. True CPR calculations require monthly prepayment data to apply the standard PSA/SMM methodology.
+**Pool-level observations (from analysis):**
+
+| Metric | Lifetime | Annualized |
+|--------|----------|------------|
+| CDR    | 19.96%   | ~5.0%      |
+| CPR    | 40.02%   | ~10.0%     |
+| Loss Severity | 89% | —          |
+
+Note: CPR uses a simplified proxy. True CPR calculations require monthly prepayment data to apply the standard PSA/SMM methodology. The annualized rate is approximated by dividing the lifetime rate by the average term (~4 years).
 
 ### Lifetime to Annual Rate Conversion
 
@@ -108,6 +116,8 @@ Loss severity represents the percentage of defaulted principal that is **not rec
 Loss Severity = 1 - (Total Recoveries / Total Defaults)
 Recovery Rate = 1 - Loss Severity
 ```
+
+**Observed loss severity:** 89% — meaning only 11 cents per dollar is recovered on defaulted loans. This high severity is expected for unsecured consumer debt where borrowers have already demonstrated inability or unwillingness to pay.
 
 The ETL estimates loss severity from the actual recovery data in the dataset, falling back to 40% (industry standard) when insufficient recovery data exists.
 
