@@ -60,20 +60,23 @@ export { vintageCurves, cumulativeCurves, rollRates };
 // ============================================================================
 
 /**
- * Format a number as USD currency
+ * Format a number as USD currency with B/M/K notation
+ * @example formatCurrency(24870000000) // "$24.87B"
+ * @example formatCurrency(14553) // "$14,553"
  */
 export function formatCurrency(value: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
+  if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+  if (value >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
+  return `$${value.toLocaleString()}`;
 }
 
 /**
- * Format a number with thousands separators
+ * Format a number with K/M/B notation
+ * @example formatNumber(2260668) // "2.26M"
+ * @example formatNumber(14553) // "14,553"
  */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value);
+  if (value >= 1e6) return `${(value / 1e6).toFixed(2)}M`;
+  if (value >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
+  return value.toLocaleString();
 }
