@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { calculateNPV, calculateIRR, formatIRR } from './financial';
+import { calculateNPV, calculateIRR, formatIRR, solvePrice } from './financial';
 
 describe('calculateNPV', () => {
   it('should calculate NPV correctly for simple cash flows', () => {
@@ -206,5 +206,98 @@ describe('Edge Cases', () => {
     expect(calculateNPV(0, [], 0)).toBeCloseTo(0, 5);
     expect(calculateIRR(0, [])).toBeCloseTo(0, 5);
     expect(calculateIRR(0, [0, 0, 0])).toBeCloseTo(0, 5);
+  });
+});
+
+describe('solvePrice', () => {
+  it('should return price that yields the target IRR', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100];
+    const targetIRR = 0.12;
+
+    const price = solvePrice(targetIRR, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(irr).toBeCloseTo(targetIRR, 2);
+  });
+
+  it('should return price that yields a 10% IRR', () => {
+    const cashFlows = [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50];
+    const targetIRR = 0.10;
+
+    const price = solvePrice(targetIRR, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(irr).toBeCloseTo(targetIRR, 2);
+  });
+
+  it('should return price that yields a 20% IRR', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100];
+    const targetIRR = 0.20;
+
+    const price = solvePrice(targetIRR, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(irr).toBeCloseTo(targetIRR, 2);
+  });
+
+  it('should handle empty cash flows', () => {
+    const price = solvePrice(0.12, []);
+    expect(price).toBe(0);
+  });
+
+  it('should handle all zero cash flows', () => {
+    const price = solvePrice(0.12, [0, 0, 0]);
+    expect(price).toBe(0);
+  });
+
+  it('should handle varying cash flow amounts', () => {
+    const cashFlows = [50, 100, 75, 125, 80, 90, 110, 95, 85, 105, 70, 120];
+    const targetIRR = 0.15;
+
+    const price = solvePrice(targetIRR, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(irr).toBeCloseTo(targetIRR, 2);
+  });
+
+  it('should demonstrate inverse relationship: higher price = lower IRR', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100];
+
+    const price10 = solvePrice(0.10, cashFlows);
+    const price15 = solvePrice(0.15, cashFlows);
+
+    // Higher IRR target should result in lower price
+    expect(price15).toBeLessThan(price10);
+  });
+
+  it('should converge with custom tolerance', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100];
+    const targetIRR = 0.12;
+    const tolerance = 1e-5;
+
+    const price = solvePrice(targetIRR, cashFlows, tolerance);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(Math.abs(irr - targetIRR)).toBeLessThan(tolerance * 10); // Allow some margin
+  });
+
+  it('should handle short cash flow series', () => {
+    const cashFlows = [100, 100, 100];
+    const targetIRR = 0.08;
+
+    const price = solvePrice(targetIRR, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(irr).toBeCloseTo(targetIRR, 1);
+  });
+
+  it('should handle long cash flow series', () => {
+    const cashFlows = Array(60).fill(100); // 5 years of monthly payments
+    const targetIRR = 0.10;
+
+    const price = solvePrice(targetIRR, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+
+    expect(irr).toBeCloseTo(targetIRR, 2);
   });
 });
