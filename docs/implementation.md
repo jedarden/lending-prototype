@@ -33,6 +33,8 @@ npm run build      # Build to /dist folder
 
 ### Deployment to Cloudflare Pages
 
+GitHub Actions builds and deploys on push to main. This avoids merge conflicts when multiple agents work in parallel.
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                         DEVELOPMENT → DEPLOYMENT CYCLE                       │
@@ -41,16 +43,16 @@ npm run build      # Build to /dist folder
 │   1. MAKE CODE CHANGE                                                        │
 │      └─→ Edit files, see changes instantly via HMR                         │
 │                                                                              │
-│   2. PUSH TO GITHUB                                                          │
+│   2. COMMIT & PUSH                                                           │
 │      └─→ git add . && git commit -m "..." && git push                       │
 │                                                                              │
-│   3. GITHUB ACTIONS RUNS (~30 seconds)                                       │
-│      └─→ npm ci && npm run build                                            │
+│   3. GITHUB ACTIONS (~30 seconds)                                            │
+│      └─→ npm ci                                                             │
+│      └─→ npm run build                                                      │
 │      └─→ wrangler pages deploy dist/                                        │
 │                                                                              │
 │   4. LIVE ON CLOUDFLARE PAGES                                                │
 │      └─→ Production: https://lending.pages.dev                              │
-│      └─→ PR Preview: https://<commit>.lending.pages.dev                     │
 │                                                                              │
 │   Total deploy time: ~30 seconds                                             │
 │                                                                              │
@@ -67,7 +69,6 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
-  pull_request:
 
 jobs:
   deploy:
@@ -85,9 +86,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Run tests
-        run: npm test
 
       - name: Build
         run: npm run build
@@ -107,6 +105,16 @@ jobs:
    - `CLOUDFLARE_API_TOKEN` - API token with Pages edit permissions
    - `CLOUDFLARE_ACCOUNT_ID` - Account ID from Cloudflare dashboard
 3. Optional: Configure custom domain in Cloudflare Pages settings
+
+### .gitignore Configuration
+
+```gitignore
+node_modules/
+dist/
+.env
+.env.local
+*.log
+```
 
 ---
 
