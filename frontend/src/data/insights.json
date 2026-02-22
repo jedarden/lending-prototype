@@ -11,7 +11,7 @@
       "severity": "info",
       "category": "Credit Performance",
       "title": "Low Default Rates",
-      "description": "Recent vintages show strong performance with average CDR of 2.7%.",
+      "description": "Recent vintages show strong performance with average CDR of 0.0%.",
       "recommendation": "Historical performance supports base case CDR around 8-10%."
     }
   ]
