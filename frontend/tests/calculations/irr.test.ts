@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { calculateNPV, calculateIRR, solvePrice } from '../../src/lib/calculations/irr';
+import { calculateNPV, calculateIRR, solvePrice, solvePriceBinarySearch } from '../../src/lib/calculations/irr';
 
 describe('calculateNPV', () => {
   it('calculates NPV using annual rate for monthly cash flows', () => {

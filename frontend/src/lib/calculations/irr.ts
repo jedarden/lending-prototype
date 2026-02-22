@@ -158,6 +158,8 @@ export function calculateIRR(
 /**
  * Calculate the purchase price needed to achieve a target IRR
  *
+ * Uses direct present value calculation - exact and efficient.
+ *
  * @param targetIRR - Desired ANNUAL IRR (as decimal)
  * @param cashFlows - Array of expected cash flows (monthly)
  * @returns Purchase price that achieves the target IRR
@@ -185,6 +187,101 @@ export function solvePrice(
   }
 
   return price;
+}
+
+/**
+ * Calculate purchase price for target IRR using binary search.
+ *
+ * This alternative implementation demonstrates the inverse relationship
+ * between purchase price and IRR: higher price = lower IRR.
+ *
+ * Algorithm:
+ * - Binary search on price (50% to 150% of total cash flow)
+ * - For each price, calculate IRR using calculateIRR
+ * - Converge when IRR matches target within tolerance
+ *
+ * @param targetIRR - Desired ANNUAL IRR (as decimal)
+ * @param cashFlows - Array of expected cash flows (monthly)
+ * @param tolerance - Convergence tolerance for IRR (default: 1e-4)
+ * @param maxIterations - Maximum iterations (default: 100)
+ * @returns Purchase price that achieves the target IRR
+ *
+ * @example
+ * solvePriceBinarySearch(0.12, [10, 10, 10, ...])
+ * // Returns price that yields ~12% annual IRR
+ */
+export function solvePriceBinarySearch(
+  targetIRR: number,
+  cashFlows: number[],
+  tolerance: number = 1e-4,
+  maxIterations: number = 100
+): number {
+  // Edge case: empty cash flows
+  if (cashFlows.length === 0) {
+    return 0;
+  }
+
+  // Edge case: all zeros
+  const totalCashFlow = cashFlows.reduce((sum, cf) => sum + cf, 0);
+  if (totalCashFlow === 0) {
+    return 0;
+  }
+
+  // Set search bounds: 50% to 150% of total cash flow
+  let lowerPrice = totalCashFlow * 0.5;
+  let upperPrice = totalCashFlow * 1.5;
+
+  // Calculate IRR at bounds
+  let irrAtLower = calculateIRR(lowerPrice, cashFlows);
+  let irrAtUpper = calculateIRR(upperPrice, cashFlows);
+
+  // Expand bounds if needed to find IRR crossing target
+  // (Higher price = lower IRR, so we need lowerIRR > target > upperIRR)
+  const maxBoundExpansion = 20;
+  let expansionCount = 0;
+
+  while ((irrAtLower <= targetIRR || irrAtUpper >= targetIRR) && expansionCount < maxBoundExpansion) {
+    // Expand upper bound (lower price = higher IRR)
+    if (irrAtUpper >= targetIRR) {
+      upperPrice = Math.max(upperPrice * 0.5, totalCashFlow * 0.01);
+      irrAtUpper = calculateIRR(upperPrice, cashFlows);
+    }
+    // Expand lower bound (higher price = lower IRR)
+    if (irrAtLower <= targetIRR) {
+      lowerPrice = lowerPrice * 2;
+      irrAtLower = calculateIRR(lowerPrice, cashFlows);
+    }
+    expansionCount++;
+  }
+
+  // Binary search for price that yields target IRR
+  let iteration = 0;
+  let currentPrice = 0;
+  let currentIRR = 0;
+
+  while (iteration < maxIterations) {
+    currentPrice = (lowerPrice + upperPrice) / 2;
+    currentIRR = calculateIRR(currentPrice, cashFlows);
+
+    // Check convergence
+    if (Math.abs(currentIRR - targetIRR) < tolerance) {
+      break;
+    }
+
+    // Narrow the search interval
+    // Higher price = lower IRR, lower price = higher IRR
+    if (currentIRR > targetIRR) {
+      // IRR too high -> price too low -> raise lower bound
+      lowerPrice = currentPrice;
+    } else {
+      // IRR too low -> price too high -> lower upper bound
+      upperPrice = currentPrice;
+    }
+
+    iteration++;
+  }
+
+  return currentPrice;
 }
 
 /**

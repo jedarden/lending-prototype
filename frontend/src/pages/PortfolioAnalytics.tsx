@@ -12,11 +12,6 @@ import { StratificationTable } from '@/components/StratificationTable';
 import { InsightsPanel } from '@/components/InsightsPanel';
 import { PortfolioSummary } from '@/components/analytics/PortfolioSummary';
 
-// Format helpers
-function formatPercent(value: number): string {
-  return `${(value * 100).toFixed(2)}%`;
-}
-
 // Main Portfolio Analytics Page
 export function PortfolioAnalytics() {
   return (
