@@ -74,15 +74,31 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
 
     # Normalize interest rate (handle both "13.99%" and 13.99 formats)
-    if df['int_rate'].dtype == 'object':
-        df['int_rate'] = df['int_rate'].str.replace('%', '', regex=False).astype(float)
+    if df['int_rate'].dtype.name in ['object', 'string']:
+        df['int_rate'] = df['int_rate'].astype(str).str.replace('%', '', regex=False).astype(float)
     df['int_rate_decimal'] = df['int_rate'] / 100
 
     # Normalize term (convert "36 months" to 36)
-    if df['term'].dtype == 'object':
-        df['term_months'] = df['term'].str.extract(r'(\d+)').astype(float)
+    if df['term'].dtype.name in ['object', 'string']:
+        df['term_months'] = df['term'].astype(str).str.extract(r'(\d+)').astype(float)
     else:
         df['term_months'] = df['term']
+
+    # Normalize employment length to years
+    emp_map = {
+        '< 1 year': 0.5,
+        '1 year': 1,
+        '2 years': 2,
+        '3 years': 3,
+        '4 years': 4,
+        '5 years': 5,
+        '6 years': 6,
+        '7 years': 7,
+        '8 years': 8,
+        '9 years': 9,
+        '10+ years': 10
+    }
+    df['emp_length_years'] = df['emp_length'].map(emp_map)
 
     # Convert issue date to datetime
     df['issue_date'] = pd.to_datetime(df['issue_d'], format='%b-%Y', errors='coerce')
@@ -93,8 +109,11 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
         df['issue_date'].dt.quarter.astype(str)
     )
 
-    # Calculate average FICO score
-    df['avg_fico'] = (df['fico_range_low'] + df['fico_range_high']) / 2
+    # Calculate FICO midpoint
+    df['fico_mid'] = (df['fico_range_low'] + df['fico_range_high']) / 2
+
+    # Calculate average FICO score (alias for compatibility)
+    df['avg_fico'] = df['fico_mid']
 
     # Calculate loan age in months
     df['earliest_credit_date'] = pd.to_datetime(df['earliest_cr_line'], format='%b-%Y', errors='coerce')

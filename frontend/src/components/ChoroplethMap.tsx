@@ -2,6 +2,7 @@
 // US Choropleth Map Component
 // Displays state-by-state UPB distribution using react-simple-maps
 // Color scale based on Unpaid Principal Balance (UPB)
+// Includes toggle for table view
 // ============================================================================
 
 import { useState, useMemo } from 'react';
@@ -11,6 +12,8 @@ import { interpolateBlues } from 'd3-scale-chromatic';
 import type { Stratification } from '@/lib/types';
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json';
+
+type ViewMode = 'map' | 'table';
 
 // State code to full name mapping
 const STATE_NAMES: Record<string, string> = {
@@ -58,11 +61,14 @@ function formatUPB(upb: number): string {
 }
 
 export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>('map');
   const [hoveredState, setHoveredState] = useState<{
     name: string;
     upb: number;
     count: number;
     pct: number;
+    x: number;
+    y: number;
   } | null>(null);
 
   // Create a map of state codes to data for quick lookup
@@ -84,83 +90,159 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
     return scaleSequential(interpolateBlues).domain([0, maxUpb]);
   }, [maxUpb]);
 
+  // Sort state data by UPB (descending)
+  const sortedStateData = useMemo(() => {
+    return [...stateData].sort((a, b) => b.upb - a.upb);
+  }, [stateData]);
+
   return (
     <div className="bg-white rounded-lg shadow p-6">
-      <h2 className="text-lg font-semibold mb-4">UPB by State</h2>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-lg font-semibold">UPB by State</h2>
+
+        {/* View Toggle Button */}
+        <div className="flex bg-gray-100 rounded-lg p-1">
+          <button
+            onClick={() => setViewMode('map')}
+            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
+              viewMode === 'map'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Map
+          </button>
+          <button
+            onClick={() => setViewMode('table')}
+            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
+              viewMode === 'table'
+                ? 'bg-white text-gray-900 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Table
+          </button>
+        </div>
+      </div>
 
       {/* Map Container */}
-      <div className="relative w-full aspect-[16/9] max-h-[400px]">
-        <ComposableMap
-          projection="geoAlbersUsa"
-          style={{ width: '100%', height: '100%' }}
-        >
-          <Geographies geography={geoUrl}>
-            {({ geographies }) =>
-              geographies.map((geo) => {
-                const fips = geo.id;
-                const stateCode = FIPS_TO_STATE[fips];
-                const state = stateDataMap.get(stateCode);
-                const upb = state?.upb ?? 0;
-                const stateName = STATE_NAMES[stateCode] || stateCode;
-                const hasData = !!state;
+      {viewMode === 'map' && (
+        <div className="relative w-full aspect-[16/9] max-h-[400px]">
+          <ComposableMap
+            projection="geoAlbersUsa"
+            style={{ width: '100%', height: '100%' }}
+          >
+            <Geographies geography={geoUrl}>
+              {({ geographies }) =>
+                geographies.map((geo) => {
+                  const fips = geo.id;
+                  const stateCode = FIPS_TO_STATE[fips];
+                  const state = stateDataMap.get(stateCode);
+                  const upb = state?.upb ?? 0;
+                  const stateName = STATE_NAMES[stateCode] || stateCode;
+                  const hasData = !!state;
 
-                return (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    style={{
-                      default: { fill: hasData ? colorScale(upb) : '#f3f4f6', outline: 'none' },
-                      hover: {
-                        fill: hasData ? colorScale(upb) : '#d1d5db',
-                        outline: 'none',
-                        stroke: '#1f2937',
-                        strokeWidth: 1,
-                      },
-                      pressed: { outline: 'none' },
-                    }}
-                    onMouseEnter={() => {
-                      if (state) {
-                        setHoveredState({
-                          name: stateName,
-                          upb: state.upb,
-                          count: state.count,
-                          pct: state.pct_of_pool,
-                        });
-                      }
-                    }}
-                    onMouseLeave={() => setHoveredState(null)}
-                  />
-                );
-              })
-            }
-          </Geographies>
-        </ComposableMap>
+                  return (
+                    <Geography
+                      key={geo.rsmKey}
+                      geography={geo}
+                      style={{
+                        default: { fill: hasData ? colorScale(upb) : '#f3f4f6', outline: 'none' },
+                        hover: {
+                          fill: hasData ? colorScale(upb) : '#d1d5db',
+                          outline: 'none',
+                          stroke: '#1f2937',
+                          strokeWidth: 1,
+                        },
+                        pressed: { outline: 'none' },
+                      }}
+                      onMouseEnter={(e) => {
+                        if (state) {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const parentRect = e.currentTarget.parentElement?.getBoundingClientRect();
+                          if (parentRect) {
+                            setHoveredState({
+                              name: stateName,
+                              upb: state.upb,
+                              count: state.count,
+                              pct: state.pct_of_pool,
+                              x: rect.left - parentRect.left + rect.width / 2,
+                              y: rect.top - parentRect.top,
+                            });
+                          }
+                        }
+                      }}
+                      onMouseLeave={() => setHoveredState(null)}
+                    />
+                  );
+                })
+              }
+            </Geographies>
+          </ComposableMap>
 
-        {/* Hover Tooltip */}
-        {hoveredState && (
-          <div className="absolute top-2 right-2 bg-gray-900 text-white px-3 py-2 rounded-lg shadow-lg text-sm z-10">
-            <p className="font-semibold">{hoveredState.name}</p>
-            <p>UPB: {formatUPB(hoveredState.upb)}</p>
-            <p>Loans: {hoveredState.count.toLocaleString()}</p>
-            <p>{hoveredState.pct.toFixed(2)}% of pool</p>
-          </div>
-        )}
-      </div>
-
-      {/* Legend */}
-      <div className="mt-4">
-        <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
-          <span>$0</span>
-          <span>UPB Distribution</span>
-          <span>{formatUPB(maxUpb)}</span>
+          {/* Hover Tooltip - positioned near hovered state */}
+          {hoveredState && (
+            <div
+              className="absolute bg-gray-900 text-white px-3 py-2 rounded-lg shadow-lg text-sm z-10 pointer-events-none -translate-x-1/2 -mt-full"
+              style={{
+                left: `${hoveredState.x}px`,
+                top: `${hoveredState.y}px`,
+              }}
+            >
+              <p className="font-semibold">{hoveredState.name}</p>
+              <p>UPB: {formatUPB(hoveredState.upb)}</p>
+              <p>Loans: {hoveredState.count.toLocaleString()}</p>
+              <p>{hoveredState.pct.toFixed(2)}% of pool</p>
+            </div>
+          )}
         </div>
-        <div
-          className="h-3 rounded-full"
-          style={{
-            background: `linear-gradient(to right, ${colorScale(0)}, ${colorScale(maxUpb)})`,
-          }}
-        />
-      </div>
+      )}
+
+      {/* Table View */}
+      {viewMode === 'table' && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="py-3 px-2 text-left font-medium text-gray-700">State</th>
+                <th className="py-3 px-2 text-right font-medium text-gray-700">UPB</th>
+                <th className="py-3 px-2 text-right font-medium text-gray-700">%</th>
+                <th className="py-3 px-2 text-right font-medium text-gray-700">Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedStateData.map((state) => {
+                const stateName = STATE_NAMES[state.segment] || state.segment;
+                return (
+                  <tr key={state.segment} className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-3 px-2 text-gray-900">{stateName}</td>
+                    <td className="py-3 px-2 text-right text-gray-700">{formatUPB(state.upb)}</td>
+                    <td className="py-3 px-2 text-right text-gray-700">{state.pct_of_pool.toFixed(2)}%</td>
+                    <td className="py-3 px-2 text-right text-gray-700">{state.count.toLocaleString()}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Legend - only show in map mode */}
+      {viewMode === 'map' && (
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+            <span>$0</span>
+            <span>UPB Distribution</span>
+            <span>{formatUPB(maxUpb)}</span>
+          </div>
+          <div
+            className="h-3 rounded-full"
+            style={{
+              background: `linear-gradient(to right, ${colorScale(0)}, ${colorScale(maxUpb)})`,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
