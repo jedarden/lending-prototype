@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Custom colors for portfolio visualization */
+@theme {
+  --color-loan-a: #22c55e;  /* Green - Low risk */
+  --color-loan-b: #84cc16;  /* Lime */
+  --color-loan-c: #eab308;  /* Yellow */
+  --color-loan-d: #f97316;  /* Orange */
+  --color-loan-e: #ef4444;  /* Red */
+  --color-loan-f: #dc2626;  /* Dark red */
+  --color-loan-g: #991b1b;  /* Very dark red - High risk */
+}
+
 /* Custom base styles */
 html {
   scroll-behavior: smooth;
