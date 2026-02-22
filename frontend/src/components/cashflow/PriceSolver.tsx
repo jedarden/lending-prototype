@@ -99,11 +99,15 @@ export function PriceSolver({
       <div className="space-y-4">
         {/* Target IRR Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="target-irr-input"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Target IRR
           </label>
           <div className="flex items-center gap-2">
             <input
+              id="target-irr-input"
               type="text"
               value={inputValue}
               onChange={handleInputChange}
