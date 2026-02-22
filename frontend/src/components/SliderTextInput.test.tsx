@@ -36,7 +36,6 @@ describe('SliderTextInput', () => {
     const onChange = vi.fn()
     render(<SliderTextInput value={50} onChange={onChange} min={0} max={100} />)
 
-    const slider = screen.getByRole('slider')
     const input = screen.getByRole('textbox')
 
     fireEvent.change(input, { target: { value: '25' } })
