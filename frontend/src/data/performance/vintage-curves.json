@@ -1,281 +1,281 @@
 {
-  "2007.0Q2.0": {
+  "2007Q2": {
     "originated": 24,
     "cdr": 0.0,
     "cpr": 1.25,
     "loan_count": 24
   },
-  "2007.0Q3.0": {
+  "2007Q3": {
     "originated": 190,
     "cdr": 5.26,
     "cpr": 11.83,
     "loan_count": 190
   },
-  "2007.0Q4.0": {
+  "2007Q4": {
     "originated": 389,
     "cdr": 9.0,
     "cpr": 11.36,
     "loan_count": 389
   },
-  "2008.0Q1.0": {
+  "2008Q1": {
     "originated": 1013,
     "cdr": 9.48,
     "cpr": 15.87,
     "loan_count": 1013
   },
-  "2008.0Q2.0": {
+  "2008Q2": {
     "originated": 498,
     "cdr": 8.84,
     "cpr": 16.39,
     "loan_count": 498
   },
-  "2008.0Q3.0": {
+  "2008Q3": {
     "originated": 298,
     "cdr": 9.4,
     "cpr": 17.56,
     "loan_count": 298
   },
-  "2008.0Q4.0": {
+  "2008Q4": {
     "originated": 584,
     "cdr": 13.53,
     "cpr": 25.19,
     "loan_count": 584
   },
-  "2009.0Q1.0": {
+  "2009Q1": {
     "originated": 895,
     "cdr": 10.39,
     "cpr": 25.51,
     "loan_count": 895
   },
-  "2009.0Q2.0": {
+  "2009Q2": {
     "originated": 1098,
     "cdr": 11.38,
     "cpr": 25.9,
     "loan_count": 1098
   },
-  "2009.0Q3.0": {
+  "2009Q3": {
     "originated": 1364,
     "cdr": 10.56,
     "cpr": 26.73,
     "loan_count": 1364
   },
-  "2009.0Q4.0": {
+  "2009Q4": {
     "originated": 1924,
     "cdr": 12.06,
     "cpr": 26.83,
     "loan_count": 1924
   },
-  "2010.0Q1.0": {
+  "2010Q1": {
     "originated": 2172,
     "cdr": 9.58,
     "cpr": 26.65,
     "loan_count": 2172
   },
-  "2010.0Q2.0": {
+  "2010Q2": {
     "originated": 3006,
     "cdr": 12.41,
     "cpr": 27.38,
     "loan_count": 3006
   },
-  "2010.0Q3.0": {
+  "2010Q3": {
     "originated": 3568,
     "cdr": 12.89,
     "cpr": 27.26,
     "loan_count": 3568
   },
-  "2010.0Q4.0": {
+  "2010Q4": {
     "originated": 3791,
     "cdr": 11.76,
     "cpr": 27.6,
     "loan_count": 3791
   },
-  "2011.0Q1.0": {
+  "2011Q1": {
     "originated": 4126,
     "cdr": 13.69,
     "cpr": 30.0,
     "loan_count": 4126
   },
-  "2011.0Q2.0": {
+  "2011Q2": {
     "originated": 5102,
     "cdr": 15.35,
     "cpr": 30.0,
     "loan_count": 5102
   },
-  "2011.0Q3.0": {
+  "2011Q3": {
     "originated": 5876,
     "cdr": 14.65,
     "cpr": 30.0,
     "loan_count": 5876
   },
-  "2011.0Q4.0": {
+  "2011Q4": {
     "originated": 6617,
     "cdr": 16.44,
     "cpr": 30.0,
     "loan_count": 6617
   },
-  "2012.0Q1.0": {
+  "2012Q1": {
     "originated": 8076,
     "cdr": 16.15,
     "cpr": 30.0,
     "loan_count": 8076
   },
-  "2012.0Q2.0": {
+  "2012Q2": {
     "originated": 10447,
     "cdr": 17.03,
     "cpr": 30.0,
     "loan_count": 10447
   },
-  "2012.0Q3.0": {
+  "2012Q3": {
     "originated": 16133,
     "cdr": 16.45,
     "cpr": 30.0,
     "loan_count": 16133
   },
-  "2012.0Q4.0": {
+  "2012Q4": {
     "originated": 18711,
     "cdr": 15.54,
     "cpr": 30.0,
     "loan_count": 18711
   },
-  "2013.0Q1.0": {
+  "2013Q1": {
     "originated": 22706,
     "cdr": 15.02,
     "cpr": 30.0,
     "loan_count": 22706
   },
-  "2013.0Q2.0": {
+  "2013Q2": {
     "originated": 30668,
     "cdr": 16.25,
     "cpr": 30.0,
     "loan_count": 30668
   },
-  "2013.0Q3.0": {
+  "2013Q3": {
     "originated": 37571,
     "cdr": 15.56,
     "cpr": 30.0,
     "loan_count": 37571
   },
-  "2013.0Q4.0": {
+  "2013Q4": {
     "originated": 43869,
     "cdr": 15.46,
     "cpr": 29.99,
     "loan_count": 43869
   },
-  "2014.0Q1.0": {
+  "2014Q1": {
     "originated": 47410,
     "cdr": 16.35,
     "cpr": 29.7,
     "loan_count": 47410
   },
-  "2014.0Q2.0": {
+  "2014Q2": {
     "originated": 55349,
     "cdr": 17.64,
     "cpr": 28.1,
     "loan_count": 55349
   },
-  "2014.0Q3.0": {
+  "2014Q3": {
     "originated": 58726,
     "cdr": 17.69,
     "cpr": 27.83,
     "loan_count": 58726
   },
-  "2014.0Q4.0": {
+  "2014Q4": {
     "originated": 74144,
     "cdr": 17.88,
     "cpr": 27.17,
     "loan_count": 74144
   },
-  "2015.0Q1.0": {
+  "2015Q1": {
     "originated": 84277,
     "cdr": 18.31,
     "cpr": 26.74,
     "loan_count": 84277
   },
-  "2015.0Q2.0": {
+  "2015Q2": {
     "originated": 95825,
     "cdr": 18.46,
     "cpr": 26.21,
     "loan_count": 95825
   },
-  "2015.0Q3.0": {
+  "2015Q3": {
     "originated": 110489,
     "cdr": 17.94,
     "cpr": 25.84,
     "loan_count": 110489
   },
-  "2015.0Q4.0": {
+  "2015Q4": {
     "originated": 130504,
     "cdr": 17.52,
     "cpr": 25.65,
     "loan_count": 130504
   },
-  "2016.0Q1.0": {
+  "2016Q1": {
     "originated": 133887,
     "cdr": 17.02,
     "cpr": 24.07,
     "loan_count": 133887
   },
-  "2016.0Q2.0": {
+  "2016Q2": {
     "originated": 97854,
     "cdr": 16.3,
     "cpr": 17.21,
     "loan_count": 97854
   },
-  "2016.0Q3.0": {
+  "2016Q3": {
     "originated": 99120,
     "cdr": 15.95,
     "cpr": 16.23,
     "loan_count": 99120
   },
-  "2016.0Q4.0": {
+  "2016Q4": {
     "originated": 103546,
     "cdr": 13.23,
     "cpr": 14.57,
     "loan_count": 103546
   },
-  "2017.0Q1.0": {
+  "2017Q1": {
     "originated": 96779,
     "cdr": 11.11,
     "cpr": 12.6,
     "loan_count": 96779
   },
-  "2017.0Q2.0": {
+  "2017Q2": {
     "originated": 105451,
     "cdr": 10.04,
     "cpr": 10.72,
     "loan_count": 105451
   },
-  "2017.0Q3.0": {
+  "2017Q3": {
     "originated": 122701,
     "cdr": 8.55,
     "cpr": 8.92,
     "loan_count": 122701
   },
-  "2017.0Q4.0": {
+  "2017Q4": {
     "originated": 118648,
     "cdr": 6.17,
     "cpr": 7.21,
     "loan_count": 118648
   },
-  "2018.0Q1.0": {
+  "2018Q1": {
     "originated": 107864,
     "cdr": 4.06,
     "cpr": 5.26,
     "loan_count": 107864
   },
-  "2018.0Q2.0": {
+  "2018Q2": {
     "originated": 130772,
     "cdr": 2.56,
     "cpr": 3.56,
     "loan_count": 130772
   },
-  "2018.0Q3.0": {
+  "2018Q3": {
     "originated": 128194,
     "cdr": 0.79,
     "cpr": 2.19,
     "loan_count": 128194
   },
-  "2018.0Q4.0": {
+  "2018Q4": {
     "originated": 128412,
     "cdr": 0.1,
     "cpr": 1.15,
