@@ -4,10 +4,8 @@
 // ============================================================================
 
 import { data } from '@/lib/data/loader';
-import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { VintagePerformanceChart } from '@/components/VintagePerformanceChart';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 // Format helpers
 function formatCurrency(value: number): string {
@@ -17,12 +15,6 @@ function formatCurrency(value: number): string {
   return `$${value.toLocaleString()}`;
 }
 
-function formatNumber(value: number): string {
-  if (value >= 1e6) return `${(value / 1e6).toFixed(2)}M`;
-  if (value >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
-  return value.toLocaleString();
-}
-
 function formatPercent(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
@@ -30,20 +22,17 @@ function formatPercent(value: number): string {
 // KPI Cards Component
 function KPICards() {
   const kpis = [
-    { label: 'Total UPB', value: formatCurrency(data.summary.total_upb), color: 'blue', description: 'Unpaid Principal Balance' },
-    { label: 'Loan Count', value: formatNumber(data.summary.loan_count), color: 'green', description: 'Total number of loans' },
-    { label: 'Avg Loan Size', value: formatCurrency(data.summary.avg_loan_size), color: 'purple', description: 'Average loan principal' },
-    { label: 'WAC', value: formatPercent(data.creditMetrics.wac), color: 'indigo', description: 'Weighted Average Coupon' },
+    { label: 'Total UPB', value: formatCurrency(data.summary.total_upb), color: 'blue' },
+    { label: 'Loan Count', value: data.summary.loan_count.toLocaleString(), color: 'green' },
+    { label: 'Avg Loan Size', value: formatCurrency(data.summary.avg_loan_size), color: 'purple' },
+    { label: 'WAC', value: formatPercent(data.creditMetrics.wac), color: 'indigo' },
   ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       {kpis.map((kpi) => (
         <div key={kpi.label} className="bg-white rounded-lg shadow p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-500">{kpi.label}</p>
-            <InfoTooltip content={kpi.description} />
-          </div>
+          <p className="text-sm text-gray-500">{kpi.label}</p>
           <p className={`text-2xl font-bold text-${kpi.color}-600 mt-2`}>{kpi.value}</p>
         </div>
       ))}
@@ -52,73 +41,18 @@ function KPICards() {
 }
 
 // Stratification Table Component
-type Dimension = 'grade' | 'term' | 'purpose' | 'state' | 'vintage';
-type SortField = 'segment' | 'upb' | 'count' | 'pct_of_pool' | 'avg_rate' | 'cdr';
-
 function StratificationTable() {
-  const [dimension, setDimension] = useState<Dimension>('grade');
-  const [sortField, setSortField] = useState<SortField>('pct_of_pool');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-
-  const stratData = data.stratifications[dimension];
-
-  const sortedData = useMemo(() => {
-    return [...stratData].sort((a, b) => {
-      const aVal = a[sortField];
-      const bVal = b[sortField];
-      let cmp: number;
-
-      if (typeof aVal === 'string') {
-        cmp = aVal.localeCompare(bVal as string);
-      } else {
-        cmp = (aVal as number) - (bVal as number);
-      }
-
-      return sortDirection === 'asc' ? cmp : -cmp;
-    });
-  }, [stratData, sortField, sortDirection]);
-
-  const maxUpb = Math.max(...sortedData.map(s => s.upb));
-  const maxPct = Math.max(...sortedData.map(s => s.pct_of_pool));
-
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('desc');
-    }
-  };
-
-  const SortHeader = ({ field, label, tooltip }: { field: SortField; label: string; tooltip?: string }) => (
-    <th
-      className={`py-2 text-right cursor-pointer hover:bg-gray-100 select-none ${
-        sortField === field ? 'bg-gray-50' : ''
-      }`}
-      onClick={() => handleSort(field)}
-    >
-      <div className="flex items-center justify-end gap-1">
-        <span>{label}</span>
-        {tooltip && <InfoTooltip content={tooltip} />}
-        {sortField === field && (
-          <span className="text-xs text-gray-400">
-            {sortDirection === 'asc' ? '↑' : '↓'}
-          </span>
-        )}
-      </div>
-    </th>
-  );
+  const [stratType, setStratType] = useState<'grade' | 'term' | 'purpose' | 'state' | 'vintage'>('grade');
+  const stratData = data.stratifications[stratType];
+  const maxUpb = Math.max(...stratData.map(s => s.upb));
 
   return (
     <div className="bg-white rounded-lg shadow p-6 mb-6">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          Pool Stratification
-          <InfoTooltip content="Breakdown of the portfolio by different characteristics" />
-        </h2>
+        <h2 className="text-lg font-semibold">Pool Stratification</h2>
         <select
-          value={dimension}
-          onChange={(e) => setDimension(e.target.value as Dimension)}
+          value={stratType}
+          onChange={(e) => setStratType(e.target.value as any)}
           className="rounded border px-3 py-2 text-sm"
         >
           <option value="grade">By Grade</option>
@@ -133,44 +67,27 @@ function StratificationTable() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-left">
-              <th
-                className={`py-2 cursor-pointer hover:bg-gray-100 select-none ${
-                  sortField === 'segment' ? 'bg-gray-50' : ''
-                }`}
-                onClick={() => handleSort('segment')}
-              >
-                <div className="flex items-center gap-1">
-                  <span>Segment</span>
-                  {sortField === 'segment' && (
-                    <span className="text-xs text-gray-400">
-                      {sortDirection === 'asc' ? '↑' : '↓'}
-                    </span>
-                  )}
-                </div>
-              </th>
-              <SortHeader field="upb" label="UPB" />
-              <th className="py-2 w-32 text-center">Distribution</th>
-              <SortHeader field="count" label="Count" />
-              <SortHeader field="pct_of_pool" label="% Pool" />
-              <SortHeader
-                field="avg_rate"
-                label="Avg Rate"
-                tooltip="Weighted average interest rate for loans in this segment"
-              />
-              <SortHeader
-                field="cdr"
-                label="CDR"
-                tooltip="Cumulative Default Rate - Percentage of loans that have charged off"
-              />
+              <th className="py-2">Segment</th>
+              <th className="py-2 text-right">UPB</th>
+              <th className="py-2 w-32">Distribution</th>
+              <th className="py-2 text-right">Count</th>
+              <th className="py-2 text-right">% Pool</th>
+              <th className="py-2 text-right">Avg Rate</th>
+              <th className="py-2 text-right">CDR</th>
             </tr>
           </thead>
           <tbody>
-            {sortedData.map((row) => (
+            {stratData.map((row) => (
               <tr key={row.segment} className="border-b hover:bg-gray-50">
                 <td className="py-2 font-medium">{row.segment}</td>
                 <td className="py-2 text-right">{formatCurrency(row.upb)}</td>
                 <td className="py-2">
-                  <DistributionBar value={row.pct_of_pool} max={maxPct} />
+                  <div className="h-3 bg-gray-100 rounded overflow-hidden">
+                    <div
+                      className="h-full bg-blue-500"
+                      style={{ width: `${(row.upb / maxUpb) * 100}%` }}
+                    />
+                  </div>
                 </td>
                 <td className="py-2 text-right">{row.count.toLocaleString()}</td>
                 <td className="py-2 text-right">{formatPercent(row.pct_of_pool)}</td>
@@ -185,46 +102,36 @@ function StratificationTable() {
   );
 }
 
-// Distribution Bar Component
-function DistributionBar({ value, max }: { value: number; max: number }) {
-  const width = max > 0 ? (value / max) * 100 : 0;
-  return (
-    <div className="w-full bg-gray-100 rounded h-3 overflow-hidden">
-      <div
-        className="bg-blue-500 h-full rounded transition-all duration-200"
-        style={{ width: `${width}%` }}
-      />
-    </div>
-  );
-}
-
-
 // Credit Metrics Card
-// Displays 6 key portfolio metrics in a responsive card layout
-// Layout: 2x3 grid on desktop, 3x2 on tablet, 6x1 on mobile
 function CreditMetricsCard() {
-  const metrics = [
-    { label: 'WAC', value: formatPercent(data.creditMetrics.wac), description: 'Weighted Average Coupon - The average interest rate of all loans, weighted by loan balance' },
-    { label: 'WAM', value: `${data.creditMetrics.wam.toFixed(1)} mo`, description: 'Weighted Average Maturity - The average remaining term of all loans, weighted by loan balance' },
-    { label: 'WALA', value: `${data.creditMetrics.wala.toFixed(1)} mo`, description: 'Weighted Average Loan Age - The average age (months since origination) of all loans, weighted by loan balance' },
-    { label: 'Avg FICO', value: data.creditMetrics.avg_fico.toFixed(0), description: 'Average FICO Score - The average credit score of borrowers, weighted by loan balance' },
-    { label: 'Avg DTI', value: formatPercent(data.creditMetrics.avg_dti), description: 'Average Debt-to-Income Ratio - The average ratio of debt payments to income, weighted by loan balance' },
-    { label: 'Avg Size', value: formatCurrency(data.creditMetrics.avg_loan_size), description: 'Average Loan Size - The average principal amount of loans in the portfolio' },
-  ];
-
   return (
     <div className="bg-white rounded-lg shadow p-6 mb-6">
       <h2 className="text-lg font-semibold mb-4">Credit Metrics</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {metrics.map((m) => (
-          <div key={m.label} className="text-center p-4 bg-gray-50 rounded-lg">
-            <div className="flex items-center justify-center gap-1">
-              <p className="text-2xl font-bold text-gray-800">{m.value}</p>
-              <InfoTooltip content={m.description} />
-            </div>
-            <p className="text-sm font-medium text-gray-600 mt-1">{m.label}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <p className="text-2xl font-bold text-gray-800">{formatPercent(data.creditMetrics.wac)}</p>
+          <p className="text-sm font-medium text-gray-600 mt-1">WAC</p>
+        </div>
+        <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <p className="text-2xl font-bold text-gray-800">{data.creditMetrics.wam.toFixed(1)} mo</p>
+          <p className="text-sm font-medium text-gray-600 mt-1">WAM</p>
+        </div>
+        <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <p className="text-2xl font-bold text-gray-800">{data.creditMetrics.wala.toFixed(1)} mo</p>
+          <p className="text-sm font-medium text-gray-600 mt-1">WALA</p>
+        </div>
+        <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <p className="text-2xl font-bold text-gray-800">{data.creditMetrics.avg_fico.toFixed(0)}</p>
+          <p className="text-sm font-medium text-gray-600 mt-1">Avg FICO</p>
+        </div>
+        <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <p className="text-2xl font-bold text-gray-800">{formatPercent(data.creditMetrics.avg_dti)}</p>
+          <p className="text-sm font-medium text-gray-600 mt-1">Avg DTI</p>
+        </div>
+        <div className="text-center p-4 bg-gray-50 rounded-lg">
+          <p className="text-2xl font-bold text-gray-800">{formatCurrency(data.creditMetrics.avg_loan_size)}</p>
+          <p className="text-sm font-medium text-gray-600 mt-1">Avg Size</p>
+        </div>
       </div>
     </div>
   );
@@ -260,7 +167,6 @@ function StatusDistribution() {
     <div className="bg-white rounded-lg shadow p-6 mb-6">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-semibold">Loan Status Distribution</h2>
-        <InfoTooltip content="Current status breakdown (approximated from snapshot data)" />
       </div>
       <p className="text-xs text-gray-500 mb-4">{limitation}</p>
 
@@ -296,7 +202,7 @@ function StatusDistribution() {
 function InsightsPanel() {
   const { insights } = data.insights;
 
-  const SEVERITY_STYLES = {
+  const SEVERITY_STYLES: Record<string, { bg: string; border: string; icon: string; text: string }> = {
     info: { bg: 'bg-blue-50', border: 'border-blue-200', icon: 'ℹ️', text: 'text-blue-800' },
     warning: { bg: 'bg-yellow-50', border: 'border-yellow-200', icon: '⚠️', text: 'text-yellow-800' },
     critical: { bg: 'bg-red-50', border: 'border-red-200', icon: '🚨', text: 'text-red-800' },
@@ -314,7 +220,7 @@ function InsightsPanel() {
     <div className="bg-white rounded-lg shadow p-6">
       <h2 className="text-lg font-semibold mb-4">Portfolio Insights</h2>
       <div className="space-y-4">
-        {insights.map((insight, i) => {
+        {insights.map((insight: any, i: number) => {
           const style = SEVERITY_STYLES[insight.severity];
           return (
             <div
@@ -354,7 +260,7 @@ export function PortfolioAnalytics() {
         <StratificationTable />
         <CreditMetricsCard />
       </div>
-      <VintagePerformanceChart />
+      <VintagePerformanceChart data={data.performance.vintageCurves} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <StatusDistribution />
         <InsightsPanel />
