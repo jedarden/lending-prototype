@@ -13,6 +13,27 @@
       "title": "Low Default Rates",
       "description": "Recent vintages show strong performance with average CDR of 2.9%.",
       "recommendation": "Historical performance supports base case CDR around 8-10%."
+    },
+    {
+      "severity": "info",
+      "category": "Yield",
+      "title": "Moderate Yield Portfolio",
+      "description": "Portfolio weighted average coupon of 13.1% represents moderate-yield segment with balanced risk-return profile.",
+      "recommendation": "Yield level supports standard market pricing with typical credit enhancement structures."
+    },
+    {
+      "severity": "info",
+      "category": "Geographic Risk",
+      "title": "Geographic Diversification: CA at 14.1%",
+      "description": "Largest state exposure is CA at 14.1%, indicating good geographic diversification below 15% concentration threshold.",
+      "recommendation": "Continue monitoring state-level concentrations, especially in states with volatile economic conditions."
+    },
+    {
+      "severity": "info",
+      "category": "Credit Quality",
+      "title": "Short-Term Portfolio Profile",
+      "description": "Portfolio is 60.3% 36-month loans, indicating shorter duration exposure with faster principal return.",
+      "recommendation": "Shorter terms reduce refinancing risk but may require more frequent reinvestment strategies."
     }
   ]
 }

@@ -887,6 +887,59 @@ def generate_insights(df: pd.DataFrame, metrics: Dict, vintage_perf: Dict) -> Di
             "description": f"Portfolio weighted average coupon of {avg_rate:.1%} indicates lower-yielding segment.",
             "recommendation": "Lower yields provide less cushion against losses. Ensure adequate credit enhancement."
         })
+    else:
+        # Always provide yield context even for moderate portfolios
+        insights.append({
+            "severity": "info",
+            "category": "Yield",
+            "title": "Moderate Yield Portfolio",
+            "description": f"Portfolio weighted average coupon of {avg_rate:.1%} represents moderate-yield segment with balanced risk-return profile.",
+            "recommendation": "Yield level supports standard market pricing with typical credit enhancement structures."
+        })
+
+    # =========================================================================
+    # GEOGRAPHIC DIVERSIFICATION (Always include top state)
+    # =========================================================================
+
+    # Always provide insight about top geographic exposure
+    if len(state_dist) > 0 and state_dist.iloc[0] < 0.15:
+        top_state = state_dist.index[0]
+        top_pct = state_dist.iloc[0]
+        insights.append({
+            "severity": "info",
+            "category": "Geographic Risk",
+            "title": f"Geographic Diversification: {top_state} at {top_pct:.1%}",
+            "description": f"Largest state exposure is {top_state} at {top_pct:.1%}, indicating good geographic diversification below 15% concentration threshold.",
+            "recommendation": "Continue monitoring state-level concentrations, especially in states with volatile economic conditions."
+        })
+
+    # =========================================================================
+    # PORTFOLIO MATURITY PROFILE
+    # =========================================================================
+
+    # Term distribution insight
+    if 'term_months' in df.columns:
+        term_dist = df.groupby('term_months')['funded_amnt'].sum() / total_upb
+        if 36 in term_dist.index and 60 in term_dist.index:
+            term_36_pct = term_dist.get(36, 0)
+            term_60_pct = term_dist.get(60, 0)
+
+            if term_36_pct > 0.60:
+                insights.append({
+                    "severity": "info",
+                    "category": "Credit Quality",
+                    "title": "Short-Term Portfolio Profile",
+                    "description": f"Portfolio is {term_36_pct:.1%} 36-month loans, indicating shorter duration exposure with faster principal return.",
+                    "recommendation": "Shorter terms reduce refinancing risk but may require more frequent reinvestment strategies."
+                })
+            elif term_60_pct > 0.40:
+                insights.append({
+                    "severity": "info",
+                    "category": "Credit Quality",
+                    "title": "Extended-Term Portfolio Profile",
+                    "description": f"Portfolio is {term_60_pct:.1%} 60-month loans, indicating longer duration exposure with extended cash flows.",
+                    "recommendation": "Longer terms provide stable cash flows but increase exposure to borrower credit migration."
+                })
 
     return {"insights": insights}
 
