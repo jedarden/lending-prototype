@@ -80,9 +80,9 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
 
     # Normalize term (convert "36 months" to 36)
     if df['term'].dtype == 'object' or isinstance(df['term'].dtype, pd.StringDtype):
-        df['term_months'] = df['term'].astype(str).str.extract(r'(\d+)').astype(float)
+        df['term_months'] = df['term'].astype(str).str.extract(r'(\d+)').astype(float).astype('Int64')
     else:
-        df['term_months'] = df['term']
+        df['term_months'] = df['term'].astype('Int64')
 
     # Normalize employment length to years
     emp_map = {

@@ -174,3 +174,108 @@ class TestNormalization:
         assert df['emp_length_years'].between(0.5, 10).all() | df['emp_length_years'].isna().all()
         assert pd.api.types.is_datetime64_any_dtype(df['issue_date'])
         assert df['fico_mid'].between(300, 850).all()
+
+    # =========================================================================
+    # Rate and Term Normalization Tests (bd-3az.2.9)
+    # =========================================================================
+
+    def test_int_rate_decimal_exists(self, sample_df):
+        """Test that int_rate_decimal column is created."""
+        df = clean_data(sample_df)
+        assert 'int_rate_decimal' in df.columns, "int_rate_decimal column not found"
+
+    def test_int_rate_decimal_range(self, sample_df):
+        """Test that int_rate_decimal is between 0 and 0.35."""
+        df = clean_data(sample_df)
+
+        # Check all values are in valid range (0 to 0.35)
+        assert (df['int_rate_decimal'] >= 0).all(), "int_rate_decimal has values < 0"
+        assert (df['int_rate_decimal'] <= 0.35).all(), "int_rate_decimal has values > 0.35"
+
+    def test_int_rate_decimal_calculation(self, sample_df):
+        """Test int_rate_decimal is correctly calculated from percentage."""
+        df = clean_data(sample_df)
+
+        # Check specific calculations
+        # Row 0: 13.99% -> 0.1399
+        assert abs(df.loc[0, 'int_rate_decimal'] - 0.1399) < 0.0001, \
+            f"Expected int_rate_decimal=0.1399 for row 0, got {df.loc[0, 'int_rate_decimal']}"
+
+        # Row 1: 11.99% -> 0.1199
+        assert abs(df.loc[1, 'int_rate_decimal'] - 0.1199) < 0.0001, \
+            f"Expected int_rate_decimal=0.1199 for row 1, got {df.loc[1, 'int_rate_decimal']}"
+
+        # Row 2: 10.78% -> 0.1078
+        assert abs(df.loc[2, 'int_rate_decimal'] - 0.1078) < 0.0001, \
+            f"Expected int_rate_decimal=0.1078 for row 2, got {df.loc[2, 'int_rate_decimal']}"
+
+    def test_int_rate_decimal_full_data(self, full_data):
+        """Test int_rate_decimal on full dataset is within valid range."""
+        df = full_data
+
+        # Check column exists
+        assert 'int_rate_decimal' in df.columns
+
+        # Check all values are in valid range (0 to 0.35)
+        non_null = df['int_rate_decimal'].dropna()
+        assert (non_null >= 0).all(), "int_rate_decimal has values < 0 in full dataset"
+        assert (non_null <= 0.35).all(), "int_rate_decimal has values > 0.35 in full dataset"
+
+    def test_term_months_exists(self, sample_df):
+        """Test that term_months column is created."""
+        df = clean_data(sample_df)
+        assert 'term_months' in df.columns, "term_months column not found"
+
+    def test_term_months_values(self, sample_df):
+        """Test that term_months is 36 or 60."""
+        df = clean_data(sample_df)
+
+        # Check all values are either 36 or 60
+        valid_terms = df['term_months'].isin([36, 60])
+        assert valid_terms.all(), \
+            f"term_months contains invalid values: {df['term_months'][~valid_terms].unique()}"
+
+    def test_term_months_extraction(self, sample_df):
+        """Test term_months is correctly extracted from string format."""
+        df = clean_data(sample_df)
+
+        # Check specific extractions
+        # Row 0: " 36 months" -> 36
+        assert df.loc[0, 'term_months'] == 36, \
+            f"Expected term_months=36 for row 0, got {df.loc[0, 'term_months']}"
+
+        # Row 1: " 36 months" -> 36
+        assert df.loc[1, 'term_months'] == 36, \
+            f"Expected term_months=36 for row 1, got {df.loc[1, 'term_months']}"
+
+        # Row 2: " 60 months" -> 60
+        assert df.loc[2, 'term_months'] == 60, \
+            f"Expected term_months=60 for row 2, got {df.loc[2, 'term_months']}"
+
+    def test_term_months_full_data(self, full_data):
+        """Test term_months on full dataset contains only 36 or 60."""
+        df = full_data
+
+        # Check column exists
+        assert 'term_months' in df.columns
+
+        # Check all non-null values are either 36 or 60
+        non_null = df['term_months'].dropna()
+        valid_terms = non_null.isin([36, 60])
+        assert valid_terms.all(), \
+            f"term_months contains invalid values in full dataset: {non_null[~valid_terms].unique()}"
+
+    def test_rate_term_integration(self, sample_df):
+        """Test that rate and term normalizations work together with other normalizations."""
+        df = clean_data(sample_df)
+
+        # All normalized columns should exist
+        expected_columns = ['int_rate_decimal', 'term_months', 'emp_length_years', 'issue_date', 'fico_mid']
+        for col in expected_columns:
+            assert col in df.columns, f"Expected column '{col}' not found"
+
+        # All rate values should be valid
+        assert (df['int_rate_decimal'] >= 0).all() and (df['int_rate_decimal'] <= 0.35).all()
+
+        # All term values should be valid
+        assert df['term_months'].isin([36, 60]).all()
