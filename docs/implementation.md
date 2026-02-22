@@ -150,12 +150,265 @@ lending-prototype/
 
 ---
 
+## Data Acquisition
+
+### Overview
+
+Data acquisition is a **one-time bootstrap process**, not a recurring operation. The workflow:
+
+1. **Bootstrap (once):** Download raw CSV from Kaggle → Run ETL → Generate Parquet
+2. **Runtime (every deploy):** Backend container mounts PVC with pre-processed Parquet data
+
+This ensures fast container startup and avoids re-downloading 1.6GB on every deployment.
+
+### Kaggle Credentials Secret
+
+The Lending Club dataset is hosted on Kaggle and requires API credentials for download. Credentials are managed via Kubernetes secrets with cross-namespace reflection.
+
+**Source Secret:**
+```
+Namespace: aravalli
+Secret: kaggle-credentials
+Keys: username, key
+```
+
+**Reflected To:**
+```
+Namespace: lending-prototype
+Secret: kaggle-credentials (auto-copied via Reflector)
+```
+
+**Reflector Configuration:**
+The source secret in `aravalli` namespace has these annotations:
+```yaml
+annotations:
+  reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+  reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "lending-prototype"
+  reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+  reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "lending-prototype"
+```
+
+**Manifest Location:**
+`cluster-configuration/apexalgo-iad/aravalli/kaggle-credentials-sealedsecret.yml`
+
+### Bootstrap Process (One-Time)
+
+The bootstrap runs once to download and transform data, storing results on a PersistentVolumeClaim.
+
+**Architecture:**
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         ONE-TIME BOOTSTRAP PROCESS                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   1. BOOTSTRAP DEPLOYMENT (runs once, then sleeps)                          │
+│      ┌────────────────────────────────────────────────────────────────┐     │
+│      │ Container: data-bootstrap                                       │     │
+│      │ ├─→ Mount kaggle-credentials secret (KAGGLE_USERNAME, KAGGLE_KEY)│    │
+│      │ ├─→ Mount data-pvc at /data                                     │     │
+│      │ ├─→ Check if /data/processed/loans.parquet exists              │     │
+│      │ │   ├─→ If exists: Skip download, sleep infinity               │     │
+│      │ │   └─→ If missing: Run bootstrap script                        │     │
+│      │ └─→ Bootstrap script:                                           │     │
+│      │     ├─→ kaggle datasets download wordsforthewise/lending-club  │     │
+│      │     ├─→ unzip to /data/raw/                                     │     │
+│      │     ├─→ python etl.py (raw CSV → Parquet)                       │     │
+│      │     ├─→ Save to /data/processed/loans.parquet                   │     │
+│      │     └─→ sleep infinity                                           │     │
+│      └────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+│   2. DATA PVC (persists across deployments)                                 │
+│      ┌────────────────────────────────────────────────────────────────┐     │
+│      │ PersistentVolumeClaim: lending-data                             │     │
+│      │ ├─→ /data/raw/accepted_2007_to_2018Q4.csv (1.6GB)              │     │
+│      │ └─→ /data/processed/loans.parquet (~400MB, optimized)          │     │
+│      └────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+│   3. BACKEND DEPLOYMENT (runtime, uses pre-processed data)                  │
+│      ┌────────────────────────────────────────────────────────────────┐     │
+│      │ Container: lending-analyzer                                      │     │
+│      │ ├─→ Mount data-pvc at /data (read-only)                         │     │
+│      │ ├─→ Load /data/processed/loans.parquet on startup               │     │
+│      │ └─→ Serve API requests                                           │     │
+│      └────────────────────────────────────────────────────────────────┘     │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Bootstrap Deployment Manifest:**
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-bootstrap
+  namespace: lending-prototype
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-bootstrap
+  template:
+    spec:
+      containers:
+      - name: bootstrap
+        image: python:3.12-slim
+        command:
+        - /bin/bash
+        - -c
+        - |
+          set -e
+          if [ -f /data/processed/loans.parquet ]; then
+            echo "Data already bootstrapped, sleeping..."
+            sleep infinity
+          fi
+          echo "Installing dependencies..."
+          pip install kaggle pandas pyarrow
+          echo "Downloading Lending Club dataset..."
+          kaggle datasets download wordsforthewise/lending-club -p /data/raw --unzip
+          echo "Running ETL..."
+          python /scripts/etl.py
+          echo "Bootstrap complete!"
+          sleep infinity
+        env:
+        - name: KAGGLE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: kaggle-credentials
+              key: username
+        - name: KAGGLE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kaggle-credentials
+              key: key
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: scripts
+          mountPath: /scripts
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: lending-data
+      - name: scripts
+        configMap:
+          name: etl-scripts
+```
+
+**PersistentVolumeClaim:**
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lending-data
+  namespace: lending-prototype
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi  # 1.6GB raw + 400MB parquet + headroom
+```
+
+### ETL Script
+
+**File:** `backend/scripts/etl.py`
+
+The ETL script transforms raw CSV to optimized Parquet with normalized columns:
+
+```python
+#!/usr/bin/env python3
+"""
+ETL Script - One-time data transformation
+Reads raw Lending Club CSV and outputs normalized Parquet.
+"""
+import pandas as pd
+from pathlib import Path
+
+RAW_PATH = Path("/data/raw/accepted_2007_to_2018Q4.csv")
+OUTPUT_PATH = Path("/data/processed/loans.parquet")
+
+def run_etl():
+    print(f"Loading {RAW_PATH}...")
+    df = pd.read_csv(RAW_PATH, low_memory=False)
+    print(f"Loaded {len(df):,} rows")
+
+    # === NORMALIZATIONS (add columns, preserve originals) ===
+
+    # Interest rate: percentage to decimal
+    df['int_rate_decimal'] = df['int_rate'] / 100
+
+    # Term: " 36 months" → 36
+    df['term_months'] = df['term'].str.extract(r'(\d+)').astype(float).astype('Int64')
+
+    # Employment length: "10+ years" → 10.0, "< 1 year" → 0.5
+    emp_map = {'< 1 year': 0.5, '1 year': 1, '2 years': 2, '3 years': 3,
+               '4 years': 4, '5 years': 5, '6 years': 6, '7 years': 7,
+               '8 years': 8, '9 years': 9, '10+ years': 10}
+    df['emp_length_years'] = df['emp_length'].map(emp_map)
+
+    # Date parsing
+    df['issue_date'] = pd.to_datetime(df['issue_d'], format='%b-%Y', errors='coerce')
+    df['last_pymnt_date'] = pd.to_datetime(df['last_pymnt_d'], format='%b-%Y', errors='coerce')
+
+    # FICO midpoint
+    df['fico_mid'] = (df['fico_range_low'] + df['fico_range_high']) / 2
+
+    # Loan status flags
+    df['is_default'] = df['loan_status'].isin(['Charged Off', 'Default'])
+    df['is_prepaid'] = df['loan_status'] == 'Fully Paid'
+    df['is_current'] = df['loan_status'].isin(['Current', 'In Grace Period'])
+
+    # Vintage (quarter)
+    df['vintage'] = df['issue_date'].dt.to_period('Q').astype(str)
+
+    # === DATA QUALITY FILTERS ===
+    initial_count = len(df)
+    df = df[df['loan_amnt'].notna()]
+    df = df[df['int_rate'].notna()]
+    df = df[df['loan_status'].notna()]
+    df = df[(df['fico_range_low'] >= 300) & (df['fico_range_high'] <= 850)]
+    print(f"Filtered: {initial_count:,} → {len(df):,} rows")
+
+    # === SAVE ===
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(OUTPUT_PATH, index=False, compression='snappy')
+    print(f"Saved to {OUTPUT_PATH} ({OUTPUT_PATH.stat().st_size / 1e6:.1f} MB)")
+
+if __name__ == "__main__":
+    run_etl()
+```
+
+### Runtime Data Loading
+
+The backend loads the pre-processed Parquet file on startup:
+
+```python
+# backend/app/services/data_loader.py
+import pandas as pd
+from pathlib import Path
+from functools import lru_cache
+
+DATA_PATH = Path("/data/processed/loans.parquet")
+
+@lru_cache(maxsize=1)
+def load_data() -> pd.DataFrame:
+    """Load loan data from pre-processed Parquet file."""
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(
+            f"Data not found at {DATA_PATH}. "
+            "Run the bootstrap deployment first."
+        )
+    return pd.read_parquet(DATA_PATH)
+```
+
+---
+
 ## Data Profiling & Normalization
 
 ### Source Data
 
 **File:** `data/accepted_2007_to_2018Q4.csv`
-**Source:** Lending Club public loan data (Kaggle)
+**Source:** Lending Club public loan data (Kaggle: `wordsforthewise/lending-club`)
 **Size:** ~1.6GB uncompressed, ~2.2M loans
 **Data Dictionary:** `data/LCDataDictionary.xlsx`
 
@@ -4754,3 +5007,152 @@ npm run build
 # Output in frontend/dist/ - copy to backend/app/static/ for local testing
 cp -r dist/* ../backend/app/static/
 ```
+
+---
+
+## Troubleshooting & Testing Tools
+
+Three primary tools are available for troubleshooting and testing the deployed application from the devpod environment.
+
+### 1. Playwright (UI Testing)
+
+Use Playwright to run automated browser tests against the deployed container at `https://lending.jedarden.com`. This ensures the user interface works as expected in the production environment.
+
+**Installation:**
+```bash
+cd /home/coder/lending-prototype
+npm install -D @playwright/test
+npx playwright install chromium
+```
+
+**Example Test:**
+```typescript
+// tests/ui.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('homepage loads correctly', async ({ page }) => {
+  await page.goto('https://lending.jedarden.com');
+  await expect(page).toHaveTitle(/Lending/);
+});
+
+test('health endpoint returns OK', async ({ request }) => {
+  const response = await request.get('https://lending.jedarden.com/api/health');
+  expect(response.ok()).toBeTruthy();
+});
+
+test('analytics summary loads', async ({ page }) => {
+  await page.goto('https://lending.jedarden.com');
+  // Wait for data to load
+  await expect(page.locator('[data-testid="summary-panel"]')).toBeVisible();
+});
+```
+
+**Running Tests:**
+```bash
+# Run all Playwright tests
+npx playwright test
+
+# Run with headed browser (visible)
+npx playwright test --headed
+
+# Run specific test file
+npx playwright test tests/ui.spec.ts
+
+# Generate HTML report
+npx playwright test --reporter=html
+```
+
+### 2. VictoriaLogs (Log Querying)
+
+VictoriaLogs provides centralized log aggregation for querying pod logs. Use it to search and analyze application logs without direct kubectl access.
+
+**Query Interface:**
+- **URL:** Access via VictoriaLogs UI or API endpoint (cluster-specific)
+
+**Common Queries:**
+```bash
+# Query logs for lending-prototype namespace
+# Filter by namespace
+{namespace="lending-prototype"}
+
+# Filter by pod name pattern
+{namespace="lending-prototype", pod=~"lending-analyzer.*"}
+
+# Search for errors
+{namespace="lending-prototype"} |= "ERROR"
+
+# Search for specific endpoint access
+{namespace="lending-prototype"} |= "/api/analytics/summary"
+
+# Time-bounded query (last 1 hour)
+{namespace="lending-prototype"} | _time > now() - 1h
+```
+
+**API Query Example:**
+```bash
+# Query via curl (adjust endpoint as needed)
+curl -G 'http://victorialogs:9428/select/logsql/query' \
+  --data-urlencode 'query={namespace="lending-prototype"} |= "ERROR"' \
+  --data-urlencode 'limit=100'
+```
+
+### 3. kubectl via Proxy (apexalgo-iad Cluster Access)
+
+kubectl commands against the apexalgo-iad cluster are available via a pre-configured proxy from this devpod environment.
+
+**Setup:**
+```bash
+# Use the mounted kubeconfig
+export KUBECONFIG=/home/coder/.kube/apexalgo-iad.kubeconfig
+```
+
+**Common Commands:**
+```bash
+# Check pod status
+kubectl get pods -n lending-prototype
+
+# View pod logs
+kubectl logs -f deployment/lending-analyzer -n lending-prototype
+
+# Describe pod for troubleshooting
+kubectl describe pod -l app=lending-analyzer -n lending-prototype
+
+# Check service endpoints
+kubectl get svc -n lending-prototype
+
+# Check events for issues
+kubectl get events -n lending-prototype --sort-by='.lastTimestamp'
+
+# Check resource usage
+kubectl top pods -n lending-prototype
+```
+
+**Direct Proxy Access (Alternative):**
+```bash
+# Use cluster DNS directly
+kubectl --server=http://kubectl-apexalgo-iad.devpod.svc.cluster.local:8001 \
+  get pods -n lending-prototype
+
+# Health check
+curl http://kubectl-apexalgo-iad.devpod.svc.cluster.local:8001/healthz
+```
+
+**Troubleshooting Workflow:**
+```bash
+# 1. Set kubeconfig
+export KUBECONFIG=/home/coder/.kube/apexalgo-iad.kubeconfig
+
+# 2. Check if pods are running
+kubectl get pods -n lending-prototype
+
+# 3. If pod is in CrashLoopBackOff, check logs
+kubectl logs deployment/lending-analyzer -n lending-prototype --previous
+
+# 4. Check pod events
+kubectl describe pod -l app=lending-analyzer -n lending-prototype | grep -A 20 Events
+
+# 5. Check if service is routing correctly
+kubectl get endpoints -n lending-prototype
+```
+
+**Note:** The kubectl proxy uses the `devpod-observer` ServiceAccount with read-only access. Write operations (create, delete, patch) are not permitted.
