@@ -103,11 +103,8 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     # Convert issue date to datetime
     df['issue_date'] = pd.to_datetime(df['issue_d'], format='%b-%Y', errors='coerce')
 
-    # Create vintage quarter (e.g., "2017Q1")
-    df['vintage'] = (
-        df['issue_date'].dt.year.astype(str) + 'Q' +
-        df['issue_date'].dt.quarter.astype(str)
-    )
+    # Create vintage quarter (e.g., "2017Q1") using Period for clean formatting
+    df['vintage'] = df['issue_date'].dt.to_period('Q').astype(str)
 
     # Calculate FICO midpoint
     df['fico_mid'] = (df['fico_range_low'] + df['fico_range_high']) / 2
@@ -122,14 +119,39 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
         (df['issue_date'] - df['earliest_credit_date']).dt.days / 30.44
     ).round(1)
 
-    # Filter out rows with missing critical values
-    df = df.dropna(subset=['issue_date', 'grade', 'int_rate', 'loan_amnt'])
+    # =========================================================================
+    # DERIVED COLUMNS (bd-3az.2.11)
+    # =========================================================================
+
+    # Create is_default boolean column
+    df['is_default'] = df['loan_status'].isin(['Charged Off', 'Default'])
+
+    # Create is_prepaid boolean column
+    df['is_prepaid'] = df['loan_status'] == 'Fully Paid'
 
     # Define completed loans (for performance analysis)
     completed_statuses = ['Fully Paid', 'Charged Off', 'Default']
     df['is_completed'] = df['loan_status'].isin(completed_statuses)
 
-    print(f"After cleaning: {len(df):,} valid loans")
+    # =========================================================================
+    # QUALITY FILTERS (bd-3az.2.11)
+    # =========================================================================
+
+    initial = len(df)
+
+    # Filter out rows with missing critical values
+    df = df[df['loan_amnt'].notna()]
+    df = df[df['int_rate'].notna()]
+    df = df[df['loan_status'].notna()]
+
+    # Filter to valid FICO range (300-850)
+    df = df[(df['fico_range_low'] >= 300) & (df['fico_range_high'] <= 850)]
+
+    # Also filter out missing issue_date and grade (for stratification)
+    df = df[df['issue_date'].notna()]
+    df = df[df['grade'].notna()]
+
+    print(f"Filtered: {initial:,} → {len(df):,} rows")
     return df
 
 
