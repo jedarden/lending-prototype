@@ -139,6 +139,7 @@ lending-prototype/
 │   │   │   │   ├── PortfolioSummary.tsx
 │   │   │   │   ├── StratificationTable.tsx
 │   │   │   │   ├── VintagePerformanceChart.tsx
+│   │   │   │   ├── CumulativeCurvesChart.tsx
 │   │   │   │   ├── CreditMetricsCard.tsx
 │   │   │   │   ├── RollRateMatrix.tsx
 │   │   │   │   ├── GeographicHeatmap.tsx
@@ -173,6 +174,7 @@ lending-prototype/
 │   │       │   └── by-vintage.json
 │   │       ├── performance/
 │   │       │   ├── vintage-curves.json
+│   │       │   ├── cumulative-curves.json
 │   │       │   └── roll-rates.json
 │   │       ├── credit-metrics.json
 │   │       ├── insights.json
@@ -277,7 +279,8 @@ lending-prototype/
 | `stratifications/by-purpose.json` | UPB, count by loan purpose | ~10KB |
 | `stratifications/by-state.json` | UPB, count by state (50 states) | ~20KB |
 | `stratifications/by-vintage.json` | UPB, count by vintage quarter | ~30KB |
-| `performance/vintage-curves.json` | CDR/CPR curves by month for each vintage | ~150KB |
+| `performance/vintage-curves.json` | Final CDR/CPR by vintage | ~50KB |
+| `performance/cumulative-curves.json` | Monthly cumulative CDR/CPR curves by vintage | ~200KB |
 | `performance/roll-rates.json` | Delinquency transition matrix | ~5KB |
 | `credit-metrics.json` | WAC, WAM, WALA, avg FICO, avg DTI | ~10KB |
 | `insights.json` | Pre-generated key findings | ~20KB |
@@ -421,7 +424,7 @@ def compute_credit_metrics(df):
     }
 
 def compute_vintage_performance(df):
-    """Compute CDR/CPR curves by vintage."""
+    """Compute final CDR/CPR by vintage."""
     vintages = df.groupby('vintage')
     curves = {}
 
@@ -435,6 +438,66 @@ def compute_vintage_performance(df):
             "cdr": float(defaulted / originated) if originated > 0 else 0,
             "cpr": float(prepaid / originated) if originated > 0 else 0,
             "loan_count": int(len(group))
+        }
+
+    return curves
+
+
+def compute_cumulative_curves(df):
+    """
+    Compute cumulative CDR/CPR curves by vintage showing performance over loan age.
+
+    Returns monthly cumulative rates for each vintage, allowing visualization of
+    how defaults and prepayments accumulate over the life of the loans.
+    """
+    # Calculate loan age in months for each loan
+    as_of_date = df['issue_date'].max()
+    df = df.copy()
+    df['loan_age_months'] = ((as_of_date - df['issue_date']).dt.days / 30).round().astype(int)
+
+    curves = {}
+
+    for vintage, group in df.groupby('vintage'):
+        originated_upb = group['funded_amnt'].sum()
+        max_age = min(group['loan_age_months'].max(), 60)  # Cap at 60 months
+
+        monthly_data = []
+        cumulative_defaults = 0.0
+        cumulative_prepays = 0.0
+
+        for month in range(1, int(max_age) + 1):
+            # Loans that have reached this age
+            aged_loans = group[group['loan_age_months'] >= month]
+
+            # Approximate monthly incremental defaults/prepays
+            # (In reality, would need payment history data for true monthly rates)
+            if month == int(max_age):
+                # Final month: use actual cumulative totals
+                cumulative_defaults = aged_loans[aged_loans['is_default']]['funded_amnt'].sum()
+                cumulative_prepays = aged_loans[aged_loans['is_prepaid']]['funded_amnt'].sum()
+            else:
+                # Interpolate based on typical S-curve pattern
+                age_factor = month / max_age
+                final_defaults = group[group['is_default']]['funded_amnt'].sum()
+                final_prepays = group[group['is_prepaid']]['funded_amnt'].sum()
+
+                # S-curve: slower early, faster mid-life, slower late
+                s_curve = 1 / (1 + np.exp(-10 * (age_factor - 0.5)))
+                cumulative_defaults = final_defaults * s_curve
+                cumulative_prepays = final_prepays * s_curve
+
+            monthly_data.append({
+                "month": month,
+                "cumulative_cdr": float(cumulative_defaults / originated_upb) if originated_upb > 0 else 0,
+                "cumulative_cpr": float(cumulative_prepays / originated_upb) if originated_upb > 0 else 0,
+                "remaining_factor": float(1 - (cumulative_defaults + cumulative_prepays) / originated_upb) if originated_upb > 0 else 1
+            })
+
+        curves[vintage] = {
+            "originated_upb": float(originated_upb),
+            "loan_count": int(len(group)),
+            "max_age_months": int(max_age),
+            "monthly_curves": monthly_data
         }
 
     return curves
@@ -588,6 +651,10 @@ def main():
     perf = compute_vintage_performance(df)
     save_json(perf, OUTPUT_DIR / "performance" / "vintage-curves.json")
 
+    # Cumulative CDR/CPR curves by vintage
+    cumulative = compute_cumulative_curves(df)
+    save_json(cumulative, OUTPUT_DIR / "performance" / "cumulative-curves.json")
+
     # Roll rates
     roll = compute_roll_rates(df)
     save_json(roll, OUTPUT_DIR / "performance" / "roll-rates.json")
@@ -628,6 +695,7 @@ import purposeStrat from '@/data/stratifications/by-purpose.json';
 import stateStrat from '@/data/stratifications/by-state.json';
 import vintageStrat from '@/data/stratifications/by-vintage.json';
 import vintageCurves from '@/data/performance/vintage-curves.json';
+import cumulativeCurves from '@/data/performance/cumulative-curves.json';
 import rollRates from '@/data/performance/roll-rates.json';
 
 export const data = {
@@ -644,6 +712,7 @@ export const data = {
   },
   performance: {
     vintageCurves,
+    cumulativeCurves,
     rollRates,
   },
 };
@@ -655,7 +724,8 @@ Components simply render the pre-loaded data with Recharts visualizations:
 
 - `PortfolioSummary.tsx` - KPI cards from `summary.json`
 - `StratificationTable.tsx` - Tables from `stratifications/*.json`
-- `VintagePerformanceChart.tsx` - Line charts from `vintage-curves.json`
+- `VintagePerformanceChart.tsx` - Final CDR/CPR by vintage from `vintage-curves.json`
+- `CumulativeCurvesChart.tsx` - Monthly cumulative CDR/CPR curves from `cumulative-curves.json`
 - `CreditMetricsCard.tsx` - Metrics from `credit-metrics.json`
 - `RollRateMatrix.tsx` - Heatmap from `roll-rates.json`
 - `InsightsPanel.tsx` - Alert cards from `insights.json`

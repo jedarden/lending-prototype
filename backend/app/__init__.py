@@ -1,1 +1,0 @@
-# Lending Portfolio Analysis Tool
