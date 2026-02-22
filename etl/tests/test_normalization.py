@@ -308,9 +308,12 @@ class TestNormalization:
             'loan_status': ['Fully Paid', 'Charged Off', 'Default', 'Current'],
             'loan_amnt': [1000, 2000, 3000, 4000],
             'int_rate': ['10%', '12%', '15%', '8%'],
+            'term': [' 36 months', ' 36 months', ' 60 months', ' 36 months'],
+            'emp_length': ['10+ years', '2 years', '5 years', '1 year'],
             'fico_range_low': [700, 650, 600, 750],
             'fico_range_high': [704, 654, 604, 754],
             'issue_d': ['Jan-2018', 'Feb-2018', 'Mar-2018', 'Apr-2018'],
+            'earliest_cr_line': ['Jan-2010', 'Feb-2012', 'Mar-2014', 'Apr-2016'],
             'grade': ['A', 'B', 'C', 'A']
         }
         df = pd.DataFrame(data)
@@ -346,9 +349,12 @@ class TestNormalization:
             'loan_status': ['Fully Paid', 'Charged Off', 'Current', 'Late'],
             'loan_amnt': [1000, 2000, 3000, 4000],
             'int_rate': ['10%', '12%', '15%', '8%'],
+            'term': [' 36 months', ' 36 months', ' 60 months', ' 36 months'],
+            'emp_length': ['10+ years', '2 years', '5 years', '1 year'],
             'fico_range_low': [700, 650, 600, 750],
             'fico_range_high': [704, 654, 604, 754],
             'issue_d': ['Jan-2018', 'Feb-2018', 'Mar-2018', 'Apr-2018'],
+            'earliest_cr_line': ['Jan-2010', 'Feb-2012', 'Mar-2014', 'Apr-2016'],
             'grade': ['A', 'B', 'C', 'A']
         }
         df = pd.DataFrame(data)
@@ -409,9 +415,12 @@ class TestNormalization:
             'loan_status': ['Fully Paid', 'Fully Paid', 'Charged Off'],
             'loan_amnt': [1000, np.nan, 3000],  # One null
             'int_rate': ['10%', '12%', '15%'],
+            'term': [' 36 months', ' 36 months', ' 60 months'],
+            'emp_length': ['10+ years', '2 years', '5 years'],
             'fico_range_low': [700, 650, 600],
             'fico_range_high': [704, 654, 604],
             'issue_d': ['Jan-2018', 'Feb-2018', 'Mar-2018'],
+            'earliest_cr_line': ['Jan-2010', 'Feb-2012', 'Mar-2014'],
             'grade': ['A', 'B', 'C']
         }
         df = pd.DataFrame(data)
@@ -426,9 +435,12 @@ class TestNormalization:
             'loan_status': ['Fully Paid', 'Fully Paid', 'Charged Off'],
             'loan_amnt': [1000, 2000, 3000],
             'int_rate': ['10%', np.nan, '15%'],  # One null
+            'term': [' 36 months', ' 36 months', ' 60 months'],
+            'emp_length': ['10+ years', '2 years', '5 years'],
             'fico_range_low': [700, 650, 600],
             'fico_range_high': [704, 654, 604],
             'issue_d': ['Jan-2018', 'Feb-2018', 'Mar-2018'],
+            'earliest_cr_line': ['Jan-2010', 'Feb-2012', 'Mar-2014'],
             'grade': ['A', 'B', 'C']
         }
         df = pd.DataFrame(data)
@@ -443,9 +455,12 @@ class TestNormalization:
             'loan_status': ['Fully Paid', np.nan, 'Charged Off'],  # One null
             'loan_amnt': [1000, 2000, 3000],
             'int_rate': ['10%', '12%', '15%'],
+            'term': [' 36 months', ' 36 months', ' 60 months'],
+            'emp_length': ['10+ years', '2 years', '5 years'],
             'fico_range_low': [700, 650, 600],
             'fico_range_high': [704, 654, 604],
             'issue_d': ['Jan-2018', 'Feb-2018', 'Mar-2018'],
+            'earliest_cr_line': ['Jan-2010', 'Feb-2012', 'Mar-2014'],
             'grade': ['A', 'B', 'C']
         }
         df = pd.DataFrame(data)
@@ -460,9 +475,12 @@ class TestNormalization:
             'loan_status': ['Fully Paid', 'Fully Paid', 'Charged Off', 'Default'],
             'loan_amnt': [1000, 2000, 3000, 4000],
             'int_rate': ['10%', '12%', '15%', '18%'],
+            'term': [' 36 months', ' 36 months', ' 60 months', ' 60 months'],
+            'emp_length': ['10+ years', '2 years', '5 years', '1 year'],
             'fico_range_low': [700, 200, 600, 850],   # 200 is below min, 850 is at max
             'fico_range_high': [704, 204, 604, 860],  # 204 is below min, 860 is above max
             'issue_d': ['Jan-2018', 'Feb-2018', 'Mar-2018', 'Apr-2018'],
+            'earliest_cr_line': ['Jan-2010', 'Feb-2012', 'Mar-2014', 'Apr-2016'],
             'grade': ['A', 'B', 'C', 'D']
         }
         df = pd.DataFrame(data)
