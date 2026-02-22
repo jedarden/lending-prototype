@@ -271,7 +271,7 @@ function InputControl({
   step,
   prefix = '',
   suffix = '',
-  format: _format,
+  _format,
   info
 }: {
   label: string;
