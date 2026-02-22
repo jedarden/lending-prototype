@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import './InfoTooltip.css'
 
 export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right'
@@ -33,26 +33,31 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
   hideDelay = 100
 }) => {
   const [isVisible, setIsVisible] = useState(false)
-  const [timeoutId, setTimeoutId] = useState<NodeJS.Timeout | null>(null)
+  const timeoutRef = useRef<number | null>(null)
 
   const clearPendingTimeout = () => {
-    if (timeoutId) {
-      clearTimeout(timeoutId)
-      setTimeoutId(null)
+    if (timeoutRef.current !== null) {
+      clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
     }
   }
 
   const showTooltip = () => {
     clearPendingTimeout()
-    const id = setTimeout(() => setIsVisible(true), showDelay)
-    setTimeoutId(id)
+    const id = window.setTimeout(() => setIsVisible(true), showDelay)
+    timeoutRef.current = id
   }
 
   const hideTooltip = () => {
     clearPendingTimeout()
-    const id = setTimeout(() => setIsVisible(false), hideDelay)
-    setTimeoutId(id)
+    const id = window.setTimeout(() => setIsVisible(false), hideDelay)
+    timeoutRef.current = id
   }
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => clearPendingTimeout()
+  }, [])
 
   return (
     <span className={`info-tooltip-wrapper ${className}`}>

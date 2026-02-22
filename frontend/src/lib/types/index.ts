@@ -1,0 +1,179 @@
+// ============================================================================
+// Data Types for Lending Portfolio Analysis Tool
+// ============================================================================
+
+// Portfolio Summary
+export interface Summary {
+  total_upb: number;
+  loan_count: number;
+  avg_loan_size: number;
+  date_range: {
+    start: string;
+    end: string;
+  };
+  generated_at: string;
+}
+
+// Stratification Data
+export interface Stratification {
+  segment: string;
+  upb: number;
+  count: number;
+  pct_of_pool: number;
+  avg_rate: number;
+  avg_fico: number;
+  cdr: number;
+}
+
+// Credit Metrics
+export interface CreditMetrics {
+  wac: number;        // Weighted Average Coupon
+  wam: number;        // Weighted Average Maturity (months)
+  wala: number;       // Weighted Average Loan Age (months)
+  avg_fico: number;
+  avg_dti: number;
+  avg_loan_size: number;
+}
+
+// Vintage Performance
+export interface VintagePerformance {
+  originated: number;
+  cdr: number;
+  cpr: number;
+  loan_count: number;
+}
+
+// Cumulative Curve Point
+export interface CumulativePoint {
+  month: number;
+  cumulative_cdr: number;
+  cumulative_cpr: number;
+  remaining_factor: number;
+}
+
+// Cumulative Curves by Vintage
+export interface CumulativeCurves {
+  [vintage: string]: {
+    originated_upb: number;
+    loan_count: number;
+    max_age_months: number;
+    monthly_curves: CumulativePoint[];
+  };
+}
+
+// Roll Rate Distribution
+export interface RollRates {
+  distribution: Record<string, number>;
+  methodology: string;
+  limitation: string;
+}
+
+// Vintage Assumptions
+export interface VintageAssumption {
+  vintage: string;
+  upb: number;
+  cdr_lifetime: number;
+  cpr_lifetime: number;
+  cdr_annual: number;
+  cpr_annual: number;
+  wac: number;
+  wam: number;
+}
+
+// Base Assumptions
+export interface BaseAssumptions {
+  pool_cdr_lifetime: number;
+  pool_cpr_lifetime: number;
+  pool_cdr_annual: number;
+  pool_cpr_annual: number;
+  pool_cdr: number;
+  pool_cpr: number;
+  loss_severity: number;
+  wac: number;
+  wam: number;
+  avg_term_years: number;
+  by_vintage: VintageAssumption[];
+}
+
+// Portfolio Insights
+export interface Insight {
+  severity: 'info' | 'warning' | 'critical';
+  category: string;
+  title: string;
+  description: string;
+  recommendation: string;
+}
+
+export interface Insights {
+  insights: Insight[];
+}
+
+// ============================================================================
+// Cash Flow Projection Types
+// ============================================================================
+
+export interface CashFlowInput {
+  upb: number;           // Unpaid principal balance
+  wac: number;           // Weighted avg coupon (annual decimal)
+  wam: number;           // Weighted avg maturity (months)
+  cdr: number;           // Annual CDR assumption
+  cpr: number;           // Annual CPR assumption
+  lossSeverity: number;  // Loss severity (0-1)
+  recoveryLag: number;   // Months until recovery
+}
+
+export interface MonthlyCashFlow {
+  month: number;
+  beginningBalance: number;
+  scheduledPrincipal: number;
+  scheduledInterest: number;
+  prepayment: number;
+  defaultPrincipal: number;
+  recovery: number;
+  endingBalance: number;
+  netCashFlow: number;
+}
+
+// ============================================================================
+// Scenario Analysis Types
+// ============================================================================
+
+export interface Scenario {
+  id: string;
+  name: string;
+  description: string;
+  cdr: number;
+  cpr: number;
+  lossSeverity: number;
+  price: number;
+  irr: number;
+}
+
+export interface SensitivityPoint {
+  cdr: number;
+  cpr: number;
+  irr: number;
+}
+
+// ============================================================================
+// Complete Data Set
+// ============================================================================
+
+export interface PortfolioData {
+  summary: Summary;
+  creditMetrics: CreditMetrics;
+  insights: Insights;
+  baseAssumptions: BaseAssumptions;
+  stratifications: {
+    grade: Stratification[];
+    term: Stratification[];
+    purpose: Stratification[];
+    state: Stratification[];
+    vintage: Stratification[];
+  };
+  performance: {
+    vintageCurves: Record<string, VintagePerformance>;
+    cumulativeCurves: CumulativeCurves;
+    rollRates: RollRates;
+  };
+}
