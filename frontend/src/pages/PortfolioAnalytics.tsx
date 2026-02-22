@@ -5,7 +5,9 @@
 
 import { data } from '@/lib/data/loader';
 import { VintagePerformanceChart } from '@/components/VintagePerformanceChart';
+import { CumulativeCurvesChart } from '@/components/CumulativeCurvesChart';
 import { CreditMetricsCard } from '@/components/CreditMetricsCard';
+import { RollRateMatrix } from '@/components/RollRateMatrix';
 import { useState } from 'react';
 
 // Format helpers
@@ -103,67 +105,6 @@ function StratificationTable() {
   );
 }
 
-// Status Distribution
-function StatusDistribution() {
-  const { distribution, limitation } = data.performance.rollRates;
-
-  const STATUS_COLORS: Record<string, string> = {
-    current: '#22c55e',
-    '30dpd': '#fbbf24',
-    '60dpd': '#f97316',
-    '90dpd': '#ef4444',
-    charged_off: '#7f1d1d',
-    paid_off: '#6366f1',
-    other: '#9ca3af',
-  };
-
-  const STATUS_LABELS: Record<string, string> = {
-    current: 'Current',
-    '30dpd': '30 DPD',
-    '60dpd': '60 DPD',
-    '90dpd': '90+ DPD',
-    charged_off: 'Charged Off',
-    paid_off: 'Paid Off',
-    other: 'Other',
-  };
-
-  const sortedEntries = Object.entries(distribution).sort((a, b) => b[1] - a[1]);
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="text-lg font-semibold">Loan Status Distribution</h2>
-      </div>
-      <p className="text-xs text-gray-500 mb-4">{limitation}</p>
-
-      <div className="h-8 flex rounded overflow-hidden mb-4">
-        {sortedEntries.map(([status, pct]) => (
-          <div
-            key={status}
-            style={{
-              width: `${pct * 100}%`,
-              backgroundColor: STATUS_COLORS[status] || '#9ca3af',
-            }}
-            title={`${STATUS_LABELS[status] || status}: ${formatPercent(pct)}`}
-          />
-        ))}
-      </div>
-
-      <div className="flex flex-wrap gap-4 text-sm">
-        {sortedEntries.map(([status, pct]) => (
-          <div key={status} className="flex items-center gap-2">
-            <div
-              className="w-3 h-3 rounded"
-              style={{ backgroundColor: STATUS_COLORS[status] || '#9ca3af' }}
-            />
-            <span>{STATUS_LABELS[status] || status}: {formatPercent(pct)}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // Insights Panel
 function InsightsPanel() {
   const { insights } = data.insights;
@@ -227,8 +168,11 @@ export function PortfolioAnalytics() {
         <CreditMetricsCard creditMetrics={data.creditMetrics} />
       </div>
       <VintagePerformanceChart data={data.performance.vintageCurves} />
+      <CumulativeCurvesChart data={data.performance.cumulativeCurves} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <StatusDistribution />
+        <div className="bg-white rounded-lg shadow p-6">
+          <RollRateMatrix />
+        </div>
         <InsightsPanel />
       </div>
     </div>

@@ -12,13 +12,17 @@ interface RollRateSegment {
  *
  * NOTE: This is an approximation from snapshot data, not true roll rates.
  * True roll rates require monthly payment history to calculate transition probabilities.
+ *
+ * Categories:
+ * - Current (blue): Loans that are current on payments
+ * - Fully Paid (green): Loans that have been paid off successfully
+ * - Charged Off (red): Loans that have defaulted and been written off
+ * - Late (yellow): Loans that are past due on payments
  */
 export function RollRateMatrix() {
   const distribution = rollRates.distribution as Record<string, number>;
 
-  // Aggregate late statuses into single "Late" category
-  const lateTotal = (distribution['Late_16_30'] || 0) + (distribution['Late_31_120'] || 0);
-
+  // Map data fields to display segments with required colors
   const segments: RollRateSegment[] = [
     {
       label: 'Current',
@@ -27,22 +31,22 @@ export function RollRateMatrix() {
       bgColor: 'bg-blue-500',
     },
     {
-      label: 'In Grace',
-      percentage: distribution['In_Grace'] * 100,
-      colorClass: 'text-cyan-700 dark:text-cyan-400',
-      bgColor: 'bg-cyan-500',
+      label: 'Fully Paid',
+      percentage: distribution['Fully_Paid'] * 100,
+      colorClass: 'text-green-700 dark:text-green-400',
+      bgColor: 'bg-green-500',
+    },
+    {
+      label: 'Charged Off',
+      percentage: distribution['Charged_Off'] * 100,
+      colorClass: 'text-red-700 dark:text-red-400',
+      bgColor: 'bg-red-500',
     },
     {
       label: 'Late',
-      percentage: lateTotal * 100,
+      percentage: distribution['Late'] * 100,
       colorClass: 'text-yellow-700 dark:text-yellow-400',
       bgColor: 'bg-yellow-500',
-    },
-    {
-      label: 'Default',
-      percentage: distribution['Default'] * 100,
-      colorClass: 'text-red-700 dark:text-red-400',
-      bgColor: 'bg-red-500',
     },
   ].sort((a, b) => b.percentage - a.percentage); // Sort by percentage descending
 
@@ -56,7 +60,7 @@ export function RollRateMatrix() {
   return (
     <div className="w-full space-y-4">
       {/* Header with title and disclaimer */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             Loan Status Distribution
@@ -65,7 +69,7 @@ export function RollRateMatrix() {
             Portfolio snapshot by loan status
           </p>
         </div>
-        <div className="flex items-start gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md max-w-[240px]">
+        <div className="flex items-start gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md shrink-0">
           <span className="text-amber-600 dark:text-amber-400 text-sm mt-0.5" aria-label="Warning">
             ⚠
           </span>
@@ -106,12 +110,6 @@ export function RollRateMatrix() {
             </div>
           ))}
         </div>
-
-        {/* Verification - Total Percentage (hidden in production, useful for debugging) */}
-        {/* Uncomment to verify percentages sum to 100% */}
-        {/* <div className="text-xs text-slate-500">
-          Total: {totalPercentage.toFixed(1)}% {Math.abs(totalPercentage - 100) < 0.1 ? '✓' : '⚠'}
-        </div> */}
       </div>
     </div>
   );
