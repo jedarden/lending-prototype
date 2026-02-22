@@ -5,6 +5,9 @@ import { PortfolioAnalytics } from './pages/PortfolioAnalytics';
 import { CashFlowProjection } from './pages/CashFlowProjection';
 import { ScenarioAnalysis } from './pages/ScenarioAnalysis';
 
+// Show Agentation in dev mode OR when ?feedback=true is in URL
+const showFeedback = import.meta.env.DEV || new URLSearchParams(window.location.search).has('feedback');
+
 export default function App() {
   return (
     <>
@@ -18,7 +21,7 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-      {import.meta.env.DEV && <Agentation />}
+      {showFeedback && <Agentation />}
     </>
   );
 }
