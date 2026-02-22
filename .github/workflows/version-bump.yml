@@ -1,0 +1,69 @@
+name: Auto Version Bump
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/workflows/version-bump.yml'
+
+jobs:
+  version-bump:
+    runs-on: apexalgo-iad-runners
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check if version was bumped
+        id: check
+        run: |
+          # Get current and previous version from package.json
+          CURRENT_VERSION=$(jq -r '.version' frontend/package.json)
+          git show HEAD~1:frontend/package.json > /tmp/prev-package.json 2>/dev/null || echo '{"version":"0.0.0"}' > /tmp/prev-package.json
+          PREV_VERSION=$(jq -r '.version' /tmp/prev-package.json)
+
+          echo "Previous version: $PREV_VERSION"
+          echo "Current version: $CURRENT_VERSION"
+
+          if [ "$CURRENT_VERSION" = "$PREV_VERSION" ]; then
+            echo "needs_bump=true" >> $GITHUB_OUTPUT
+            echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          else
+            echo "needs_bump=false" >> $GITHUB_OUTPUT
+            echo "Version already bumped from $PREV_VERSION to $CURRENT_VERSION"
+          fi
+
+      - name: Bump patch version
+        if: steps.check.outputs.needs_bump == 'true'
+        run: |
+          cd frontend
+
+          # Extract version parts
+          VERSION="${{ steps.check.outputs.current_version }}"
+          MAJOR=$(echo $VERSION | cut -d. -f1)
+          MINOR=$(echo $VERSION | cut -d. -f2)
+          PATCH=$(echo $VERSION | cut -d. -f3)
+
+          # Bump patch
+          NEW_PATCH=$((PATCH + 1))
+          NEW_VERSION="$MAJOR.$MINOR.$NEW_PATCH"
+
+          echo "Bumping version: $VERSION -> $NEW_VERSION"
+
+          # Update package.json
+          jq --arg v "$NEW_VERSION" '.version = $v' package.json > package.json.tmp
+          mv package.json.tmp package.json
+
+          echo "new_version=$NEW_VERSION" >> $GITHUB_ENV
+
+      - name: Commit version bump
+        if: steps.check.outputs.needs_bump == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add frontend/package.json
+          git commit -m "chore: bump version to ${{ env.new_version }} [skip ci]"
+          git push
