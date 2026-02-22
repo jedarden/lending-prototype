@@ -1,0 +1,8 @@
+export function ScenarioEditor() {
+  return (
+    <div className="card">
+      <h2>ScenarioEditor</h2>
+      <p className="text-gray-500">Implementation pending</p>
+    </div>
+  );
+}

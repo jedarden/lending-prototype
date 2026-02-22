@@ -54,3 +54,26 @@ export const data: PortfolioData = {
 export { summary, creditMetrics, insights, baseAssumptions };
 export { gradeStrat, termStrat, purposeStrat, stateStrat, vintageStrat };
 export { vintageCurves, cumulativeCurves, rollRates };
+
+// ============================================================================
+// Formatting Utilities
+// ============================================================================
+
+/**
+ * Format a number as USD currency
+ */
+export function formatCurrency(value: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+/**
+ * Format a number with thousands separators
+ */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('en-US').format(value);
+}
