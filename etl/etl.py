@@ -462,20 +462,25 @@ def calculate_cumulative_curves(df: pd.DataFrame, vintage_perf: Dict = None) -> 
         prev_cpr = 0.0
 
         for month in range(1, max_age + 1):
-            # Age factor (0 to 1 over loan life)
-            age_factor = month / max_age
+            # Special case: final month gets exact final CDR/CPR
+            if month == max_age:
+                cumulative_cdr = final_cdr
+                cumulative_cpr = final_cpr
+            else:
+                # Age factor (0 to 1 over loan life)
+                age_factor = month / max_age
 
-            # S-curve: steepness of 10 gives realistic ramp-up
-            # At age_factor=0.5 (mid-life), s_curve ≈ 0.5
-            s_curve = 1 / (1 + np.exp(-10 * (age_factor - 0.5)))
+                # S-curve: steepness of 10 gives realistic ramp-up
+                # At age_factor=0.5 (mid-life), s_curve ≈ 0.5
+                s_curve = 1 / (1 + np.exp(-10 * (age_factor - 0.5)))
 
-            # Apply S-curve to final cumulative rates
-            cumulative_cdr = final_cdr * s_curve
-            cumulative_cpr = final_cpr * s_curve
+                # Apply S-curve to final cumulative rates
+                cumulative_cdr = final_cdr * s_curve
+                cumulative_cpr = final_cpr * s_curve
 
-            # Ensure monotonicity (curves should never decrease)
-            cumulative_cdr = max(cumulative_cdr, prev_cdr)
-            cumulative_cpr = max(cumulative_cpr, prev_cpr)
+                # Ensure monotonicity (curves should never decrease)
+                cumulative_cdr = max(cumulative_cdr, prev_cdr)
+                cumulative_cpr = max(cumulative_cpr, prev_cpr)
 
             # Remaining factor = 1 - defaulted - prepaid
             remaining_factor = max(0, 1 - cumulative_cdr - cumulative_cpr)
