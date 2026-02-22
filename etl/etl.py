@@ -387,35 +387,31 @@ def stratify_by_vintage(df: pd.DataFrame) -> List[Dict[str, Any]]:
 # ============================================================================
 
 def calculate_vintage_performance(df: pd.DataFrame) -> Dict[str, Dict[str, float]]:
-    """Calculate CDR and CPR by vintage."""
-    result = {}
+    """Calculate CDR and CPR by vintage.
 
-    for vintage in sorted(df['vintage'].unique()):
-        vintage_df = df[df['vintage'] == vintage]
-        completed = vintage_df[vintage_df['is_completed']]
+    CDR (Cumulative Default Rate) = defaulted amount / originated amount
+    CPR (Cumulative Prepayment Rate) = prepaid amount / originated amount
 
-        if len(completed) == 0:
+    Both are expressed as decimal rates (e.g., 0.15 = 15%).
+    """
+    curves = {}
+
+    for vintage, group in df.groupby('vintage'):
+        originated = group['funded_amnt'].sum()
+        if originated == 0:
             continue
 
-        total_loans = len(vintage_df)
-        charged_off = (completed['loan_status'] == 'Charged Off').sum()
-        fully_paid = (completed['loan_status'] == 'Fully Paid').sum()
+        defaulted = group[group['is_default']]['funded_amnt'].sum()
+        prepaid = group[group['is_prepaid']]['funded_amnt'].sum()
 
-        # Lifetime CDR (default rate)
-        cdr = charged_off / max(total_loans, 1) * 100
-
-        # Estimate CPR (prepayment rate) - fully paid loans that paid early
-        # Simplified: ratio of fully paid to total non-defaulted
-        cpr = fully_paid / max(total_loans - charged_off, 1) * 30  # Annualized estimate
-
-        result[vintage] = {
-            "originated": int(total_loans),
-            "cdr": round(cdr, 2),
-            "cpr": round(cpr, 2),
-            "loan_count": int(total_loans)
+        curves[vintage] = {
+            "originated": float(originated),
+            "cdr": float(defaulted / originated),
+            "cpr": float(prepaid / originated),
+            "loan_count": int(len(group))
         }
 
-    return result
+    return curves
 
 
 def calculate_cumulative_curves(df: pd.DataFrame) -> Dict[str, Dict]:
