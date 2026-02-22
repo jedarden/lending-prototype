@@ -32,6 +32,20 @@ OUTPUT_DIR = PROJECT_ROOT / "frontend" / "src" / "data"
 # DATA LOADING
 # ============================================================================
 
+def load_raw_data():
+    """
+    Load raw Lending Club CSV data.
+
+    Returns:
+        DataFrame with loan data (~2.26M rows)
+    """
+    RAW_PATH = Path("../data/accepted_2007_to_2018Q4.csv")
+    print(f"Loading {RAW_PATH}...")
+    df = pd.read_csv(RAW_PATH, low_memory=False)
+    print(f"Loaded {len(df):,} rows, {len(df.columns)} columns")
+    return df
+
+
 def load_data():
     """Load the Lending Club data with selected columns."""
     print(f"Loading data from {RAW_DATA_PATH}...")

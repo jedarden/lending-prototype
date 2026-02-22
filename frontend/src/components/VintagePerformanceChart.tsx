@@ -1,0 +1,86 @@
+// ============================================================================
+// Vintage Performance Chart Component
+// Grouped bar chart showing CDR and CPR by vintage quarter
+// ============================================================================
+
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { InfoTooltip } from './ui/InfoTooltip';
+
+interface VintageDataPoint {
+  vintage: string;
+  cdr: number;
+  cpr: number;
+}
+
+export interface VintagePerformanceChartProps {
+  data: Record<string, {
+    originated: number;
+    cdr: number;
+    cpr: number;
+    loan_count: number;
+  }>;
+}
+
+const transformVintageData = (
+  vintageCurves: Record<string, { cdr: number; cpr: number }>
+): VintageDataPoint[] => {
+  return Object.entries(vintageCurves)
+    .map(([vintage, metrics]) => ({
+      vintage,
+      cdr: metrics.cdr * 100,
+      cpr: metrics.cpr * 100,
+    }))
+    .sort((a, b) => a.vintage.localeCompare(b.vintage));
+};
+
+export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) {
+  const vintageData = transformVintageData(data);
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        Vintage Performance
+        <InfoTooltip content="Performance metrics grouped by loan origination quarter. CDR (Constant Default Rate) measures defaults; CPR (Constant Prepayment Rate) measures early payoffs." />
+      </h2>
+
+      <ResponsiveContainer width="100%" height={300}>
+        <BarChart data={vintageData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <XAxis
+            dataKey="vintage"
+            tick={{ fontSize: 12 }}
+            angle={-45}
+            textAnchor="end"
+            height={60}
+          />
+          <YAxis
+            tickFormatter={(v) => `${v}%`}
+            domain={[0, 'auto']}
+          />
+          <Tooltip
+            formatter={(value?: number) => value !== undefined ? [`${value.toFixed(1)}%`, ''] : ['', '']}
+            labelFormatter={(label) => `Vintage: ${label}`}
+            contentStyle={{
+              backgroundColor: '#fff',
+              border: '1px solid #ccc',
+              borderRadius: '4px',
+            }}
+          />
+          <Legend />
+          <Bar
+            dataKey="cdr"
+            name="CDR (Default)"
+            fill="#ef4444"
+            radius={[4, 4, 0, 0]}
+          />
+          <Bar
+            dataKey="cpr"
+            name="CPR (Prepay)"
+            fill="#22c55e"
+            radius={[4, 4, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

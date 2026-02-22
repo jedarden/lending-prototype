@@ -5,7 +5,7 @@
 
 import { data } from '@/lib/data/loader';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useState, useMemo } from 'react';
 
 // Format helpers

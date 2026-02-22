@@ -49,7 +49,7 @@ declare module 'd3-scale-chromatic' {
   export function interpolateBlues(t: number): string;
   export function interpolateGreens(t: number): string;
   export function interpolateReds(t: number): string;
-  export function schemeBlues: readonly string[];
-  export function schemeGreens: readonly string[];
-  export function schemeReds: readonly string[];
+  export const schemeBlues: readonly string[];
+  export const schemeGreens: readonly string[];
+  export const schemeReds: readonly string[];
 }

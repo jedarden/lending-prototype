@@ -4,11 +4,11 @@
 // Also solve for price to achieve a target IRR
 // ============================================================================
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { data } from '@/lib/data/loader';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { projectCashFlows } from '@/lib/calculations/cashflow';
-import { calculateIRR, solvePriceForTargetIRR, formatIRR, getIRRColor, getIRRStatus } from '@/lib/calculations/irr';
+import { calculateIRR, solvePriceForTargetIRR, getIRRColor, getIRRStatus } from '@/lib/calculations/irr';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import type { MonthlyCashFlow } from '@/lib/types';
 
@@ -217,7 +217,7 @@ function CashFlowChart({ cashFlows }: { cashFlows: MonthlyCashFlow[] }) {
             label={{ value: 'Month', position: 'insideBottom', offset: -5 }}
           />
           <YAxis tickFormatter={(v) => `$${v.toFixed(0)}M`} />
-          <Tooltip formatter={(value: number) => [`$${value.toFixed(2)}M`, '']} />
+          <Tooltip formatter={(value?: number) => value !== undefined ? [`$${value.toFixed(2)}M`, ''] : ['', '']} />
           <Legend />
           <Area type="monotone" dataKey="principal" stackId="1" stroke="#3b82f6" fill="#93c5fd" name="Principal" />
           <Area type="monotone" dataKey="interest" stackId="1" stroke="#22c55e" fill="#86efac" name="Interest" />

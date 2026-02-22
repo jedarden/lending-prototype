@@ -7,7 +7,7 @@ import { useState, useMemo } from 'react';
 import { data } from '@/lib/data/loader';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { projectCashFlows } from '@/lib/calculations/cashflow';
-import { calculateIRR, formatIRR } from '@/lib/calculations/irr';
+import { calculateIRR } from '@/lib/calculations/irr';
 import type { Scenario, SensitivityPoint } from '@/lib/types';
 
 // Format helpers
@@ -49,19 +49,12 @@ const PRESET_SCENARIOS: Omit<Scenario, 'irr'>[] = [
 // Scenario Comparison Table
 function ScenarioComparison({
   scenarios,
-  upb,
-  wac,
-  wam,
 }: {
   scenarios: Scenario[];
-  upb: number;
-  wac: number;
-  wam: number;
 }) {
-  const formatCurrency = (value: number) => {
-    if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-    if (value >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
-    return `$${value.toLocaleString()}`;
+  const formatIRR = (irr: number) => {
+    const pct = irr * 100;
+    return irr < 0 ? `${pct.toFixed(1)}%` : `+${pct.toFixed(1)}%`;
   };
 
   return (
@@ -242,14 +235,8 @@ function SensitivityHeatmap({
 // Custom Scenario Editor
 function CustomScenarioEditor({
   onAdd,
-  upb,
-  wac,
-  wam,
 }: {
   onAdd: (scenario: Omit<Scenario, 'irr'>) => void;
-  upb: number;
-  wac: number;
-  wam: number;
 }) {
   const [name, setName] = useState('Custom');
   const [description, setDescription] = useState('User-defined scenario');
@@ -436,9 +423,6 @@ export function ScenarioAnalysis() {
       {/* Scenario Comparison Table */}
       <ScenarioComparison
         scenarios={scenarios}
-        upb={vintageData.upb}
-        wac={vintageData.wac}
-        wam={vintageData.wam}
       />
 
       {/* Sensitivity Heatmap */}
@@ -456,9 +440,6 @@ export function ScenarioAnalysis() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CustomScenarioEditor
           onAdd={handleAddCustomScenario}
-          upb={vintageData.upb}
-          wac={vintageData.wac}
-          wam={vintageData.wam}
         />
 
         {/* Custom Scenarios List */}
