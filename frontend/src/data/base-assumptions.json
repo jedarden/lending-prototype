@@ -1,0 +1,484 @@
+{
+  "pool_cdr_lifetime": 19.96,
+  "pool_cpr_lifetime": 40.02,
+  "pool_cdr_annual": 4.99,
+  "pool_cpr_annual": 10.0,
+  "pool_cdr": 0.1996,
+  "pool_cpr": 0.4002,
+  "loss_severity": 0.89,
+  "wac": 0.1309,
+  "wam": 42.9,
+  "avg_term_years": 3.6,
+  "by_vintage": [
+    {
+      "vintage": "2007.0Q2.0",
+      "upb": 91850.0,
+      "cdr_lifetime": 0.0,
+      "cpr_lifetime": 1.25,
+      "cdr_annual": 0.0,
+      "cpr_annual": 0.31,
+      "wac": 0.0981,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2007.0Q3.0",
+      "upb": 1236575.0,
+      "cdr_lifetime": 5.26,
+      "cpr_lifetime": 11.83,
+      "cdr_annual": 1.32,
+      "cpr_annual": 2.96,
+      "wac": 0.1167,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2007.0Q4.0",
+      "upb": 3649050.0,
+      "cdr_lifetime": 9.0,
+      "cpr_lifetime": 11.36,
+      "cdr_annual": 2.25,
+      "cpr_annual": 2.84,
+      "wac": 0.1202,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2008.0Q1.0",
+      "upb": 10035275.0,
+      "cdr_lifetime": 9.48,
+      "cpr_lifetime": 15.87,
+      "cdr_annual": 2.37,
+      "cpr_annual": 3.97,
+      "wac": 0.121,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2008.0Q2.0",
+      "upb": 3722950.0,
+      "cdr_lifetime": 8.84,
+      "cpr_lifetime": 16.39,
+      "cdr_annual": 2.21,
+      "cpr_annual": 4.1,
+      "wac": 0.1193,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2008.0Q3.0",
+      "upb": 1766600.0,
+      "cdr_lifetime": 9.4,
+      "cpr_lifetime": 17.56,
+      "cdr_annual": 2.35,
+      "cpr_annual": 4.39,
+      "wac": 0.1224,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2008.0Q4.0",
+      "upb": 5594425.0,
+      "cdr_lifetime": 13.53,
+      "cpr_lifetime": 25.19,
+      "cdr_annual": 3.38,
+      "cpr_annual": 6.3,
+      "wac": 0.1203,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2009.0Q1.0",
+      "upb": 8246350.0,
+      "cdr_lifetime": 10.39,
+      "cpr_lifetime": 25.51,
+      "cdr_annual": 2.6,
+      "cpr_annual": 6.38,
+      "wac": 0.1278,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2009.0Q2.0",
+      "upb": 10115075.0,
+      "cdr_lifetime": 11.38,
+      "cpr_lifetime": 25.9,
+      "cdr_annual": 2.84,
+      "cpr_annual": 6.48,
+      "wac": 0.1224,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2009.0Q3.0",
+      "upb": 13302025.0,
+      "cdr_lifetime": 10.56,
+      "cpr_lifetime": 26.73,
+      "cdr_annual": 2.64,
+      "cpr_annual": 6.68,
+      "wac": 0.1227,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2009.0Q4.0",
+      "upb": 20264800.0,
+      "cdr_lifetime": 12.06,
+      "cpr_lifetime": 26.83,
+      "cdr_annual": 3.02,
+      "cpr_annual": 6.71,
+      "wac": 0.1251,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2010.0Q1.0",
+      "upb": 23510700.0,
+      "cdr_lifetime": 9.58,
+      "cpr_lifetime": 26.65,
+      "cdr_annual": 2.4,
+      "cpr_annual": 6.66,
+      "wac": 0.1202,
+      "wam": 36.0
+    },
+    {
+      "vintage": "2010.0Q2.0",
+      "upb": 31288275.0,
+      "cdr_lifetime": 12.41,
+      "cpr_lifetime": 27.38,
+      "cdr_annual": 3.1,
+      "cpr_annual": 6.84,
+      "wac": 0.1215,
+      "wam": 41.2
+    },
+    {
+      "vintage": "2010.0Q3.0",
+      "upb": 36290975.0,
+      "cdr_lifetime": 12.89,
+      "cpr_lifetime": 27.26,
+      "cdr_annual": 3.22,
+      "cpr_annual": 6.82,
+      "wac": 0.1264,
+      "wam": 45.0
+    },
+    {
+      "vintage": "2010.0Q4.0",
+      "upb": 40902600.0,
+      "cdr_lifetime": 11.76,
+      "cpr_lifetime": 27.6,
+      "cdr_annual": 2.94,
+      "cpr_annual": 6.9,
+      "wac": 0.1122,
+      "wam": 44.9
+    },
+    {
+      "vintage": "2011.0Q1.0",
+      "upb": 45993175.0,
+      "cdr_lifetime": 13.69,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 3.42,
+      "cpr_annual": 7.5,
+      "wac": 0.1159,
+      "wam": 44.8
+    },
+    {
+      "vintage": "2011.0Q2.0",
+      "upb": 57810225.0,
+      "cdr_lifetime": 15.35,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 3.84,
+      "cpr_annual": 7.5,
+      "wac": 0.1225,
+      "wam": 45.1
+    },
+    {
+      "vintage": "2011.0Q3.0",
+      "upb": 70422775.0,
+      "cdr_lifetime": 14.65,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 3.66,
+      "cpr_annual": 7.5,
+      "wac": 0.121,
+      "wam": 43.9
+    },
+    {
+      "vintage": "2011.0Q4.0",
+      "upb": 87457650.0,
+      "cdr_lifetime": 16.44,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 4.11,
+      "cpr_annual": 7.5,
+      "wac": 0.1271,
+      "wam": 44.1
+    },
+    {
+      "vintage": "2012.0Q1.0",
+      "upb": 109814950.0,
+      "cdr_lifetime": 16.15,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 4.04,
+      "cpr_annual": 7.5,
+      "wac": 0.125,
+      "wam": 40.7
+    },
+    {
+      "vintage": "2012.0Q2.0",
+      "upb": 137366225.0,
+      "cdr_lifetime": 17.03,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 4.26,
+      "cpr_annual": 7.5,
+      "wac": 0.1324,
+      "wam": 40.5
+    },
+    {
+      "vintage": "2012.0Q3.0",
+      "upb": 207400925.0,
+      "cdr_lifetime": 16.45,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 4.11,
+      "cpr_annual": 7.5,
+      "wac": 0.1383,
+      "wam": 40.2
+    },
+    {
+      "vintage": "2012.0Q4.0",
+      "upb": 263828925.0,
+      "cdr_lifetime": 15.54,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 3.88,
+      "cpr_annual": 7.5,
+      "wac": 0.1419,
+      "wam": 40.5
+    },
+    {
+      "vintage": "2013.0Q1.0",
+      "upb": 352889250.0,
+      "cdr_lifetime": 15.02,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 3.76,
+      "cpr_annual": 7.5,
+      "wac": 0.1414,
+      "wam": 41.0
+    },
+    {
+      "vintage": "2013.0Q2.0",
+      "upb": 446225625.0,
+      "cdr_lifetime": 16.25,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 4.06,
+      "cpr_annual": 7.5,
+      "wac": 0.1485,
+      "wam": 41.9
+    },
+    {
+      "vintage": "2013.0Q3.0",
+      "upb": 538720625.0,
+      "cdr_lifetime": 15.56,
+      "cpr_lifetime": 30.0,
+      "cdr_annual": 3.89,
+      "cpr_annual": 7.5,
+      "wac": 0.1463,
+      "wam": 42.5
+    },
+    {
+      "vintage": "2013.0Q4.0",
+      "upb": 644929775.0,
+      "cdr_lifetime": 15.46,
+      "cpr_lifetime": 29.99,
+      "cdr_annual": 3.86,
+      "cpr_annual": 7.5,
+      "wac": 0.1442,
+      "wam": 42.5
+    },
+    {
+      "vintage": "2014.0Q1.0",
+      "upb": 708565050.0,
+      "cdr_lifetime": 16.35,
+      "cpr_lifetime": 29.7,
+      "cdr_annual": 4.09,
+      "cpr_annual": 7.42,
+      "wac": 0.1433,
+      "wam": 42.8
+    },
+    {
+      "vintage": "2014.0Q2.0",
+      "upb": 817740050.0,
+      "cdr_lifetime": 17.64,
+      "cpr_lifetime": 28.1,
+      "cdr_annual": 4.41,
+      "cpr_annual": 7.02,
+      "wac": 0.1408,
+      "wam": 43.6
+    },
+    {
+      "vintage": "2014.0Q3.0",
+      "upb": 873915875.0,
+      "cdr_lifetime": 17.69,
+      "cpr_lifetime": 27.83,
+      "cdr_annual": 4.42,
+      "cpr_annual": 6.96,
+      "wac": 0.1382,
+      "wam": 43.4
+    },
+    {
+      "vintage": "2014.0Q4.0",
+      "upb": 1103619200.0,
+      "cdr_lifetime": 17.88,
+      "cpr_lifetime": 27.17,
+      "cdr_annual": 4.47,
+      "cpr_annual": 6.79,
+      "wac": 0.1315,
+      "wam": 43.8
+    },
+    {
+      "vintage": "2015.0Q1.0",
+      "upb": 1290044375.0,
+      "cdr_lifetime": 18.31,
+      "cpr_lifetime": 26.74,
+      "cdr_annual": 4.58,
+      "cpr_annual": 6.68,
+      "wac": 0.1288,
+      "wam": 43.9
+    },
+    {
+      "vintage": "2015.0Q2.0",
+      "upb": 1452367725.0,
+      "cdr_lifetime": 18.46,
+      "cpr_lifetime": 26.21,
+      "cdr_annual": 4.62,
+      "cpr_annual": 6.55,
+      "wac": 0.1277,
+      "wam": 43.9
+    },
+    {
+      "vintage": "2015.0Q3.0",
+      "upb": 1701816800.0,
+      "cdr_lifetime": 17.94,
+      "cpr_lifetime": 25.84,
+      "cdr_annual": 4.49,
+      "cpr_annual": 6.46,
+      "wac": 0.1266,
+      "wam": 44.0
+    },
+    {
+      "vintage": "2015.0Q4.0",
+      "upb": 1973379275.0,
+      "cdr_lifetime": 17.52,
+      "cpr_lifetime": 25.65,
+      "cdr_annual": 4.38,
+      "cpr_annual": 6.41,
+      "wac": 0.1225,
+      "wam": 43.7
+    },
+    {
+      "vintage": "2016.0Q1.0",
+      "upb": 2087217200.0,
+      "cdr_lifetime": 17.02,
+      "cpr_lifetime": 24.07,
+      "cdr_annual": 4.26,
+      "cpr_annual": 6.02,
+      "wac": 0.1248,
+      "wam": 42.8
+    },
+    {
+      "vintage": "2016.0Q2.0",
+      "upb": 1443440975.0,
+      "cdr_lifetime": 16.3,
+      "cpr_lifetime": 17.21,
+      "cdr_annual": 4.08,
+      "cpr_annual": 4.3,
+      "wac": 0.1248,
+      "wam": 41.7
+    },
+    {
+      "vintage": "2016.0Q3.0",
+      "upb": 1404586950.0,
+      "cdr_lifetime": 15.95,
+      "cpr_lifetime": 16.23,
+      "cdr_annual": 3.99,
+      "cpr_annual": 4.06,
+      "wac": 0.1372,
+      "wam": 42.1
+    },
+    {
+      "vintage": "2016.0Q4.0",
+      "upb": 1465324575.0,
+      "cdr_lifetime": 13.23,
+      "cpr_lifetime": 14.57,
+      "cdr_annual": 3.31,
+      "cpr_annual": 3.64,
+      "wac": 0.1365,
+      "wam": 41.7
+    },
+    {
+      "vintage": "2017.0Q1.0",
+      "upb": 1437969475.0,
+      "cdr_lifetime": 11.11,
+      "cpr_lifetime": 12.6,
+      "cdr_annual": 2.78,
+      "cpr_annual": 3.15,
+      "wac": 0.1337,
+      "wam": 42.0
+    },
+    {
+      "vintage": "2017.0Q2.0",
+      "upb": 1538432075.0,
+      "cdr_lifetime": 10.04,
+      "cpr_lifetime": 10.72,
+      "cdr_annual": 2.51,
+      "cpr_annual": 2.68,
+      "wac": 0.1328,
+      "wam": 42.5
+    },
+    {
+      "vintage": "2017.0Q3.0",
+      "upb": 1791201400.0,
+      "cdr_lifetime": 8.55,
+      "cpr_lifetime": 8.92,
+      "cdr_annual": 2.14,
+      "cpr_annual": 2.23,
+      "wac": 0.1347,
+      "wam": 42.7
+    },
+    {
+      "vintage": "2017.0Q4.0",
+      "upb": 1817354125.0,
+      "cdr_lifetime": 6.17,
+      "cpr_lifetime": 7.21,
+      "cdr_annual": 1.54,
+      "cpr_annual": 1.8,
+      "wac": 0.1288,
+      "wam": 43.3
+    },
+    {
+      "vintage": "2018.0Q1.0",
+      "upb": 1741781700.0,
+      "cdr_lifetime": 4.06,
+      "cpr_lifetime": 5.26,
+      "cdr_annual": 1.01,
+      "cpr_annual": 1.32,
+      "wac": 0.1242,
+      "wam": 43.2
+    },
+    {
+      "vintage": "2018.0Q2.0",
+      "upb": 2080429200.0,
+      "cdr_lifetime": 2.56,
+      "cpr_lifetime": 3.56,
+      "cdr_annual": 0.64,
+      "cpr_annual": 0.89,
+      "wac": 0.1256,
+      "wam": 43.2
+    },
+    {
+      "vintage": "2018.0Q3.0",
+      "upb": 2063142975.0,
+      "cdr_lifetime": 0.79,
+      "cpr_lifetime": 2.19,
+      "cdr_annual": 0.2,
+      "cpr_annual": 0.55,
+      "wac": 0.1296,
+      "wam": 43.2
+    },
+    {
+      "vintage": "2018.0Q4.0",
+      "upb": 2050909275.0,
+      "cdr_lifetime": 0.1,
+      "cpr_lifetime": 1.15,
+      "cdr_annual": 0.02,
+      "cpr_annual": 0.29,
+      "wac": 0.1293,
+      "wam": 43.5
+    }
+  ]
+}

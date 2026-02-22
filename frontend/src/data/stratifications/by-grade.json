@@ -1,0 +1,65 @@
+[
+  {
+    "segment": "Grade A",
+    "upb": 6323641900.0,
+    "count": 433027,
+    "pct_of_pool": 18.59,
+    "avg_rate": 0.0708,
+    "avg_fico": 731.0,
+    "cdr": 3.28
+  },
+  {
+    "segment": "Grade B",
+    "upb": 9404817775.0,
+    "count": 663557,
+    "pct_of_pool": 27.65,
+    "avg_rate": 0.1068,
+    "avg_fico": 701.8,
+    "cdr": 7.92
+  },
+  {
+    "segment": "Grade C",
+    "upb": 9775551175.0,
+    "count": 650053,
+    "pct_of_pool": 28.74,
+    "avg_rate": 0.1414,
+    "avg_fico": 691.3,
+    "cdr": 13.18
+  },
+  {
+    "segment": "Grade D",
+    "upb": 5097344375.0,
+    "count": 324424,
+    "pct_of_pool": 14.99,
+    "avg_rate": 0.1814,
+    "avg_fico": 686.0,
+    "cdr": 18.82
+  },
+  {
+    "segment": "Grade E",
+    "upb": 2367318100.0,
+    "count": 135639,
+    "pct_of_pool": 6.96,
+    "avg_rate": 0.2183,
+    "avg_fico": 684.4,
+    "cdr": 26.57
+  },
+  {
+    "segment": "Grade F",
+    "upb": 799410225.0,
+    "count": 41800,
+    "pct_of_pool": 2.35,
+    "avg_rate": 0.2545,
+    "avg_fico": 682.4,
+    "cdr": 34.67
+  },
+  {
+    "segment": "Grade G",
+    "upb": 248032375.0,
+    "count": 12168,
+    "pct_of_pool": 0.73,
+    "avg_rate": 0.2807,
+    "avg_fico": 681.2,
+    "cdr": 37.48
+  }
+]

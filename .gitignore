@@ -1,5 +1,6 @@
 # Data files (too large for git)
-data/
+# Only ignore the root data/ folder, not frontend/src/data
+/data/
 
 # Python
 __pycache__/

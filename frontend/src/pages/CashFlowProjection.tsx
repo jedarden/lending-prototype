@@ -271,7 +271,6 @@ function InputControl({
   step,
   prefix = '',
   suffix = '',
-  _format,
   info
 }: {
   label: string;
@@ -282,7 +281,6 @@ function InputControl({
   step: number;
   prefix?: string;
   suffix?: string;
-  format?: (value: number) => string;
   info?: string;
 }) {
   return (

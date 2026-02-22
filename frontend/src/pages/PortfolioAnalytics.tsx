@@ -6,6 +6,7 @@
 import { data } from '@/lib/data/loader';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { VintagePerformanceChart } from '@/components/VintagePerformanceChart';
+import { CreditMetricsCard } from '@/components/CreditMetricsCard';
 import { useState } from 'react';
 
 // Format helpers
