@@ -57,7 +57,6 @@ export function CashFlowProjection() {
               max={10000000}
               step={50000}
               prefix="$"
-              format={(v: number) => (v / 1e6).toFixed(2) + 'M'}
             />
 
             <InputControl
