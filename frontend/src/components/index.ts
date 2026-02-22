@@ -3,4 +3,5 @@ export { SliderTextInput, type SliderTextInputProps } from './ui/SliderTextInput
 export { RollRateMatrix } from './RollRateMatrix'
 export { VintagePerformanceChart } from './VintagePerformanceChart'
 export { CumulativeCurvesChart } from './CumulativeCurvesChart'
+export { CreditMetricsCard, type CreditMetricsCardProps } from './CreditMetricsCard'
 export * from './layout'

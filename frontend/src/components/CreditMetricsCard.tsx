@@ -69,7 +69,7 @@ export function CreditMetricsCard({ creditMetrics }: CreditMetricsCardProps) {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <h2 className="text-lg font-semibold mb-4">Credit Metrics</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-2 gap-4">
         {metrics.map((metric) => (
           <div
             key={metric.label}

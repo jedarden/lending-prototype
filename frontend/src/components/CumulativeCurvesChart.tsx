@@ -77,7 +77,6 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
   const chartData = transformCumulativeData(data, metric);
   const vintages = Object.keys(data).sort();
 
-  const metricLabel = metric === 'cdr' ? 'Cumulative CDR' : 'Cumulative CPR';
   const metricDescription = metric === 'cdr'
     ? 'Cumulative Default Rate shows the total percentage of loans that have defaulted over time.'
     : 'Cumulative Prepayment Rate shows the total percentage of loans that have paid off early over time.';

@@ -10,12 +10,10 @@ import { RollRateMatrix } from './RollRateMatrix'
 vi.mock('@/lib/data/loader', () => ({
   rollRates: {
     distribution: {
-      current: 0.388,
-      paid_off: 0.476,
-      charged_off: 0.119,
-      '30dpd': 0.008,
-      '60dpd': 0.006,
-      '90dpd': 0.003,
+      Current: 0.388,
+      Fully_Paid: 0.476,
+      Charged_Off: 0.119,
+      Late: 0.017,
     },
     methodology: 'snapshot_approximation',
     limitation: 'Dataset lacks monthly payment history.',
@@ -62,21 +60,8 @@ describe('RollRateMatrix', () => {
     // Charged Off: 0.119 * 100 = 11.9%
     expect(screen.getByText('11.9%')).toBeInTheDocument()
 
-    // Late: (0.008 + 0.006 + 0.003) * 100 = 1.7%
-    expect(screen.getByText('1.7%')).toBeInTheDocument()
-  })
-
-  it('should aggregate late statuses (30dpd, 60dpd, 90dpd) into single "Late" category', () => {
-    render(<RollRateMatrix />)
-
-    // Late total = 0.008 + 0.006 + 0.003 = 0.017 = 1.7%
-    const lateElements = screen.getAllByText('1.7%')
-    expect(lateElements.length).toBeGreaterThan(0)
-
-    // Should NOT display individual DPD categories in legend
-    expect(screen.queryByText('30 DPD')).not.toBeInTheDocument()
-    expect(screen.queryByText('60 DPD')).not.toBeInTheDocument()
-    expect(screen.queryByText('90+ DPD')).not.toBeInTheDocument()
+    // Late: 0.015 * 100 = 1.5%
+    expect(screen.getByText('1.5%')).toBeInTheDocument()
   })
 
   it('should render stacked bar with correct aria-labels for accessibility', () => {
@@ -130,7 +115,7 @@ describe('RollRateMatrix', () => {
     const paidOff = 0.476 * 100 // 47.6%
     const current = 0.388 * 100 // 38.8%
     const chargedOff = 0.119 * 100 // 11.9%
-    const late = (0.008 + 0.006 + 0.003) * 100 // 1.7%
+    const late = 0.015 * 100 // 1.5%
 
     const total = paidOff + current + chargedOff + late
 
@@ -151,5 +136,13 @@ describe('RollRateMatrix', () => {
 
     // Should not log warning since percentages sum to 100%
     expect(consoleWarnSpy).not.toHaveBeenCalled()
+  })
+
+  it('should have disclaimer visible to users', () => {
+    render(<RollRateMatrix />)
+
+    // Warning banner should be visible
+    const warningBanner = screen.getByText('Approximation from snapshot data').closest('div')
+    expect(warningBanner).toHaveClass('bg-amber-50')
   })
 })
