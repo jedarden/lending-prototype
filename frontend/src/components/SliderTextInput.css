@@ -1,0 +1,200 @@
+/* SliderTextInput Component Styles */
+
+.slider-text-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.slider-text-input__slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.slider-text-input__slider:hover {
+  background: #cbd5e1;
+}
+
+.slider-text-input__slider:focus {
+  background: #cbd5e1;
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.slider-text-input__slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* WebKit (Chrome, Safari, Edge) slider thumb */
+.slider-text-input__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #3b82f6;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.slider-text-input__slider::-webkit-slider-thumb:hover {
+  background: #2563eb;
+  transform: scale(1.1);
+}
+
+.slider-text-input__slider:disabled::-webkit-slider-thumb {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Firefox slider thumb */
+.slider-text-input__slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #3b82f6;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.slider-text-input__slider::-moz-range-thumb:hover {
+  background: #2563eb;
+  transform: scale(1.1);
+}
+
+.slider-text-input__slider:disabled::-moz-range-thumb {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Firefox slider track */
+.slider-text-input__slider::-moz-range-track {
+  width: 100%;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 3px;
+}
+
+.slider-text-input__slider:disabled::-moz-range-track {
+  background: #f1f5f9;
+}
+
+/* Input wrapper */
+.slider-text-input__input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+/* Text input */
+.slider-text-input__text {
+  width: 80px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  text-align: right;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+
+.slider-text-input__text:hover {
+  border-color: #94a3b8;
+}
+
+.slider-text-input__text:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.slider-text-input__text:disabled {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Unit label */
+.slider-text-input__unit {
+  font-size: 14px;
+  color: #64748b;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .slider-text-input__slider {
+    background: #475569;
+  }
+
+  .slider-text-input__slider:hover {
+    background: #64748b;
+  }
+
+  .slider-text-input__slider:focus {
+    background: #64748b;
+  }
+
+  .slider-text-input__slider::-webkit-slider-thumb {
+    background: #60a5fa;
+    border-color: #1e293b;
+  }
+
+  .slider-text-input__slider::-webkit-slider-thumb:hover {
+    background: #3b82f6;
+  }
+
+  .slider-text-input__slider::-moz-range-thumb {
+    background: #60a5fa;
+    border-color: #1e293b;
+  }
+
+  .slider-text-input__slider::-moz-range-thumb:hover {
+    background: #3b82f6;
+  }
+
+  .slider-text-input__slider::-moz-range-track {
+    background: #475569;
+  }
+
+  .slider-text-input__text {
+    color: #f1f5f9;
+    background-color: #1e293b;
+    border-color: #475569;
+  }
+
+  .slider-text-input__text:hover {
+    border-color: #64748b;
+  }
+
+  .slider-text-input__text:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  }
+
+  .slider-text-input__text:disabled {
+    background-color: #334155;
+    color: #64748b;
+  }
+
+  .slider-text-input__unit {
+    color: #94a3b8;
+  }
+}
