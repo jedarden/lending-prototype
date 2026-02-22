@@ -158,9 +158,9 @@ describe('Edge Cases and Performance', () => {
 
   it('handles single cash flow correctly', () => {
     // Invest 100, get back 110 in one month
-    // Monthly rate = 10%, annual rate ≈ 120%
+    // Monthly rate = 10%, annual rate ≈ 214% (compounded)
     const irr = calculateIRR(100, [110]);
     expect(irr).toBeGreaterThan(1.0); // >100% annual
-    expect(irr).toBeLessThan(1.5); // But not outrageously high
+    expect(irr).toBeLessThan(3.0); // But not astronomically high
   });
 });
