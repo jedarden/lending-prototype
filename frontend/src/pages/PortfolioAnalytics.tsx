@@ -9,6 +9,7 @@ import { CumulativeCurvesChart } from '@/components/CumulativeCurvesChart';
 import { CreditMetricsCard } from '@/components/CreditMetricsCard';
 import { RollRateMatrix } from '@/components/RollRateMatrix';
 import { StratificationTable } from '@/components/StratificationTable';
+import { InsightsPanel } from '@/components/InsightsPanel';
 
 // Format helpers
 function formatCurrency(value: number): string {
@@ -43,54 +44,6 @@ function KPICards() {
   );
 }
 
-// Insights Panel
-function InsightsPanel() {
-  const { insights } = data.insights;
-
-  const SEVERITY_STYLES: Record<string, { bg: string; border: string; icon: string; text: string }> = {
-    info: { bg: 'bg-blue-50', border: 'border-blue-200', icon: 'ℹ️', text: 'text-blue-800' },
-    warning: { bg: 'bg-yellow-50', border: 'border-yellow-200', icon: '⚠️', text: 'text-yellow-800' },
-    critical: { bg: 'bg-red-50', border: 'border-red-200', icon: '🚨', text: 'text-red-800' },
-  };
-
-  if (insights.length === 0) {
-    return (
-      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-        <p className="text-green-800">✓ No significant issues detected in this portfolio.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h2 className="text-lg font-semibold mb-4">Portfolio Insights</h2>
-      <div className="space-y-4">
-        {insights.map((insight: any, i: number) => {
-          const style = SEVERITY_STYLES[insight.severity];
-          return (
-            <div
-              key={i}
-              className={`${style.bg} border ${style.border} rounded-lg p-4`}
-            >
-              <div className="flex items-start gap-3">
-                <span className="text-xl">{style.icon}</span>
-                <div className="flex-1">
-                  <h3 className={`font-semibold ${style.text}`}>{insight.title}</h3>
-                  <p className="text-sm text-gray-600 mt-1">{insight.description}</p>
-                  <p className="text-sm font-medium mt-2 text-gray-700">
-                    Recommendation: {insight.recommendation}
-                  </p>
-                </div>
-                <span className="text-xs text-gray-400 uppercase">{insight.category}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // Main Portfolio Analytics Page
 export function PortfolioAnalytics() {
   return (
@@ -111,7 +64,7 @@ export function PortfolioAnalytics() {
         <div className="bg-white rounded-lg shadow p-6">
           <RollRateMatrix />
         </div>
-        <InsightsPanel />
+        <InsightsPanel insights={data.insights.insights} title="Portfolio Insights" />
       </div>
     </div>
   );

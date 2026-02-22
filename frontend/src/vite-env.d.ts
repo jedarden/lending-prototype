@@ -6,27 +6,59 @@ declare const __COMMIT_SHA__: string;
 
 // Type declarations for packages without built-in types
 declare module 'react-simple-maps' {
+  export interface GeographyStyle {
+    default: {
+      fill?: string;
+      outline?: string;
+      stroke?: string;
+      strokeWidth?: number;
+    };
+    hover: {
+      fill?: string;
+      outline?: string;
+      stroke?: string;
+      strokeWidth?: number;
+    };
+    pressed: {
+      fill?: string;
+      outline?: string;
+      stroke?: string;
+      strokeWidth?: number;
+    };
+  }
+
   export interface ComposableGeographyProps {
     geography: any;
     onMouseEnter?: (geography: any) => void;
     onMouseLeave?: (geography: any) => void;
     onClick?: (geography: any) => void;
-    style?: any;
+    style?: GeographyStyle;
+    className?: string;
+    fill?: string;
+    stroke?: string;
+    strokeWidth?: number;
+    tabIndex?: number;
+    role?: string;
+    'aria-label'?: string;
   }
+
   export interface GeographiesProps {
-    children: React.ReactNode;
+    children: React.ReactNode | ((props: { geographies: any[] }) => React.ReactNode);
     geography: string | any[] | ((geography: any) => any[]);
   }
+
   export interface GeographyProps extends ComposableGeographyProps {}
-  export interface GeographyProps {}
 
   export const Geographies: React.FC<GeographiesProps>;
   export const Geography: React.FC<GeographyProps>;
+
   export interface MarkerProps {
     coordinates: [number, number];
     children: React.ReactNode;
   }
+
   export const Marker: React.FC<MarkerProps>;
+
   export interface ZoomableGroupProps {
     children: React.ReactNode;
     zoom?: number;
@@ -35,13 +67,18 @@ declare module 'react-simple-maps' {
     maxZoom?: number;
     onMoveEnd?: (coordinates: { zoom: number; center: [number, number] }) => void;
   }
+
   export const ZoomableGroup: React.FC<ZoomableGroupProps>;
+
   export interface ComposableMapProps {
     children: React.ReactNode;
     projection?: string | ((geo: any) => any);
     width?: number;
     height?: number;
+    className?: string;
+    style?: React.CSSProperties;
   }
+
   export const ComposableMap: React.FC<ComposableMapProps>;
 }
 

@@ -1,0 +1,163 @@
+// ============================================================================
+// US Choropleth Map Component
+// Displays state-by-state UPB distribution using react-simple-maps
+// Color scale based on Unpaid Principal Balance (UPB)
+// ============================================================================
+
+import { useState, useMemo } from 'react';
+import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
+import { scaleSequential } from 'd3-scale';
+import { interpolateBlues } from 'd3-scale-chromatic';
+import type { Stratification } from '@/lib/types';
+
+const geoUrl = 'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json';
+
+// State code to full name mapping
+const STATE_NAMES: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas',
+  CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
+  DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia',
+  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana',
+  IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
+  ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
+  MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana',
+  NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota',
+  OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania',
+  RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+  TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin',
+  WY: 'Wyoming',
+};
+
+// FIPS to state code mapping (react-simple-maps uses FIPS codes)
+const FIPS_TO_STATE: Record<string, string> = {
+  '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA',
+  '08': 'CO', '09': 'CT', '10': 'DE', '11': 'DC', '12': 'FL',
+  '13': 'GA', '15': 'HI', '16': 'ID', '17': 'IL', '18': 'IN',
+  '19': 'IA', '20': 'KS', '21': 'KY', '22': 'LA', '23': 'ME',
+  '24': 'MD', '25': 'MA', '26': 'MI', '27': 'MN', '28': 'MS',
+  '29': 'MO', '30': 'MT', '31': 'NE', '32': 'NV', '33': 'NH',
+  '34': 'NJ', '35': 'NM', '36': 'NY', '37': 'NC', '38': 'ND',
+  '39': 'OH', '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI',
+  '45': 'SC', '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT',
+  '50': 'VT', '51': 'VA', '53': 'WA', '54': 'WV', '55': 'WI',
+  '56': 'WY',
+};
+
+export interface ChoroplethMapProps {
+  stateData: Stratification[];
+}
+
+// Format UPB for display
+function formatUPB(upb: number): string {
+  if (upb >= 1e9) return `$${(upb / 1e9).toFixed(2)}B`;
+  if (upb >= 1e6) return `$${(upb / 1e6).toFixed(1)}M`;
+  if (upb >= 1e3) return `$${(upb / 1e3).toFixed(1)}K`;
+  return `$${upb.toLocaleString()}`;
+}
+
+export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
+  const [hoveredState, setHoveredState] = useState<{
+    name: string;
+    upb: number;
+    count: number;
+    pct: number;
+  } | null>(null);
+
+  // Create a map of state codes to data for quick lookup
+  const stateDataMap = useMemo(() => {
+    const map = new Map<string, Stratification>();
+    stateData.forEach((state) => {
+      map.set(state.segment, state);
+    });
+    return map;
+  }, [stateData]);
+
+  // Find max UPB for color scale
+  const maxUpb = useMemo(() => {
+    return Math.max(...stateData.map((s) => s.upb));
+  }, [stateData]);
+
+  // Create color scale
+  const colorScale = useMemo(() => {
+    return scaleSequential(interpolateBlues).domain([0, maxUpb]);
+  }, [maxUpb]);
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h2 className="text-lg font-semibold mb-4">UPB by State</h2>
+
+      {/* Map Container */}
+      <div className="relative w-full aspect-[16/9] max-h-[400px]">
+        <ComposableMap projection="geoAlbersUsa" style={{ width: '100%', height: '100%' }}>
+          <Geographies geography={geoUrl}>
+            {({ geographies }: any) =>
+              geographies.map((geo: any) => {
+                const fips = geo.id;
+                const stateCode = FIPS_TO_STATE[fips];
+                const state = stateDataMap.get(stateCode);
+                const upb = state?.upb ?? 0;
+                const stateName = STATE_NAMES[stateCode] || stateCode;
+                const hasData = !!state;
+
+                return (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    style={{
+                      default: { fill: hasData ? colorScale(upb) : '#f3f4f6', outline: 'none' },
+                      hover: {
+                        fill: hasData ? colorScale(upb) : '#d1d5db',
+                        outline: 'none',
+                        stroke: '#1f2937',
+                        strokeWidth: 1,
+                      },
+                      pressed: { outline: 'none' },
+                    }}
+                    onMouseEnter={() => {
+                      if (state) {
+                        setHoveredState({
+                          name: stateName,
+                          upb: state.upb,
+                          count: state.count,
+                          pct: state.pct_of_pool,
+                        });
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredState(null)}
+                  />
+                );
+              })
+            }
+          </Geographies>
+        </ComposableMap>
+
+        {/* Hover Tooltip */}
+        {hoveredState && (
+          <div className="absolute top-2 right-2 bg-gray-900 text-white px-3 py-2 rounded-lg shadow-lg text-sm z-10">
+            <p className="font-semibold">{hoveredState.name}</p>
+            <p>UPB: {formatUPB(hoveredState.upb)}</p>
+            <p>Loans: {hoveredState.count.toLocaleString()}</p>
+            <p>{hoveredState.pct.toFixed(2)}% of pool</p>
+          </div>
+        )}
+      </div>
+
+      {/* Legend */}
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+          <span>$0</span>
+          <span>UPB Distribution</span>
+          <span>{formatUPB(maxUpb)}</span>
+        </div>
+        <div
+          className="h-3 rounded-full"
+          style={{
+            background: `linear-gradient(to right, ${colorScale(0)}, ${colorScale(maxUpb)})`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}

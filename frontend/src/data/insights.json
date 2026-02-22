@@ -3,9 +3,23 @@
     {
       "severity": "warning",
       "category": "Concentration Risk",
-      "title": "High Purpose Concentration",
-      "description": "Debt Consolidation represents 56.5% of the portfolio by loan count.",
-      "recommendation": "Consider diversification or stress testing specific to this loan purpose."
+      "title": "CA represents 16.2% of pool",
+      "description": "California loans represent a significant portion of the portfolio by unpaid principal balance.",
+      "recommendation": "Consider geographic diversification or stress testing specific to California economic conditions."
+    },
+    {
+      "severity": "warning",
+      "category": "Purpose Concentration",
+      "title": "Debt consolidation is 58.2% of pool",
+      "description": "Debt consolidation represents over half of all loans by purpose, creating concentration risk.",
+      "recommendation": "Monitor performance trends for debt consolidation loans and consider caps for new originations."
+    },
+    {
+      "severity": "critical",
+      "category": "Performance Trend",
+      "title": "CDR increasing in recent quarters",
+      "description": "Constant Default Rate has shown a consistent upward trend of +1.2% per quarter over the last 4 quarters.",
+      "recommendation": "Review underwriting standards for recent vintages and increase reserve coverage for potential losses."
     },
     {
       "severity": "info",

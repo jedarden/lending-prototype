@@ -160,8 +160,8 @@ export function StratificationTable() {
 
   // Verify percentages sum to ~100%
   const totalPercentage = stratData.reduce((sum, row) => sum + row.pct_of_pool, 0);
-  if (Math.abs(totalPercentage - 100) > 1) {
-    console.warn(`StratificationTable[${dimension}]: Percentages sum to ${totalPercentage.toFixed(1)}%, expected 100%`);
+  if (Math.abs(totalPercentage - 100) > 0.5) {
+    console.warn(`StratificationTable[${dimension}]: Percentages sum to ${totalPercentage.toFixed(2)}%, expected 100%`);
   }
 
   return (
