@@ -5,6 +5,7 @@
 
 import { data } from '@/lib/data/loader';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
+import { VintagePerformanceChart } from '@/components/VintagePerformanceChart';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useState, useMemo } from 'react';
 
@@ -197,44 +198,6 @@ function DistributionBar({ value, max }: { value: number; max: number }) {
   );
 }
 
-// Vintage Performance Chart
-function VintagePerformanceChart() {
-  const vintageData = Object.entries(data.performance.vintageCurves)
-    .map(([vintage, metrics]) => ({
-      vintage,
-      cdr: metrics.cdr * 100,
-      cpr: metrics.cpr * 100,
-      loanCount: metrics.loan_count,
-    }))
-    .sort((a, b) => a.vintage.localeCompare(b.vintage))
-    .slice(-12); // Last 12 vintages
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
-      <h2 className="text-lg font-semibold mb-4">Vintage Performance (CDR vs CPR)</h2>
-      <ResponsiveContainer width="100%" height={350}>
-        <BarChart data={vintageData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis
-            dataKey="vintage"
-            angle={-45}
-            textAnchor="end"
-            interval={0}
-            tick={{ fontSize: 11 }}
-          />
-          <YAxis tickFormatter={(v) => `${v}%`} />
-          <Tooltip
-            formatter={(value: number) => [`${value.toFixed(2)}%`, '']}
-            labelFormatter={(label) => `Vintage: ${label}`}
-          />
-          <Legend />
-          <Bar dataKey="cdr" name="CDR (Default)" fill="#ef4444" />
-          <Bar dataKey="cpr" name="CPR (Prepay)" fill="#22c55e" />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
 
 // Credit Metrics Card
 // Displays 6 key portfolio metrics in a responsive card layout
