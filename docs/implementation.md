@@ -184,9 +184,10 @@ lending-prototype/
 │   └── tailwind.config.js
 ├── etl/                             # One-time data processing
 │   ├── requirements.txt
-│   ├── download.py                  # Download from Kaggle
 │   ├── etl.py                       # Transform CSV → JSON
 │   └── README.md
+├── data/                            # Raw source data (gitignored, already downloaded)
+│   └── accepted_2007_to_2018Q4.csv  # 1.6GB Lending Club data
 ├── .github/
 │   └── workflows/
 │       └── deploy-pages.yml         # Cloudflare Pages deploy
@@ -205,7 +206,7 @@ lending-prototype/
 **The ETL runs once. JSON outputs are committed to the repo like source code.**
 
 - CI does NOT process data - it only builds the frontend
-- CI does NOT need Kaggle credentials or the 1.6GB CSV
+- The 1.6GB CSV is already downloaded in `data/` (gitignored)
 - Data changes require re-running ETL locally and committing new JSON files
 
 ### Architecture
@@ -218,15 +219,13 @@ lending-prototype/
 │   ONE-TIME ETL (run locally, commit outputs)                                 │
 │   ┌────────────────────────────────────────────────────────────────────┐    │
 │   │                                                                     │    │
-│   │  1. Download raw data (requires Kaggle credentials)                │    │
-│   │     └─→ python etl/download.py                                     │    │
-│   │     └─→ Saves: data/accepted_2007_to_2018Q4.csv (1.6GB)           │    │
+│   │  Raw data already present: data/accepted_2007_to_2018Q4.csv (1.6GB)│    │
 │   │                                                                     │    │
-│   │  2. Run ETL to generate JSON                                       │    │
+│   │  1. Run ETL to generate JSON                                       │    │
 │   │     └─→ python etl/etl.py                                          │    │
 │   │     └─→ Outputs to frontend/src/data/                              │    │
 │   │                                                                     │    │
-│   │  3. Commit JSON files to git                                       │    │
+│   │  2. Commit JSON files to git                                       │    │
 │   │     └─→ git add frontend/src/data/                                 │    │
 │   │     └─→ git commit -m "data: update pre-computed analytics"        │    │
 │   │     └─→ git push                                                   │    │
@@ -290,45 +289,22 @@ lending-prototype/
 
 ## ETL Process (One-Time)
 
-### Kaggle Credentials
+### Source Data
 
-Credentials are stored in Kubernetes and reflected to the ETL environment:
+Raw data is already present in `data/accepted_2007_to_2018Q4.csv` (1.6GB, gitignored).
 
-**Source Secret:**
-```
-Namespace: aravalli
-Secret: kaggle-credentials
-Keys: username, key
-```
-
-**Reflector annotations** (in `cluster-configuration/apexalgo-iad/aravalli/kaggle-credentials-sealedsecret.yml`):
-```yaml
-annotations:
-  reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-  reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "lending-prototype"
-  reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
-  reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "lending-prototype"
-```
-
-### Running ETL Locally
+### Running ETL
 
 ```bash
 cd etl/
 
-# Set Kaggle credentials
-export KAGGLE_USERNAME="your_username"
-export KAGGLE_KEY="your_key"
-
 # Install dependencies
 pip install -r requirements.txt
-
-# Download dataset (~1.6GB)
-python download.py
 
 # Run ETL to generate JSON files
 python etl.py
 
-# Output written to ../src/data/
+# Output written to frontend/src/data/
 ```
 
 ### ETL Script
