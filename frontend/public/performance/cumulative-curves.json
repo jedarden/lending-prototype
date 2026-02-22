@@ -1,0 +1,142 @@
+{
+  "2014.0Q1.0": {
+    "originated_upb": 708565050.0,
+    "loan_count": 47410,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2014.0Q2.0": {
+    "originated_upb": 817740050.0,
+    "loan_count": 55349,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2014.0Q3.0": {
+    "originated_upb": 873915875.0,
+    "loan_count": 58726,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2014.0Q4.0": {
+    "originated_upb": 1103619200.0,
+    "loan_count": 74144,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2015.0Q1.0": {
+    "originated_upb": 1290044375.0,
+    "loan_count": 84277,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2015.0Q2.0": {
+    "originated_upb": 1452367725.0,
+    "loan_count": 95825,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2015.0Q3.0": {
+    "originated_upb": 1701816800.0,
+    "loan_count": 110489,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2015.0Q4.0": {
+    "originated_upb": 1973379275.0,
+    "loan_count": 130504,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2016.0Q1.0": {
+    "originated_upb": 2087217200.0,
+    "loan_count": 133887,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2016.0Q2.0": {
+    "originated_upb": 1443440975.0,
+    "loan_count": 97854,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2016.0Q3.0": {
+    "originated_upb": 1404586950.0,
+    "loan_count": 99120,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2016.0Q4.0": {
+    "originated_upb": 1465324575.0,
+    "loan_count": 103546,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2017.0Q1.0": {
+    "originated_upb": 1437969475.0,
+    "loan_count": 96779,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2017.0Q2.0": {
+    "originated_upb": 1538432075.0,
+    "loan_count": 105451,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2017.0Q3.0": {
+    "originated_upb": 1791201400.0,
+    "loan_count": 122701,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2017.0Q4.0": {
+    "originated_upb": 1817354125.0,
+    "loan_count": 118648,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2018.0Q1.0": {
+    "originated_upb": 1741781700.0,
+    "loan_count": 107864,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2018.0Q2.0": {
+    "originated_upb": 2080429200.0,
+    "loan_count": 130772,
+    "max_age_months": 60,
+    "monthly_curves": []
+  },
+  "2018.0Q3.0": {
+    "originated_upb": 2063142975.0,
+    "loan_count": 128194,
+    "max_age_months": 60,
+    "monthly_curves": [
+      {
+        "month": 0,
+        "cumulative_cdr": 0.57,
+        "cumulative_cpr": 6.47,
+        "remaining_factor": 0.9296
+      },
+      {
+        "month": 6,
+        "cumulative_cdr": 1.79,
+        "cumulative_cpr": 14.69,
+        "remaining_factor": 0.8352
+      }
+    ]
+  },
+  "2018.0Q4.0": {
+    "originated_upb": 2050909275.0,
+    "loan_count": 128412,
+    "max_age_months": 60,
+    "monthly_curves": [
+      {
+        "month": 0,
+        "cumulative_cdr": 0.1,
+        "cumulative_cpr": 3.82,
+        "remaining_factor": 0.9608
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "insights": [
+    {
+      "severity": "warning",
+      "category": "Concentration Risk",
+      "title": "High Purpose Concentration",
+      "description": "Debt Consolidation represents 56.5% of the portfolio by loan count.",
+      "recommendation": "Consider diversification or stress testing specific to this loan purpose."
+    },
+    {
+      "severity": "info",
+      "category": "Credit Performance",
+      "title": "Low Default Rates",
+      "description": "Recent vintages show strong performance with average CDR of 2.7%.",
+      "recommendation": "Historical performance supports base case CDR around 8-10%."
+    }
+  ]
+}

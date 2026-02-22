@@ -1,4 +1,5 @@
 export { InfoTooltip } from './ui/InfoTooltip'
+export { SliderTextInput, type SliderTextInputProps } from './ui/SliderTextInput'
 export { RollRateMatrix } from './RollRateMatrix'
 export { VintagePerformanceChart } from './VintagePerformanceChart'
 export * from './layout'

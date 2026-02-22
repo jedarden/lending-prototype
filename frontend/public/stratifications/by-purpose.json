@@ -1,0 +1,128 @@
+[
+  {
+    "segment": "Debt Consolidation",
+    "upb": 20403473525.0,
+    "count": 1277877,
+    "pct_of_pool": 59.98,
+    "avg_rate": 0.1352,
+    "avg_fico": 698.7,
+    "cdr": 21.15
+  },
+  {
+    "segment": "Credit Card",
+    "upb": 7919856325.0,
+    "count": 516971,
+    "pct_of_pool": 23.28,
+    "avg_rate": 0.117,
+    "avg_fico": 699.7,
+    "cdr": 16.93
+  },
+  {
+    "segment": "Home Improvement",
+    "upb": 2206624625.0,
+    "count": 150457,
+    "pct_of_pool": 6.49,
+    "avg_rate": 0.1262,
+    "avg_fico": 708.8,
+    "cdr": 17.72
+  },
+  {
+    "segment": "Other",
+    "upb": 1461483350.0,
+    "count": 139440,
+    "pct_of_pool": 4.3,
+    "avg_rate": 0.1424,
+    "avg_fico": 703.3,
+    "cdr": 21.04
+  },
+  {
+    "segment": "Major Purchase",
+    "upb": 639765200.0,
+    "count": 50445,
+    "pct_of_pool": 1.88,
+    "avg_rate": 0.1276,
+    "avg_fico": 711.9,
+    "cdr": 18.6
+  },
+  {
+    "segment": "Small Business",
+    "upb": 405953675.0,
+    "count": 24689,
+    "pct_of_pool": 1.19,
+    "avg_rate": 0.1526,
+    "avg_fico": 707.3,
+    "cdr": 29.71
+  },
+  {
+    "segment": "Medical",
+    "upb": 260426550.0,
+    "count": 27488,
+    "pct_of_pool": 0.77,
+    "avg_rate": 0.1363,
+    "avg_fico": 704.6,
+    "cdr": 21.77
+  },
+  {
+    "segment": "Car",
+    "upb": 225571400.0,
+    "count": 24013,
+    "pct_of_pool": 0.66,
+    "avg_rate": 0.1218,
+    "avg_fico": 709.8,
+    "cdr": 14.68
+  },
+  {
+    "segment": "House",
+    "upb": 221990575.0,
+    "count": 14136,
+    "pct_of_pool": 0.65,
+    "avg_rate": 0.144,
+    "avg_fico": 710.0,
+    "cdr": 21.88
+  },
+  {
+    "segment": "Moving",
+    "upb": 129243675.0,
+    "count": 15403,
+    "pct_of_pool": 0.38,
+    "avg_rate": 0.1474,
+    "avg_fico": 701.1,
+    "cdr": 23.35
+  },
+  {
+    "segment": "Vacation",
+    "upb": 98707875.0,
+    "count": 15525,
+    "pct_of_pool": 0.29,
+    "avg_rate": 0.1345,
+    "avg_fico": 702.5,
+    "cdr": 19.17
+  },
+  {
+    "segment": "Wedding",
+    "upb": 24670650.0,
+    "count": 2355,
+    "pct_of_pool": 0.07,
+    "avg_rate": 0.1415,
+    "avg_fico": 707.5,
+    "cdr": 12.16
+  },
+  {
+    "segment": "Renewable Energy",
+    "upb": 15543900.0,
+    "count": 1445,
+    "pct_of_pool": 0.05,
+    "avg_rate": 0.1473,
+    "avg_fico": 702.2,
+    "cdr": 23.69
+  },
+  {
+    "segment": "Educational",
+    "upb": 2804600.0,
+    "count": 424,
+    "pct_of_pool": 0.01,
+    "avg_rate": 0.1214,
+    "avg_fico": 708.0,
+    "cdr": 17.18
+  }
+]

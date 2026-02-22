@@ -1,5 +1,3 @@
-import { __APP_VERSION__, __BUILD_TIME__, __COMMIT_SHA__ } from '../../../vite-env';
-
 export function Header() {
   const buildTime = new Date(__BUILD_TIME__).toLocaleDateString();
 

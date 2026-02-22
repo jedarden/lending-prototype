@@ -1,0 +1,425 @@
+[
+  {
+    "segment": "2007.0Q2.0",
+    "upb": 91850.0,
+    "count": 24,
+    "pct_of_pool": 0.0,
+    "avg_rate": 0.0981,
+    "avg_fico": 714.9,
+    "cdr": 0.0
+  },
+  {
+    "segment": "2007.0Q3.0",
+    "upb": 1236575.0,
+    "count": 190,
+    "pct_of_pool": 0.0,
+    "avg_rate": 0.1167,
+    "avg_fico": 697.4,
+    "cdr": 12.35
+  },
+  {
+    "segment": "2007.0Q4.0",
+    "upb": 3649050.0,
+    "count": 389,
+    "pct_of_pool": 0.01,
+    "avg_rate": 0.1202,
+    "avg_fico": 687.9,
+    "cdr": 20.71
+  },
+  {
+    "segment": "2008.0Q1.0",
+    "upb": 10035275.0,
+    "count": 1013,
+    "pct_of_pool": 0.03,
+    "avg_rate": 0.121,
+    "avg_fico": 695.9,
+    "cdr": 16.52
+  },
+  {
+    "segment": "2008.0Q2.0",
+    "upb": 3722950.0,
+    "count": 498,
+    "pct_of_pool": 0.01,
+    "avg_rate": 0.1193,
+    "avg_fico": 696.1,
+    "cdr": 15.07
+  },
+  {
+    "segment": "2008.0Q3.0",
+    "upb": 1766600.0,
+    "count": 298,
+    "pct_of_pool": 0.01,
+    "avg_rate": 0.1224,
+    "avg_fico": 692.5,
+    "cdr": 15.05
+  },
+  {
+    "segment": "2008.0Q4.0",
+    "upb": 5594425.0,
+    "count": 584,
+    "pct_of_pool": 0.02,
+    "avg_rate": 0.1203,
+    "avg_fico": 710.7,
+    "cdr": 15.71
+  },
+  {
+    "segment": "2009.0Q1.0",
+    "upb": 8246350.0,
+    "count": 895,
+    "pct_of_pool": 0.02,
+    "avg_rate": 0.1278,
+    "avg_fico": 712.7,
+    "cdr": 12.0
+  },
+  {
+    "segment": "2009.0Q2.0",
+    "upb": 10115075.0,
+    "count": 1098,
+    "pct_of_pool": 0.03,
+    "avg_rate": 0.1224,
+    "avg_fico": 717.1,
+    "cdr": 12.95
+  },
+  {
+    "segment": "2009.0Q3.0",
+    "upb": 13302025.0,
+    "count": 1364,
+    "pct_of_pool": 0.04,
+    "avg_rate": 0.1227,
+    "avg_fico": 717.6,
+    "cdr": 11.7
+  },
+  {
+    "segment": "2009.0Q4.0",
+    "upb": 20264800.0,
+    "count": 1924,
+    "pct_of_pool": 0.06,
+    "avg_rate": 0.1251,
+    "avg_fico": 718.4,
+    "cdr": 13.3
+  },
+  {
+    "segment": "2010.0Q1.0",
+    "upb": 23510700.0,
+    "count": 2172,
+    "pct_of_pool": 0.07,
+    "avg_rate": 0.1202,
+    "avg_fico": 715.7,
+    "cdr": 10.65
+  },
+  {
+    "segment": "2010.0Q2.0",
+    "upb": 31288275.0,
+    "count": 3006,
+    "pct_of_pool": 0.09,
+    "avg_rate": 0.1215,
+    "avg_fico": 714.6,
+    "cdr": 13.44
+  },
+  {
+    "segment": "2010.0Q3.0",
+    "upb": 36290975.0,
+    "count": 3568,
+    "pct_of_pool": 0.11,
+    "avg_rate": 0.1264,
+    "avg_fico": 713.9,
+    "cdr": 14.01
+  },
+  {
+    "segment": "2010.0Q4.0",
+    "upb": 40902600.0,
+    "count": 3791,
+    "pct_of_pool": 0.12,
+    "avg_rate": 0.1122,
+    "avg_fico": 716.1,
+    "cdr": 12.66
+  },
+  {
+    "segment": "2011.0Q1.0",
+    "upb": 45993175.0,
+    "count": 4126,
+    "pct_of_pool": 0.14,
+    "avg_rate": 0.1159,
+    "avg_fico": 718.3,
+    "cdr": 13.69
+  },
+  {
+    "segment": "2011.0Q2.0",
+    "upb": 57810225.0,
+    "count": 5102,
+    "pct_of_pool": 0.17,
+    "avg_rate": 0.1225,
+    "avg_fico": 717.8,
+    "cdr": 15.35
+  },
+  {
+    "segment": "2011.0Q3.0",
+    "upb": 70422775.0,
+    "count": 5876,
+    "pct_of_pool": 0.21,
+    "avg_rate": 0.121,
+    "avg_fico": 718.6,
+    "cdr": 14.65
+  },
+  {
+    "segment": "2011.0Q4.0",
+    "upb": 87457650.0,
+    "count": 6617,
+    "pct_of_pool": 0.26,
+    "avg_rate": 0.1271,
+    "avg_fico": 714.1,
+    "cdr": 16.44
+  },
+  {
+    "segment": "2012.0Q1.0",
+    "upb": 109814950.0,
+    "count": 8076,
+    "pct_of_pool": 0.32,
+    "avg_rate": 0.125,
+    "avg_fico": 712.0,
+    "cdr": 16.15
+  },
+  {
+    "segment": "2012.0Q2.0",
+    "upb": 137366225.0,
+    "count": 10447,
+    "pct_of_pool": 0.4,
+    "avg_rate": 0.1324,
+    "avg_fico": 706.9,
+    "cdr": 17.03
+  },
+  {
+    "segment": "2012.0Q3.0",
+    "upb": 207400925.0,
+    "count": 16133,
+    "pct_of_pool": 0.61,
+    "avg_rate": 0.1383,
+    "avg_fico": 702.4,
+    "cdr": 16.45
+  },
+  {
+    "segment": "2012.0Q4.0",
+    "upb": 263828925.0,
+    "count": 18711,
+    "pct_of_pool": 0.78,
+    "avg_rate": 0.1419,
+    "avg_fico": 698.6,
+    "cdr": 15.54
+  },
+  {
+    "segment": "2013.0Q1.0",
+    "upb": 352889250.0,
+    "count": 22706,
+    "pct_of_pool": 1.04,
+    "avg_rate": 0.1414,
+    "avg_fico": 696.3,
+    "cdr": 15.02
+  },
+  {
+    "segment": "2013.0Q2.0",
+    "upb": 446225625.0,
+    "count": 30668,
+    "pct_of_pool": 1.31,
+    "avg_rate": 0.1485,
+    "avg_fico": 697.0,
+    "cdr": 16.25
+  },
+  {
+    "segment": "2013.0Q3.0",
+    "upb": 538720625.0,
+    "count": 37571,
+    "pct_of_pool": 1.58,
+    "avg_rate": 0.1463,
+    "avg_fico": 697.4,
+    "cdr": 15.56
+  },
+  {
+    "segment": "2013.0Q4.0",
+    "upb": 644929775.0,
+    "count": 43869,
+    "pct_of_pool": 1.9,
+    "avg_rate": 0.1442,
+    "avg_fico": 697.0,
+    "cdr": 15.46
+  },
+  {
+    "segment": "2014.0Q1.0",
+    "upb": 708565050.0,
+    "count": 47410,
+    "pct_of_pool": 2.08,
+    "avg_rate": 0.1433,
+    "avg_fico": 693.8,
+    "cdr": 16.49
+  },
+  {
+    "segment": "2014.0Q2.0",
+    "upb": 817740050.0,
+    "count": 55349,
+    "pct_of_pool": 2.4,
+    "avg_rate": 0.1408,
+    "avg_fico": 695.1,
+    "cdr": 18.62
+  },
+  {
+    "segment": "2014.0Q3.0",
+    "upb": 873915875.0,
+    "count": 58726,
+    "pct_of_pool": 2.57,
+    "avg_rate": 0.1382,
+    "avg_fico": 695.7,
+    "cdr": 18.81
+  },
+  {
+    "segment": "2014.0Q4.0",
+    "upb": 1103619200.0,
+    "count": 74144,
+    "pct_of_pool": 3.24,
+    "avg_rate": 0.1315,
+    "avg_fico": 693.5,
+    "cdr": 19.38
+  },
+  {
+    "segment": "2015.0Q1.0",
+    "upb": 1290044375.0,
+    "count": 84277,
+    "pct_of_pool": 3.79,
+    "avg_rate": 0.1288,
+    "avg_fico": 694.1,
+    "cdr": 20.1
+  },
+  {
+    "segment": "2015.0Q2.0",
+    "upb": 1452367725.0,
+    "count": 95825,
+    "pct_of_pool": 4.27,
+    "avg_rate": 0.1277,
+    "avg_fico": 695.0,
+    "cdr": 20.58
+  },
+  {
+    "segment": "2015.0Q3.0",
+    "upb": 1701816800.0,
+    "count": 110489,
+    "pct_of_pool": 5.0,
+    "avg_rate": 0.1266,
+    "avg_fico": 696.3,
+    "cdr": 20.24
+  },
+  {
+    "segment": "2015.0Q4.0",
+    "upb": 1973379275.0,
+    "count": 130504,
+    "pct_of_pool": 5.8,
+    "avg_rate": 0.1225,
+    "avg_fico": 696.5,
+    "cdr": 19.9
+  },
+  {
+    "segment": "2016.0Q1.0",
+    "upb": 2087217200.0,
+    "count": 133887,
+    "pct_of_pool": 6.14,
+    "avg_rate": 0.1248,
+    "avg_fico": 697.8,
+    "cdr": 20.36
+  },
+  {
+    "segment": "2016.0Q2.0",
+    "upb": 1443440975.0,
+    "count": 97854,
+    "pct_of_pool": 4.24,
+    "avg_rate": 0.1248,
+    "avg_fico": 698.3,
+    "cdr": 25.34
+  },
+  {
+    "segment": "2016.0Q3.0",
+    "upb": 1404586950.0,
+    "count": 99120,
+    "pct_of_pool": 4.13,
+    "avg_rate": 0.1372,
+    "avg_fico": 696.2,
+    "cdr": 25.96
+  },
+  {
+    "segment": "2016.0Q4.0",
+    "upb": 1465324575.0,
+    "count": 103546,
+    "pct_of_pool": 4.31,
+    "avg_rate": 0.1365,
+    "avg_fico": 697.2,
+    "cdr": 23.89
+  },
+  {
+    "segment": "2017.0Q1.0",
+    "upb": 1437969475.0,
+    "count": 96779,
+    "pct_of_pool": 4.23,
+    "avg_rate": 0.1337,
+    "avg_fico": 698.6,
+    "cdr": 22.93
+  },
+  {
+    "segment": "2017.0Q2.0",
+    "upb": 1538432075.0,
+    "count": 105451,
+    "pct_of_pool": 4.52,
+    "avg_rate": 0.1328,
+    "avg_fico": 700.0,
+    "cdr": 23.79
+  },
+  {
+    "segment": "2017.0Q3.0",
+    "upb": 1791201400.0,
+    "count": 122701,
+    "pct_of_pool": 5.27,
+    "avg_rate": 0.1347,
+    "avg_fico": 701.7,
+    "cdr": 23.92
+  },
+  {
+    "segment": "2017.0Q4.0",
+    "upb": 1817354125.0,
+    "count": 118648,
+    "pct_of_pool": 5.34,
+    "avg_rate": 0.1288,
+    "avg_fico": 708.0,
+    "cdr": 21.47
+  },
+  {
+    "segment": "2018.0Q1.0",
+    "upb": 1741781700.0,
+    "count": 107864,
+    "pct_of_pool": 5.12,
+    "avg_rate": 0.1242,
+    "avg_fico": 710.2,
+    "cdr": 19.45
+  },
+  {
+    "segment": "2018.0Q2.0",
+    "upb": 2080429200.0,
+    "count": 130772,
+    "pct_of_pool": 6.12,
+    "avg_rate": 0.1256,
+    "avg_fico": 708.3,
+    "cdr": 18.13
+  },
+  {
+    "segment": "2018.0Q3.0",
+    "upb": 2063142975.0,
+    "count": 128194,
+    "pct_of_pool": 6.07,
+    "avg_rate": 0.1296,
+    "avg_fico": 707.6,
+    "cdr": 9.87
+  },
+  {
+    "segment": "2018.0Q4.0",
+    "upb": 2050909275.0,
+    "count": 128412,
+    "pct_of_pool": 6.03,
+    "avg_rate": 0.1293,
+    "avg_fico": 707.8,
+    "cdr": 2.43
+  }
+]

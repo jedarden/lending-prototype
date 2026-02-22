@@ -14,23 +14,23 @@ interface RollRateSegment {
  * True roll rates require monthly payment history to calculate transition probabilities.
  */
 export function RollRateMatrix() {
-  const distribution = rollRates.distribution;
+  const distribution = rollRates.distribution as Record<string, number>;
 
-  // Aggregate late statuses (30dpd, 60dpd, 90dpd) into single "Late" category
-  const lateTotal = (distribution['30dpd'] || 0) + (distribution['60dpd'] || 0) + (distribution['90dpd'] || 0);
+  // Aggregate late statuses into single "Late" category
+  const lateTotal = (distribution['Late_16_30'] || 0) + (distribution['Late_31_120'] || 0);
 
   const segments: RollRateSegment[] = [
     {
-      label: 'Fully Paid',
-      percentage: distribution.paid_off * 100,
-      colorClass: 'text-green-700 dark:text-green-400',
-      bgColor: 'bg-green-500',
-    },
-    {
       label: 'Current',
-      percentage: distribution.current * 100,
+      percentage: distribution['Current'] * 100,
       colorClass: 'text-blue-700 dark:text-blue-400',
       bgColor: 'bg-blue-500',
+    },
+    {
+      label: 'In Grace',
+      percentage: distribution['In_Grace'] * 100,
+      colorClass: 'text-cyan-700 dark:text-cyan-400',
+      bgColor: 'bg-cyan-500',
     },
     {
       label: 'Late',
@@ -39,8 +39,8 @@ export function RollRateMatrix() {
       bgColor: 'bg-yellow-500',
     },
     {
-      label: 'Charged Off',
-      percentage: distribution.charged_off * 100,
+      label: 'Default',
+      percentage: distribution['Default'] * 100,
       colorClass: 'text-red-700 dark:text-red-400',
       bgColor: 'bg-red-500',
     },

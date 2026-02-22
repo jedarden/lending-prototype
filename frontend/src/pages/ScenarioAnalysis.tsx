@@ -1,493 +1,381 @@
-// ============================================================================
-// Scenario Analysis Page (Part 3)
-// Run multiple scenarios and compare outcomes with sensitivity heatmap
-// ============================================================================
-
 import { useState, useMemo } from 'react';
-import { data } from '@/lib/data/loader';
-import { InfoTooltip } from '@/components/ui/InfoTooltip';
-import { projectCashFlows } from '@/lib/calculations/cashflow';
-import { calculateIRR } from '@/lib/calculations/irr';
-import type { Scenario, SensitivityPoint } from '@/lib/types';
+import { projectCashFlows } from '../lib/calculations/cashflow';
+import { calculateIRR } from '../lib/calculations/irr';
+import type { SensitivityPoint } from '../lib/types';
 
-// Format helpers
-function formatPercent(value: number): string {
-  return `${(value * 100).toFixed(2)}%`;
+interface ScenarioConfig {
+  id: string;
+  name: string;
+  description: string;
+  cdr: number;
+  cpr: number;
+  lossSeverity: number;
+  price: number;
 }
 
-// Preset scenarios
-const PRESET_SCENARIOS: Omit<Scenario, 'irr'>[] = [
+const defaultScenarios: ScenarioConfig[] = [
   {
     id: 'base',
     name: 'Base Case',
     description: 'Historical average performance',
-    cdr: data.baseAssumptions.pool_cdr,
-    cpr: data.baseAssumptions.pool_cpr,
-    lossSeverity: data.baseAssumptions.loss_severity,
-    price: 95.0,
+    cdr: 10,
+    cpr: 12,
+    lossSeverity: 40,
+    price: 95
   },
   {
     id: 'stress',
     name: 'Stress Case',
-    description: 'Elevated defaults, slower prepays',
-    cdr: data.baseAssumptions.pool_cdr * 1.8,
-    cpr: data.baseAssumptions.pool_cpr * 0.6,
-    lossSeverity: 0.80,
-    price: 95.0,
+    description: 'Elevated defaults, reduced prepayments',
+    cdr: 18,
+    cpr: 8,
+    lossSeverity: 50,
+    price: 95
   },
   {
     id: 'upside',
     name: 'Upside Case',
-    description: 'Lower defaults, faster prepays',
-    cdr: data.baseAssumptions.pool_cdr * 0.7,
-    cpr: data.baseAssumptions.pool_cpr * 1.3,
-    lossSeverity: 0.60,
-    price: 95.0,
-  },
+    description: 'Lower defaults, higher prepayments',
+    cdr: 6,
+    cpr: 18,
+    lossSeverity: 35,
+    price: 95
+  }
 ];
 
-// Scenario Comparison Table
-function ScenarioComparison({
-  scenarios,
-}: {
-  scenarios: Scenario[];
-}) {
-  const formatIRR = (irr: number) => {
-    const pct = irr * 100;
-    return irr < 0 ? `${pct.toFixed(1)}%` : `+${pct.toFixed(1)}%`;
-  };
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Scenario Comparison</h2>
-        <InfoTooltip content="Compare IRR outcomes under different default, prepayment, and severity assumptions" />
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b">
-              <th className="text-left py-3">Scenario</th>
-              <th className="text-right py-3">CDR</th>
-              <th className="text-right py-3">CPR</th>
-              <th className="text-right py-3">Severity</th>
-              <th className="text-right py-3">Price</th>
-              <th className="text-right py-3">IRR</th>
-              <th className="text-right py-3">Return</th>
-            </tr>
-          </thead>
-          <tbody>
-            {scenarios.map((scenario) => {
-              const irrColor = scenario.irr >= 0.10 ? 'text-green-600' : scenario.irr >= 0 ? 'text-yellow-600' : 'text-red-600';
-
-              return (
-                <tr key={scenario.id} className="border-b hover:bg-gray-50">
-                  <td className="py-3">
-                    <div>
-                      <p className="font-medium">{scenario.name}</p>
-                      <p className="text-xs text-gray-500">{scenario.description}</p>
-                    </div>
-                  </td>
-                  <td className="text-right">{formatPercent(scenario.cdr)}</td>
-                  <td className="text-right">{formatPercent(scenario.cpr)}</td>
-                  <td className="text-right">{formatPercent(scenario.lossSeverity)}</td>
-                  <td className="text-right">{scenario.price.toFixed(1)}%</td>
-                  <td className={`text-right font-semibold ${irrColor}`}>
-                    {formatIRR(scenario.irr)}
-                  </td>
-                  <td className="text-right">
-                    {scenario.irr >= 0.10 ? '✓ Above Target' : scenario.irr >= 0 ? '⚠ Below Target' : '✗ Negative'}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// Sensitivity Heatmap
-function SensitivityHeatmap({
-  baseCdr,
-  baseCpr,
-  baseSeverity,
-  basePrice,
-  upb,
-  wac,
-  wam,
-}: {
-  baseCdr: number;
-  baseCpr: number;
-  baseSeverity: number;
-  basePrice: number;
-  upb: number;
-  wac: number;
-  wam: number;
-}) {
-  // Generate sensitivity matrix
-  const sensitivityData = useMemo(() => {
-    const cdrRange = [baseCdr * 0.5, baseCdr * 0.75, baseCdr, baseCdr * 1.25, baseCdr * 1.5];
-    const cprRange = [baseCpr * 0.5, baseCpr * 0.75, baseCpr, baseCpr * 1.25, baseCpr * 1.5];
-
-    const matrix: SensitivityPoint[][] = [];
-
-    for (const cpr of cprRange) {
-      const row: SensitivityPoint[] = [];
-      for (const cdr of cdrRange) {
-        const cashFlows = projectCashFlows({
-          upb,
-          wac,
-          wam,
-          cdr,
-          cpr,
-          lossSeverity: baseSeverity,
-          recoveryLag: 6,
-        });
-
-        const purchasePrice = (basePrice / 100) * upb;
-        const irr = calculateIRR(purchasePrice, cashFlows.map(cf => cf.netCashFlow));
-
-        row.push({ cdr, cpr, irr });
-      }
-      matrix.push(row);
-    }
-
-    return { cdrRange, cprRange, matrix };
-  }, [baseCdr, baseCpr, baseSeverity, basePrice, upb, wac, wam]);
-
-  const getColorForIRR = (irr: number) => {
-    if (irr >= 0.15) return 'bg-green-600';
-    if (irr >= 0.12) return 'bg-green-400';
-    if (irr >= 0.10) return 'bg-green-200';
-    if (irr >= 0.08) return 'bg-yellow-200';
-    if (irr >= 0.05) return 'bg-orange-300';
-    if (irr >= 0) return 'bg-red-300';
-    return 'bg-red-600';
-  };
-
-  const getTextColorForIRR = (irr: number) => {
-    if (irr >= 0.10) return 'text-gray-800';
-    return 'text-white';
-  };
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">IRR Sensitivity Heatmap</h2>
-        <InfoTooltip content="Shows how IRR changes with different CDR/CPR combinations. Darker green = higher returns." />
-      </div>
-
-      <p className="text-sm text-gray-600 mb-4">
-        Base: {formatPercent(basePrice)} price, {formatPercent(baseSeverity)} severity
-      </p>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b">
-              <th className="py-2"></th>
-              {sensitivityData.cdrRange.map((cdr, i) => (
-                <th key={i} className="py-2 text-xs text-center">
-                  {formatPercent(cdr)} CDR
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sensitivityData.matrix.map((row, rowIndex) => (
-              <tr key={rowIndex}>
-                <td className="py-2 text-xs font-medium">
-                  {formatPercent(sensitivityData.cprRange[rowIndex])} CPR
-                </td>
-                {row.map((point, colIndex) => (
-                  <td key={colIndex} className="p-1">
-                    <div
-                      className={`
-                        ${getColorForIRR(point.irr)}
-                        ${getTextColorForIRR(point.irr)}
-                        rounded text-center py-2 font-medium text-xs
-                        hover:opacity-80 transition-opacity
-                      `}
-                    >
-                      {formatPercent(point.irr)}
-                    </div>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Legend */}
-      <div className="mt-4 flex items-center justify-center gap-2 text-xs">
-        <span>Low</span>
-        <div className="w-32 h-3 rounded bg-gradient-to-r from-red-600 via-yellow-200 to-green-600"></div>
-        <span>High</span>
-      </div>
-    </div>
-  );
-}
-
-// Custom Scenario Editor
-function CustomScenarioEditor({
-  onAdd,
-}: {
-  onAdd: (scenario: Omit<Scenario, 'irr'>) => void;
-}) {
-  const [name, setName] = useState('Custom');
-  const [description, setDescription] = useState('User-defined scenario');
-  const [cdr, setCdr] = useState(data.baseAssumptions.pool_cdr * 100);
-  const [cpr, setCpr] = useState(data.baseAssumptions.pool_cpr * 100);
-  const [severity, setSeverity] = useState(data.baseAssumptions.loss_severity * 100);
-  const [price, setPrice] = useState(95.0);
-
-  const handleAdd = () => {
-    const scenario: Omit<Scenario, 'irr'> = {
-      id: `custom-${Date.now()}`,
-      name,
-      description,
-      cdr: cdr / 100,
-      cpr: cpr / 100,
-      lossSeverity: severity / 100,
-      price,
-    };
-    onAdd(scenario);
-  };
-
-  return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h2 className="text-lg font-semibold mb-4">Add Custom Scenario</h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-1 block">Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-1 block">Description</label>
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-1 block">CDR (%)</label>
-          <input
-            type="number"
-            value={cdr.toFixed(2)}
-            onChange={(e) => setCdr(parseFloat(e.target.value) || 0)}
-            step={0.1}
-            min={0}
-            max={50}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-1 block">CPR (%)</label>
-          <input
-            type="number"
-            value={cpr.toFixed(2)}
-            onChange={(e) => setCpr(parseFloat(e.target.value) || 0)}
-            step={0.1}
-            min={0}
-            max={100}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-1 block">Loss Severity (%)</label>
-          <input
-            type="number"
-            value={severity.toFixed(0)}
-            onChange={(e) => setSeverity(parseFloat(e.target.value) || 0)}
-            step={1}
-            min={0}
-            max={100}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-1 block">Price (%)</label>
-          <input
-            type="number"
-            value={price.toFixed(1)}
-            onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
-            step={0.5}
-            min={50}
-            max={110}
-            className="w-full px-3 py-2 border rounded"
-          />
-        </div>
-      </div>
-
-      <button
-        onClick={handleAdd}
-        className="mt-4 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition-colors"
-      >
-        Add Scenario
-      </button>
-    </div>
-  );
-}
-
-// Main Scenario Analysis Page
 export function ScenarioAnalysis() {
-  const [vintage, setVintage] = useState('2018Q1');
-  const [customScenarios, setCustomScenarios] = useState<Omit<Scenario, 'irr'>[]>([]);
+  const [scenarios, setScenarios] = useState<ScenarioConfig[]>(defaultScenarios);
+  const [upb, setUPB] = useState(1000000);
+  const [wac, setWAC] = useState(12.5);
+  const [wam, setWAM] = useState(36);
+  const [sensitivityRange, setSensitivityRange] = useState(10);
 
-  // Get vintage data
-  const vintageData = useMemo(() => {
-    return data.baseAssumptions.by_vintage.find(v => v.vintage === vintage) || data.baseAssumptions.by_vintage[0];
-  }, [vintage]);
-
-  // Calculate IRR for all scenarios
-  const scenarios: Scenario[] = useMemo(() => {
-    const allScenarios = [...PRESET_SCENARIOS, ...customScenarios];
-
-    return allScenarios.map(scenario => {
+  const results = useMemo(() => {
+    return scenarios.map(scenario => {
       const cashFlows = projectCashFlows({
-        upb: vintageData.upb,
-        wac: vintageData.wac,
-        wam: vintageData.wam,
-        cdr: scenario.cdr,
-        cpr: scenario.cpr,
-        lossSeverity: scenario.lossSeverity,
-        recoveryLag: 6,
+        upb,
+        wac: wac / 100,
+        wam,
+        cdr: scenario.cdr / 100,
+        cpr: scenario.cpr / 100,
+        lossSeverity: scenario.lossSeverity / 100,
+        recoveryLag: 6
       });
 
-      const purchasePrice = (scenario.price / 100) * vintageData.upb;
-      const irr = calculateIRR(purchasePrice, cashFlows.map(cf => cf.netCashFlow));
+      const purchasePrice = upb * (scenario.price / 100);
+      const cashFlowArray = cashFlows.map(cf => cf.netCashFlow);
+      const irr = calculateIRR(purchasePrice, cashFlowArray);
 
       return {
         ...scenario,
-        irr,
+        irr: irr * 100
       };
     });
-  }, [vintageData, customScenarios]);
+  }, [scenarios, upb, wac, wam]);
 
-  const handleAddCustomScenario = (scenario: Omit<Scenario, 'irr'>) => {
-    setCustomScenarios(prev => [...prev, scenario]);
+  const sensitivityData = useMemo(() => {
+    const points: SensitivityPoint[] = [];
+    const baseScenario = scenarios[0];
+
+    for (let cdrDelta = -sensitivityRange; cdrDelta <= sensitivityRange; cdrDelta += 2) {
+      for (let cprDelta = -sensitivityRange; cprDelta <= sensitivityRange; cprDelta += 2) {
+        const cdr = Math.max(0, (baseScenario.cdr + cdrDelta) / 100);
+        const cpr = Math.max(0, (baseScenario.cpr + cprDelta) / 100);
+
+        const cashFlows = projectCashFlows({
+          upb,
+          wac: wac / 100,
+          wam,
+          cdr,
+          cpr,
+          lossSeverity: baseScenario.lossSeverity / 100,
+          recoveryLag: 6
+        });
+
+        const purchasePrice = upb * (baseScenario.price / 100);
+        const cashFlowArray = cashFlows.map(cf => cf.netCashFlow);
+        const irr = calculateIRR(purchasePrice, cashFlowArray);
+
+        points.push({
+          cdr: baseScenario.cdr + cdrDelta,
+          cpr: baseScenario.cpr + cprDelta,
+          irr: irr * 100
+        });
+      }
+    }
+
+    return points;
+  }, [scenarios, upb, wac, wam, sensitivityRange]);
+
+  const updateScenario = (id: string, field: keyof ScenarioConfig, value: number) => {
+    setScenarios(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
   };
-
-  const handleRemoveScenario = (id: string) => {
-    setCustomScenarios(prev => prev.filter(s => s.id !== id));
-  };
-
-  const vintageOptions = data.baseAssumptions.by_vintage.map(v => v.vintage);
-
-  // Base parameters for sensitivity heatmap
-  const baseScenario = PRESET_SCENARIOS[0];
 
   return (
-    <div className="space-y-6">
-      <div className="mb-6">
+    <div className="p-6 space-y-6">
+      <div>
         <h1 className="text-2xl font-bold text-gray-900">Scenario Analysis</h1>
-        <p className="text-gray-600">Compare IRR outcomes under different risk scenarios</p>
+        <p className="text-gray-600">Compare returns across different assumptions</p>
       </div>
 
-      {/* Vintage Selection */}
-      <div className="bg-white rounded-lg shadow p-4">
-        <label className="text-sm font-medium text-gray-700 mb-2 block">
-          Vintage
-        </label>
-        <select
-          value={vintage}
-          onChange={(e) => setVintage(e.target.value)}
-          className="px-3 py-2 border rounded"
-        >
-          {vintageOptions.map(v => (
-            <option key={v} value={v}>{v}</option>
-          ))}
-        </select>
-        <p className="text-xs text-gray-500 mt-1">
-          Analyzing {formatCurrency(vintageData.upb)} UPB at {formatPercent(vintageData.wac)} WAC
-        </p>
+      {/* Portfolio Parameters */}
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <h2 className="font-semibold text-gray-900 mb-4">Portfolio Parameters</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">UPB</label>
+            <input
+              type="range"
+              min={100000}
+              max={10000000}
+              step={100000}
+              value={upb}
+              onChange={(e) => setUPB(Number(e.target.value))}
+              className="w-full"
+            />
+            <div className="text-sm text-gray-600 mt-1">${(upb / 1e6).toFixed(2)}M</div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">WAC</label>
+            <input
+              type="range"
+              min={5}
+              max={25}
+              step={0.25}
+              value={wac}
+              onChange={(e) => setWAC(Number(e.target.value))}
+              className="w-full"
+            />
+            <div className="text-sm text-gray-600 mt-1">{wac}%</div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">WAM</label>
+            <input
+              type="range"
+              min={12}
+              max={60}
+              step={1}
+              value={wam}
+              onChange={(e) => setWAM(Number(e.target.value))}
+              className="w-full"
+            />
+            <div className="text-sm text-gray-600 mt-1">{wam} months</div>
+          </div>
+        </div>
       </div>
 
-      {/* Scenario Comparison Table */}
-      <ScenarioComparison
-        scenarios={scenarios}
-      />
+      {/* Scenario Comparison */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h2 className="font-semibold text-gray-900">Scenario Comparison</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left font-medium text-gray-600">Scenario</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-600">CDR</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-600">CPR</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-600">Loss Severity</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-600">Price</th>
+                <th className="px-4 py-3 text-right font-medium text-gray-600">IRR</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {results.map((result) => (
+                <tr key={result.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    <div>
+                      <div className="font-medium text-gray-900">{result.name}</div>
+                      <div className="text-xs text-gray-500">{result.description}</div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      type="number"
+                      value={result.cdr}
+                      onChange={(e) => updateScenario(result.id, 'cdr', Number(e.target.value))}
+                      step={0.5}
+                      min={0}
+                      max={30}
+                      className="w-16 px-2 py-1 border rounded text-center"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      type="number"
+                      value={result.cpr}
+                      onChange={(e) => updateScenario(result.id, 'cpr', Number(e.target.value))}
+                      step={0.5}
+                      min={0}
+                      max={30}
+                      className="w-16 px-2 py-1 border rounded text-center"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      type="number"
+                      value={result.lossSeverity}
+                      onChange={(e) => updateScenario(result.id, 'lossSeverity', Number(e.target.value))}
+                      step={5}
+                      min={0}
+                      max={100}
+                      className="w-16 px-2 py-1 border rounded text-center"
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      type="number"
+                      value={result.price}
+                      onChange={(e) => updateScenario(result.id, 'price', Number(e.target.value))}
+                      step={0.5}
+                      min={50}
+                      max={110}
+                      className="w-16 px-2 py-1 border rounded text-center"
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-right font-bold">
+                    <span className={result.irr > 10 ? 'text-green-600' : result.irr > 5 ? 'text-yellow-600' : 'text-red-600'}>
+                      {result.irr.toFixed(2)}%
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {/* Sensitivity Heatmap */}
-      <SensitivityHeatmap
-        baseCdr={baseScenario.cdr}
-        baseCpr={baseScenario.cpr}
-        baseSeverity={baseScenario.lossSeverity}
-        basePrice={baseScenario.price}
-        upb={vintageData.upb}
-        wac={vintageData.wac}
-        wam={vintageData.wam}
-      />
-
-      {/* Custom Scenario Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CustomScenarioEditor
-          onAdd={handleAddCustomScenario}
-        />
-
-        {/* Custom Scenarios List */}
-        {customScenarios.length > 0 && (
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-lg font-semibold mb-4">Custom Scenarios</h2>
-            <div className="space-y-2">
-              {customScenarios.map(scenario => {
-                const fullScenario = scenarios.find(s => s.id === scenario.id);
-                return (
-                  <div
-                    key={scenario.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded"
-                  >
-                    <div>
-                      <p className="font-medium">{scenario.name}</p>
-                      <p className="text-xs text-gray-500">
-                        {formatPercent(scenario.cdr)} CDR, {formatPercent(scenario.cpr)} CPR
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className={`font-semibold ${
-                        fullScenario && fullScenario.irr >= 0.10 ? 'text-green-600' :
-                        fullScenario && fullScenario.irr >= 0 ? 'text-yellow-600' : 'text-red-600'
-                      }`}>
-                        {fullScenario ? formatIRR(fullScenario.irr) : '-'}
-                      </span>
-                      <button
-                        onClick={() => handleRemoveScenario(scenario.id)}
-                        className="text-red-500 hover:text-red-700 text-sm"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-semibold text-gray-900">IRR Sensitivity to CDR/CPR</h2>
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-gray-600">Range:</label>
+            <select
+              value={sensitivityRange}
+              onChange={(e) => setSensitivityRange(Number(e.target.value))}
+              className="border rounded px-2 py-1 text-sm"
+            >
+              <option value={5}>±5%</option>
+              <option value={10}>±10%</option>
+              <option value={15}>±15%</option>
+            </select>
           </div>
-        )}
+        </div>
+
+        <SensitivityHeatmap data={sensitivityData} baseCDR={scenarios[0].cdr} baseCPR={scenarios[0].cpr} />
+      </div>
+
+      {/* Custom Scenario */}
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <h2 className="font-semibold text-gray-900 mb-4">Add Custom Scenario</h2>
+        <button
+          onClick={() => {
+            const newId = 'custom-' + Date.now();
+            setScenarios([...scenarios, {
+              id: newId,
+              name: 'Custom Scenario',
+              description: 'User-defined scenario',
+              cdr: 10,
+              cpr: 12,
+              lossSeverity: 40,
+              price: 95
+            }]);
+          }}
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          + Add Custom Scenario
+        </button>
       </div>
     </div>
   );
 }
 
-// Helper function for formatCurrency (needed for the type)
-function formatCurrency(value: number): string {
-  if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
-  if (value >= 1e6) return `$${(value / 1e6).toFixed(1)}M`;
-  return `$${value.toLocaleString()}`;
+function SensitivityHeatmap({ data, baseCDR, baseCPR }: {
+  data: SensitivityPoint[];
+  baseCDR: number;
+  baseCPR: number;
+}) {
+  // Find min/max IRR for color scaling
+  const irrValues = data.map(d => d.irr);
+  const minIRR = Math.min(...irrValues);
+  const maxIRR = Math.max(...irrValues);
+
+  // Get unique CDR and CPR values
+  const cdrValues = [...new Set(data.map(d => d.cdr))].sort((a, b) => a - b);
+  const cprValues = [...new Set(data.map(d => d.cpr))].sort((a, b) => a - b);
+
+  const getColor = (irr: number) => {
+    const normalized = (irr - minIRR) / (maxIRR - minIRR || 1);
+    if (normalized < 0.5) {
+      const red = Math.round(255 * (1 - normalized * 2));
+      const green = Math.round(255 * normalized * 2);
+      return `rgb(${red}, ${green}, 0)`;
+    } else {
+      const green = Math.round(255 * (1 - (normalized - 0.5) * 2));
+      const blue = Math.round(255 * (normalized - 0.5) * 2);
+      return `rgb(0, ${green}, ${blue})`;
+    }
+  };
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs">
+        <thead>
+          <tr>
+            <th className="px-2 py-1 text-left font-medium text-gray-600">CDR \ CPR</th>
+            {cprValues.map(cpr => (
+              <th key={cpr} className="px-2 py-1 text-center font-medium text-gray-600 min-w-[50px]">
+                {cpr}%
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {cdrValues.map(cdr => (
+            <tr key={cdr}>
+              <td className="px-2 py-1 font-medium text-gray-700">{cdr}%</td>
+              {cprValues.map(cpr => {
+                const point = data.find(d => d.cdr === cdr && d.cpr === cpr);
+                if (!point) return <td key={cpr} className="px-1 py-1 bg-gray-100" />;
+
+                const isBase = cdr === baseCDR && cpr === baseCPR;
+
+                return (
+                  <td
+                    key={cpr}
+                    className={`px-1 py-1 text-center text-white relative ${isBase ? 'ring-2 ring-black' : ''}`}
+                    style={{ backgroundColor: getColor(point.irr) }}
+                    title={`CDR: ${cdr}%, CPR: ${cpr}%, IRR: ${point.irr.toFixed(2)}%`}
+                  >
+                    <div className="font-bold">{point.irr.toFixed(1)}</div>
+                    {isBase && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-3 h-3 bg-black rounded-full opacity-30" />
+                      </div>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* Legend */}
+      <div className="flex items-center justify-center gap-2 mt-4 text-xs text-gray-600">
+        <span>Low IRR ({minIRR.toFixed(1)}%)</span>
+        <div className="w-32 h-3 rounded" style={{
+          background: `linear-gradient(to right, ${getColor(minIRR)}, ${getColor((minIRR + maxIRR) / 2)}, ${getColor(maxIRR)})`
+        }} />
+        <span>High IRR ({maxIRR.toFixed(1)}%)</span>
+      </div>
+
+      {/* Base case indicator */}
+      <div className="text-center text-xs text-gray-500 mt-2">
+        Black dot indicates base case ({baseCDR}% CDR, {baseCPR}% CPR)
+      </div>
+    </div>
+  );
 }
