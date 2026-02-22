@@ -90,7 +90,10 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
 
       {/* Map Container */}
       <div className="relative w-full aspect-[16/9] max-h-[400px]">
-        <ComposableMap projection="geoAlbersUsa" style={{ width: '100%', height: '100%' }}>
+        <ComposableMap
+          projection="geoAlbersUsa"
+          {...({ style: { width: '100%', height: '100%' } } as any)}
+        >
           <Geographies geography={geoUrl}>
             {({ geographies }: any) =>
               geographies.map((geo: any) => {
