@@ -56,6 +56,16 @@ All portfolio-level credit metrics are **UPB-weighted** (weighted by Unpaid Prin
 - **WALA (Weighted Average Loan Age):** `Σ(upb_i × age_i) / Σ(upb_i)` — The average age of the underlying credit files.
 - **Average FICO:** `Σ(upb_i × fico_i) / Σ(upb_i)` — UPB-weighted average credit score.
 
+**Portfolio summary:**
+
+| Metric | Value |
+|--------|-------|
+| WAC    | 13.09% |
+| WAM    | 42.9 months |
+| WALA   | 48 months |
+| Avg FICO | 699 |
+| Avg DTI | 18.9 |
+
 ### Default and Prepayment Rates
 
 **Cumulative Default Rate (CDR)** measures the total proportion of loans that have charged off:
