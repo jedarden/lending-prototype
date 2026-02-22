@@ -181,23 +181,41 @@ def generate_summary(df: pd.DataFrame) -> Dict[str, Any]:
 # ============================================================================
 
 def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
-    """Calculate weighted average credit metrics."""
-    upb = df['loan_amnt']
+    """Calculate weighted average credit metrics.
+
+    Metrics are UPB-weighted using funded_amnt. Larger loans have more
+    impact on portfolio returns, reflecting economic reality.
+
+    Example: A $100K loan at 8% matters more than a $1K loan at 25%.
+    """
+    # Use funded_amnt as UPB for weighting (economic reality)
+    upb = df['funded_amnt']
+    total_upb = upb.sum()
 
     # Weighted Average Coupon (WAC)
-    wac = (upb * df['int_rate_decimal']).sum() / upb.sum()
+    wac = (df['int_rate_decimal'] * upb).sum() / total_upb
 
-    # Weighted Average Maturity (WAM) - in months
-    wam = (upb * df['term_months']).sum() / upb.sum()
+    # Calculate loan age and remaining term for WAM/WALA
+    # as_of date is the latest issue date in the dataset
+    as_of = df['issue_date'].max()
+    df['loan_age_months'] = ((as_of - df['issue_date']).dt.days / 30).fillna(0)
+    df['remaining_months'] = (df['term_months'] - df['loan_age_months']).clip(lower=0)
 
-    # Weighted Average Loan Age (WALA) - in months
-    wala = (upb * df['credit_age_months'].fillna(0)).sum() / upb.sum()
+    # Weighted Average Maturity (WAM) - remaining term in months
+    wam = (df['remaining_months'] * upb).sum() / total_upb
 
-    # Average FICO (weighted by UPB)
-    avg_fico = (upb * df['avg_fico'].fillna(0)).sum() / upb.sum()
+    # Weighted Average Loan Age (WALA) - months since origination
+    wala = (df['loan_age_months'] * upb).sum() / total_upb
+
+    # Average FICO (weighted by UPB) - use fico_mid
+    avg_fico = (df['fico_mid'] * upb).sum() / total_upb
 
     # Average DTI (weighted by UPB)
-    avg_dti = (upb * df['dti'].fillna(0)).sum() / upb[~df['dti'].isna()].sum()
+    valid_dti_mask = ~df['dti'].isna()
+    avg_dti = (df.loc[valid_dti_mask, 'dti'] * upb[valid_dti_mask]).sum() / upb[valid_dti_mask].sum()
+
+    # Average Loan Size (simple mean)
+    avg_loan_size = df['funded_amnt'].mean()
 
     return {
         "wac": round(wac, 4),
@@ -205,7 +223,7 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
         "wala": round(wala, 1),
         "avg_fico": round(avg_fico, 1),
         "avg_dti": round(avg_dti, 2),
-        "avg_loan_size": round(df['loan_amnt'].mean(), 2)
+        "avg_loan_size": round(avg_loan_size, 2)
     }
 
 
@@ -486,51 +504,133 @@ def calculate_roll_rates(df: pd.DataFrame) -> Dict[str, Any]:
 # BASE ASSUMPTIONS
 # ============================================================================
 
-def calculate_base_assumptions(df: pd.DataFrame, vintage_perf: Dict) -> Dict[str, Any]:
-    """Calculate base assumptions for cash flow modeling."""
-    completed = df[df['is_completed']]
+def lifetime_to_annual_rate(lifetime_rate: float, years: float) -> float:
+    """
+    Convert a cumulative lifetime rate to an annual rate.
 
-    # Pool-level assumptions
-    pool_cdr = (completed['loan_status'] == 'Charged Off').sum() / max(len(completed), 1)
-    pool_cpr = (completed['loan_status'] == 'Fully Paid').sum() / max(len(completed), 1) * 0.5
+    Formula: annual_rate = 1 - (1 - lifetime_rate)^(1/years)
 
-    # Estimate loss severity from recovery data
-    with_recoveries = completed[completed['recoveries'] > 0]
-    if len(with_recoveries) > 0:
-        avg_recovery = with_recoveries['recoveries'].mean()
-        avg_loss = with_recoveries['loan_amnt'].mean()
-        loss_severity = 1 - (avg_recovery / avg_loss)
+    Example: 15% lifetime CDR over 3 years → ~5.4% annual CDR
+
+    Args:
+        lifetime_rate: Cumulative rate over the lifetime (e.g., 0.15 for 15%)
+        years: Number of years over which the rate was measured
+
+    Returns:
+        Annualized rate as a decimal (e.g., 0.054 for 5.4%)
+    """
+    if lifetime_rate <= 0:
+        return 0.0
+    if lifetime_rate >= 1:
+        return 1.0
+    if years <= 0:
+        return 0.0
+    return 1 - (1 - lifetime_rate) ** (1 / years)
+
+
+def compute_base_assumptions(df: pd.DataFrame) -> Dict[str, Any]:
+    """
+    Compute base assumptions for cash flow modeling from portfolio data.
+
+    Calculates pool-level lifetime rates (CDR, CPR), converts them to annual rates,
+    computes loss severity, and breaks down by vintage.
+
+    Returns:
+        Dictionary with pool-level metrics and by-vintage breakdown
+    """
+    # =========================================================================
+    # Pool-Level Lifetime Rates
+    # =========================================================================
+    total_upb = df['funded_amnt'].sum()
+    total_defaults = df[df['is_default']]['funded_amnt'].sum()
+    total_prepays = df[df['is_prepaid']]['funded_amnt'].sum()
+
+    pool_cdr_lifetime = total_defaults / total_upb if total_upb > 0 else 0.0
+    pool_cpr_lifetime = total_prepays / total_upb if total_upb > 0 else 0.0
+
+    # =========================================================================
+    # Annual Rate Conversion
+    # =========================================================================
+    avg_term_years = df['term_months'].mean() / 12
+
+    pool_cdr_annual = lifetime_to_annual_rate(pool_cdr_lifetime, avg_term_years)
+    pool_cpr_annual = lifetime_to_annual_rate(pool_cpr_lifetime, avg_term_years)
+
+    # =========================================================================
+    # Loss Severity
+    # =========================================================================
+    charged_off = df[df['is_default']]
+    if len(charged_off) > 0:
+        total_co_principal = charged_off['funded_amnt'].sum()
+        total_recovered = charged_off['total_rec_prncp'].sum()
+        loss_severity = 1 - (total_recovered / total_co_principal) if total_co_principal > 0 else 0.0
     else:
-        loss_severity = 0.40  # Industry standard
+        loss_severity = 0.0
 
-    # By vintage assumptions
+    # =========================================================================
+    # Weighted Average Coupon and Maturity
+    # =========================================================================
+    wac = (df['funded_amnt'] * df['int_rate_decimal']).sum() / total_upb if total_upb > 0 else 0.0
+    wam = (df['funded_amnt'] * df['term_months']).sum() / total_upb if total_upb > 0 else 0.0
+
+    # =========================================================================
+    # By-Vintage Breakdown
+    # =========================================================================
     by_vintage = []
-    for vintage, perf in vintage_perf.items():
-        vintage_df = df[df['vintage'] == vintage]
+    for vintage, group in df.groupby('vintage'):
+        originated = group['funded_amnt'].sum()
+        if originated == 0:
+            continue
+
+        defaulted = group[group['is_default']]['funded_amnt'].sum()
+        prepaid = group[group['is_prepaid']]['funded_amnt'].sum()
+
+        cdr_lifetime = defaulted / originated
+        cpr_lifetime = prepaid / originated
+        avg_term = group['term_months'].mean() / 12
+
+        cdr_annual = lifetime_to_annual_rate(cdr_lifetime, avg_term)
+        cpr_annual = lifetime_to_annual_rate(cpr_lifetime, avg_term)
+
+        # Weighted average coupon for this vintage
+        vintage_wac = (group['int_rate_decimal'] * group['funded_amnt']).sum() / originated
+
         by_vintage.append({
             "vintage": vintage,
-            "upb": round(vintage_df['loan_amnt'].sum(), 2),
-            "cdr_lifetime": perf['cdr'],
-            "cpr_lifetime": perf['cpr'],
-            "cdr_annual": round(perf['cdr'] / 4, 2),  # Approximate annual
-            "cpr_annual": round(perf['cpr'] / 4, 2),
-            "wac": round(vintage_df['int_rate_decimal'].mean(), 4),
-            "wam": round(vintage_df['term_months'].mean(), 1)
+            "upb": float(originated),
+            "cdr_lifetime": float(cdr_lifetime),
+            "cpr_lifetime": float(cpr_lifetime),
+            "cdr_annual": float(cdr_annual),
+            "cpr_annual": float(cpr_annual),
+            "wac": float(vintage_wac),
+            "wam": float(group['term_months'].mean())
         })
 
+    # Sort by vintage
+    by_vintage.sort(key=lambda x: x['vintage'])
+
     return {
-        "pool_cdr_lifetime": round(pool_cdr * 100, 2),
-        "pool_cpr_lifetime": round(pool_cpr * 100, 2),
-        "pool_cdr_annual": round(pool_cdr * 100 / 4, 2),
-        "pool_cpr_annual": round(pool_cpr * 100 / 4, 2),
-        "pool_cdr": round(pool_cdr, 4),
-        "pool_cpr": round(pool_cpr, 4),
-        "loss_severity": round(loss_severity, 2),
-        "wac": round(df['int_rate_decimal'].mean(), 4),
-        "wam": round(df['term_months'].mean(), 1),
-        "avg_term_years": round(df['term_months'].mean() / 12, 1),
+        "pool_cdr_lifetime": float(pool_cdr_lifetime),
+        "pool_cpr_lifetime": float(pool_cpr_lifetime),
+        "pool_cdr_annual": float(pool_cdr_annual),
+        "pool_cpr_annual": float(pool_cpr_annual),
+        "pool_cdr": float(pool_cdr_annual),  # Alias for annual (used in UI)
+        "pool_cpr": float(pool_cpr_annual),  # Alias for annual
+        "loss_severity": float(loss_severity),
+        "wac": float(wac),
+        "wam": float(wam),
+        "avg_term_years": float(avg_term_years),
         "by_vintage": by_vintage
     }
+
+
+def calculate_base_assumptions(df: pd.DataFrame, vintage_perf: Dict) -> Dict[str, Any]:
+    """
+    Calculate base assumptions for cash flow modeling.
+
+    This is a wrapper around compute_base_assumptions() for backward compatibility.
+    """
+    return compute_base_assumptions(df)
 
 
 # ============================================================================
