@@ -130,6 +130,84 @@ describe('solvePrice', () => {
     const calculatedPrice = solvePrice(irr, cashFlows);
     expect(calculatedPrice).toBeCloseTo(originalPrice, 0);
   });
+
+  it('solves price for 12% target IRR (bead test case)', () => {
+    // Test case from bead bd-115
+    const cashFlows = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
+    const price = solvePrice(0.12, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.12, 2);
+  });
+
+  it('handles empty cash flows gracefully', () => {
+    const price = solvePrice(0.10, []);
+    expect(price).toBe(0);
+  });
+
+  it('handles all zero cash flows gracefully', () => {
+    const price = solvePrice(0.10, [0, 0, 0, 0]);
+    expect(price).toBe(0);
+  });
+
+  it('handles negative target IRR', () => {
+    // Negative IRR means price > sum of cash flows
+    const cashFlows = [10, 10, 10, 10];
+    const price = solvePrice(-0.05, cashFlows); // -5% annual
+    expect(price).toBeGreaterThan(40); // Price > total cash flows
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(-0.05, 1);
+  });
+
+  it('handles very high target IRR', () => {
+    // Very high IRR means price << sum of cash flows
+    const cashFlows = [100, 100, 100];
+    const price = solvePrice(2.0, cashFlows); // 200% annual
+    expect(price).toBeLessThan(300); // Price < total cash flows
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(2.0, 1);
+  });
+
+  it('inverses IRR calculation correctly (price vs IRR relationship)', () => {
+    // Higher price = lower IRR (inverse relationship)
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1100];
+
+    const priceHigh = solvePrice(0.05, cashFlows);  // 5% target
+    const priceLow = solvePrice(0.15, cashFlows);   // 15% target
+
+    expect(priceHigh).toBeGreaterThan(priceLow); // Lower IRR = higher price
+
+    // Verify both produce their target IRRs
+    expect(calculateIRR(priceHigh, cashFlows)).toBeCloseTo(0.05, 2);
+    expect(calculateIRR(priceLow, cashFlows)).toBeCloseTo(0.15, 2);
+  });
+
+  it('handles mixed positive/negative cash flows', () => {
+    const cashFlows = [50, -10, 60, -5, 70];
+    const price = solvePrice(0.10, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 1);
+  });
+
+  it('handles single cash flow correctly', () => {
+    const cashFlows = [110];
+    const price = solvePrice(0.10, cashFlows);
+    // PV of 110 in 1 month at ~0.8% monthly (10% annual)
+    expect(price).toBeGreaterThan(100);
+    expect(price).toBeLessThan(110);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 2);
+  });
+
+  it('handles large number of periods efficiently', () => {
+    const start = performance.now();
+    const cashFlows = Array(360).fill(500); // 30-year mortgage
+    const price = solvePrice(0.08, cashFlows); // 8% target
+    const elapsed = performance.now() - start;
+    expect(price).toBeGreaterThan(0);
+    expect(elapsed).toBeLessThan(50); // Should complete quickly
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.08, 2);
+  });
 });
 
 describe('Edge Cases and Performance', () => {
