@@ -210,6 +210,132 @@ describe('solvePrice', () => {
   });
 });
 
+describe('solvePriceBinarySearch', () => {
+  it('solves price for target annual IRR using binary search', () => {
+    // What price gives 10% annual IRR for these cash flows?
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1100];
+    const price = solvePriceBinarySearch(0.10, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 2);
+  });
+
+  it('solves price for 12% target IRR (bead test case)', () => {
+    // Test case from bead bd-115
+    const cashFlows = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
+    const price = solvePriceBinarySearch(0.12, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.12, 2);
+  });
+
+  it('demonstrates inverse relationship: higher price = lower IRR', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1100];
+
+    const priceHigh = solvePriceBinarySearch(0.05, cashFlows);  // 5% target
+    const priceLow = solvePriceBinarySearch(0.15, cashFlows);   // 15% target
+
+    expect(priceHigh).toBeGreaterThan(priceLow); // Lower IRR = higher price
+
+    // Verify both produce their target IRRs
+    expect(calculateIRR(priceHigh, cashFlows)).toBeCloseTo(0.05, 2);
+    expect(calculateIRR(priceLow, cashFlows)).toBeCloseTo(0.15, 2);
+  });
+
+  it('round-trip: price -> IRR -> price (binary search)', () => {
+    const originalPrice = 1000;
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1100];
+    const irr = calculateIRR(originalPrice, cashFlows);
+    const calculatedPrice = solvePriceBinarySearch(irr, cashFlows);
+    expect(calculatedPrice).toBeCloseTo(originalPrice, 0);
+  });
+
+  it('matches direct calculation result', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1100];
+    const targetIRR = 0.10;
+
+    const priceDirect = solvePrice(targetIRR, cashFlows);
+    const priceBinarySearch = solvePriceBinarySearch(targetIRR, cashFlows);
+
+    // Both should give same result (within tolerance)
+    expect(priceBinarySearch).toBeCloseTo(priceDirect, 2);
+  });
+
+  it('handles empty cash flows gracefully', () => {
+    const price = solvePriceBinarySearch(0.10, []);
+    expect(price).toBe(0);
+  });
+
+  it('handles all zero cash flows gracefully', () => {
+    const price = solvePriceBinarySearch(0.10, [0, 0, 0, 0]);
+    expect(price).toBe(0);
+  });
+
+  it('handles negative target IRR', () => {
+    // Negative IRR means price > sum of cash flows
+    const cashFlows = [10, 10, 10, 10];
+    const price = solvePriceBinarySearch(-0.05, cashFlows); // -5% annual
+    expect(price).toBeGreaterThan(40); // Price > total cash flows
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(-0.05, 1);
+  });
+
+  it('respects custom tolerance parameter', () => {
+    const cashFlows = [100, 100, 100];
+    const priceLoose = solvePriceBinarySearch(0.10, cashFlows, 0.01); // 1% tolerance
+    const priceTight = solvePriceBinarySearch(0.10, cashFlows, 1e-6); // Tight tolerance
+
+    // Both should give similar prices
+    expect(priceLoose).toBeCloseTo(priceTight, 1);
+
+    // Verify both achieve close to target IRR
+    expect(calculateIRR(priceLoose, cashFlows)).toBeCloseTo(0.10, 1);
+    expect(calculateIRR(priceTight, cashFlows)).toBeCloseTo(0.10, 2);
+  });
+
+  it('handles custom maxIterations parameter', () => {
+    const cashFlows = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1100];
+
+    // Even with low iterations, should get close
+    const price = solvePriceBinarySearch(0.10, cashFlows, 1e-4, 5);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 1); // Should be reasonably close
+  });
+
+  it('handles zero-coupon equivalent', () => {
+    // Single payment after 12 months
+    const cashFlows = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1100];
+    const price = solvePriceBinarySearch(0.10, cashFlows); // 10% annual
+    expect(price).toBeLessThan(1100); // Price should be less than future value
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 2);
+  });
+
+  it('handles single cash flow correctly', () => {
+    const cashFlows = [110];
+    const price = solvePriceBinarySearch(0.10, cashFlows);
+    // PV of 110 in 1 month at ~0.8% monthly (10% annual)
+    expect(price).toBeGreaterThan(100);
+    expect(price).toBeLessThan(110);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 2);
+  });
+
+  it('handles very high target IRR', () => {
+    // Very high IRR means price << sum of cash flows
+    const cashFlows = [100, 100, 100];
+    const price = solvePriceBinarySearch(2.0, cashFlows); // 200% annual
+    expect(price).toBeLessThan(300); // Price < total cash flows
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(2.0, 1);
+  });
+
+  it('handles mixed positive/negative cash flows', () => {
+    const cashFlows = [50, -10, 60, -5, 70];
+    const price = solvePriceBinarySearch(0.10, cashFlows);
+    const irr = calculateIRR(price, cashFlows);
+    expect(irr).toBeCloseTo(0.10, 1);
+  });
+});
+
 describe('Edge Cases and Performance', () => {
   it('handles large number of periods efficiently', () => {
     const start = performance.now();
