@@ -92,11 +92,11 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
       <div className="relative w-full aspect-[16/9] max-h-[400px]">
         <ComposableMap
           projection="geoAlbersUsa"
-          {...({ style: { width: '100%', height: '100%' } } as any)}
+          style={{ width: '100%', height: '100%' }}
         >
           <Geographies geography={geoUrl}>
-            {({ geographies }: any) =>
-              geographies.map((geo: any) => {
+            {({ geographies }) =>
+              geographies.map((geo) => {
                 const fips = geo.id;
                 const stateCode = FIPS_TO_STATE[fips];
                 const state = stateDataMap.get(stateCode);
