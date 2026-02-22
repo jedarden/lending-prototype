@@ -74,12 +74,13 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
 
     # Normalize interest rate (handle both "13.99%" and 13.99 formats)
-    if df['int_rate'].dtype.name in ['object', 'string']:
+    # Check if column contains string data
+    if df['int_rate'].dtype == 'object' or isinstance(df['int_rate'].dtype, pd.StringDtype):
         df['int_rate'] = df['int_rate'].astype(str).str.replace('%', '', regex=False).astype(float)
     df['int_rate_decimal'] = df['int_rate'] / 100
 
     # Normalize term (convert "36 months" to 36)
-    if df['term'].dtype.name in ['object', 'string']:
+    if df['term'].dtype == 'object' or isinstance(df['term'].dtype, pd.StringDtype):
         df['term_months'] = df['term'].astype(str).str.extract(r'(\d+)').astype(float)
     else:
         df['term_months'] = df['term']
