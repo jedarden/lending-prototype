@@ -1,10 +1,9 @@
 {
   "distribution": {
-    "Current": 0.85,
-    "In_Grace": 0.05,
-    "Late_16_30": 0.03,
-    "Late_31_120": 0.05,
-    "Default": 0.02
+    "Current": 0.388,
+    "Fully_Paid": 0.476,
+    "Charged_Off": 0.119,
+    "Late": 0.015
   },
   "methodology": "Based on final loan status distribution. Historical monthly roll rates not available in static dataset.",
   "limitation": "Lending Club data provides final status only, not monthly delinquency transitions. True roll rates require loan-level payment history data."

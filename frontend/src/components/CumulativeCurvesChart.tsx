@@ -1,0 +1,169 @@
+// ============================================================================
+// Cumulative Curves Chart Component
+// Multi-line chart showing cumulative CDR/CPR over loan age by vintage
+// ============================================================================
+
+import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { useState } from 'react';
+import { InfoTooltip } from './ui/InfoTooltip';
+import type { CumulativeCurves } from '@/lib/types';
+
+interface ChartDataPoint {
+  month: number;
+  [vintage: string]: number | string;
+}
+
+export interface CumulativeCurvesChartProps {
+  data: CumulativeCurves;
+}
+
+// Color palette for vintages - distinct colors for multiple lines
+const VINTAGE_COLORS = [
+  '#2563eb', // blue
+  '#dc2626', // red
+  '#16a34a', // green
+  '#9333ea', // purple
+  '#ea580c', // orange
+  '#0891b2', // cyan
+  '#db2777', // pink
+  '#ca8a04', // yellow
+  '#4b5563', // gray
+  '#7c3aed', // violet
+];
+
+// Format vintage labels for display (e.g., "2014.0Q1.0" -> "2014 Q1")
+function formatVintageLabel(vintage: string): string {
+  return vintage.replace('.0Q', ' Q').replace('.0', '');
+}
+
+/**
+ * Transform cumulative curves data for Recharts line chart
+ * Each vintage becomes a series, with month as x-axis
+ */
+function transformCumulativeData(
+  cumulativeCurves: CumulativeCurves,
+  metric: 'cdr' | 'cpr'
+): ChartDataPoint[] {
+  // Get all unique month values across all vintages
+  const allMonths = new Set<number>();
+  Object.values(cumulativeCurves).forEach(vintage => {
+    vintage.monthly_curves.forEach(point => {
+      allMonths.add(point.month);
+    });
+  });
+
+  // Sort months and create data points
+  const sortedMonths = Array.from(allMonths).sort((a, b) => a - b);
+
+  // Map each vintage to a key in the data
+  return sortedMonths.map(month => {
+    const dataPoint: ChartDataPoint = { month };
+
+    Object.entries(cumulativeCurves).forEach(([vintage, vintageData]) => {
+      const curvePoint = vintageData.monthly_curves.find(p => p.month === month);
+      const value = metric === 'cdr'
+        ? curvePoint?.cumulative_cdr
+        : curvePoint?.cumulative_cpr;
+      dataPoint[vintage] = value ?? 0;
+    });
+
+    return dataPoint;
+  });
+}
+
+export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
+  const [metric, setMetric] = useState<'cdr' | 'cpr'>('cdr');
+
+  const chartData = transformCumulativeData(data, metric);
+  const vintages = Object.keys(data).sort();
+
+  const metricLabel = metric === 'cdr' ? 'Cumulative CDR' : 'Cumulative CPR';
+  const metricDescription = metric === 'cdr'
+    ? 'Cumulative Default Rate shows the total percentage of loans that have defaulted over time.'
+    : 'Cumulative Prepayment Rate shows the total percentage of loans that have paid off early over time.';
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold flex items-center gap-2">
+          Cumulative {metric.toUpperCase()} Curves
+          <InfoTooltip content={metricDescription} />
+        </h2>
+
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">Metric:</span>
+          <div className="flex rounded border overflow-hidden">
+            <button
+              onClick={() => setMetric('cdr')}
+              className={`px-3 py-1 text-sm font-medium transition-colors ${
+                metric === 'cdr'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              CDR
+            </button>
+            <button
+              onClick={() => setMetric('cpr')}
+              className={`px-3 py-1 text-sm font-medium transition-colors ${
+                metric === 'cpr'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              CPR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ResponsiveContainer width="100%" height={350}>
+        <LineChart
+          data={chartData}
+          margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
+        >
+          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <XAxis
+            dataKey="month"
+            label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -5 }}
+            tick={{ fontSize: 12 }}
+          />
+          <YAxis
+            label={{ value: 'Cumulative Rate (%)', angle: -90, position: 'insideLeft' }}
+            tickFormatter={(v) => `${v}%`}
+            domain={[0, 25]}
+          />
+          <Tooltip
+            formatter={(value?: number, name?: string) => {
+              if (value === undefined || !name) return ['', ''];
+              const vintageLabel = formatVintageLabel(name);
+              return [`${value.toFixed(2)}%`, vintageLabel];
+            }}
+            labelFormatter={(label) => `Loan Age: ${label} months`}
+            contentStyle={{
+              backgroundColor: '#fff',
+              border: '1px solid #ccc',
+              borderRadius: '4px',
+            }}
+          />
+          <Legend
+            formatter={(value) => formatVintageLabel(value as string)}
+            wrapperStyle={{ paddingTop: '10px' }}
+          />
+          {vintages.map((vintage, index) => (
+            <Line
+              key={vintage}
+              dataKey={vintage}
+              name={vintage}
+              stroke={VINTAGE_COLORS[index % VINTAGE_COLORS.length]}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 5 }}
+              connectNulls={false}
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

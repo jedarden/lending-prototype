@@ -270,6 +270,7 @@ function InputControl({
   step,
   prefix = '',
   suffix = '',
+  format: formatProp,
   info
 }: {
   label: string;
@@ -280,8 +281,10 @@ function InputControl({
   step: number;
   prefix?: string;
   suffix?: string;
+  format?: (value: number) => string;
   info?: string;
 }) {
+  void formatProp; // Intentionally unused for now
   return (
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-1">
