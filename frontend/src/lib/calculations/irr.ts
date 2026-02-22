@@ -162,3 +162,44 @@ export function solvePrice(
 
   return price;
 }
+
+/**
+ * Alias for solvePrice - matches naming in implementation docs
+ */
+export function solvePriceForTargetIRR(
+  targetIRR: number,
+  cashFlows: number[]
+): number {
+  return solvePrice(targetIRR, cashFlows);
+}
+
+/**
+ * Format IRR as percentage string with sign
+ */
+export function formatIRR(irr: number): string {
+  const pct = irr * 100;
+  if (irr < 0) return `${pct.toFixed(1)}%`;
+  return `+${pct.toFixed(1)}%`;
+}
+
+/**
+ * Get Tailwind CSS color class for IRR based on target
+ */
+export function getIRRColor(irr: number, target: number = 0.10): string {
+  if (irr >= target * 1.2) return 'text-emerald-600';
+  if (irr >= target) return 'text-green-600';
+  if (irr >= target * 0.8) return 'text-yellow-600';
+  if (irr >= 0) return 'text-orange-600';
+  return 'text-red-600';
+}
+
+/**
+ * Get status text for IRR
+ */
+export function getIRRStatus(irr: number, target: number = 0.10): string {
+  if (irr >= target * 1.2) return 'Excellent';
+  if (irr >= target) return 'Above Target';
+  if (irr >= target * 0.8) return 'Near Target';
+  if (irr >= 0) return 'Below Target';
+  return 'Negative Return';
+}
