@@ -159,7 +159,7 @@ class TestNormalization:
         # Both columns should exist and be equal
         assert 'fico_mid' in df.columns
         assert 'avg_fico' in df.columns
-        pd.testing.assert_series_equal(df['fico_mid'], df['avg_fico'])
+        pd.testing.assert_series_equal(df['fico_mid'], df['avg_fico'], check_names=False)
 
     def test_normalization_integration(self, sample_df):
         """Test that all normalizations work together."""
