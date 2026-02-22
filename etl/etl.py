@@ -17,6 +17,20 @@ import json
 from pathlib import Path
 
 
+def load_raw_data():
+    """
+    Load raw Lending Club CSV data.
+
+    Returns:
+        DataFrame with loan data (~2.26M rows)
+    """
+    RAW_PATH = Path(__file__).parent.parent / "data" / "accepted_2007_to_2018Q4.csv"
+    print(f"Loading {RAW_PATH}...")
+    df = pd.read_csv(RAW_PATH, low_memory=False)
+    print(f"Loaded {len(df):,} rows, {len(df.columns)} columns")
+    return df
+
+
 def extract_data(csv_path: str) -> pd.DataFrame:
     """
     Extract loan data from CSV file.
