@@ -142,7 +142,7 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
   return (
     <div className="bg-white rounded-lg shadow p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-        <h2 className="text-base sm:text-lg font-semibold">UPB by State</h2>
+        <h2 className="text-base sm:text-lg font-semibold">Unpaid Principal Balance by State</h2>
 
         {/* View Toggle Button */}
         <div className="flex bg-gray-100 rounded-lg p-1">

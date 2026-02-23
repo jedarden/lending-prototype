@@ -1,0 +1,7 @@
+pane	alpha	0	1	:*	0	✳ Claude Code	:/home/coder	1	claude	:claude --dangerously-skip-permissions
+pane	bravo	0	1	:*	0	✳ Claude Code	:/home/coder	1	claude	:claude --dangerously-skip-permissions
+pane	claude-code-sonnet-bravo	0	1	:*	0	coder-jeda-codespace-66d4b4ddcc-9gp7g	:/home/coder/lending-prototype	1	bash	:bash /home/coder/claude-config/scripts/bead-worker-v2.sh --executor=claude-code-sonnet --workspace=/home/coder/lending-prototype --root-boundary=/home/coder/lending-prototype --log-file=/home/coder/.beads/workers/logs/claude-code-sonnet-bravo.log
+window	alpha	0	:[tmux]	1	:*	c33d,199x54,0,0,0	:
+window	bravo	0	:claude	1	:*	c33e,199x54,0,0,1	:
+window	claude-code-sonnet-bravo	0	:bash	1	:*	c344,199x54,0,0,7	:
+state	bravo	
