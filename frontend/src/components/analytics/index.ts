@@ -6,3 +6,4 @@ export { CreditMetricsCard } from './CreditMetricsCard';
 export { RollRateMatrix } from './RollRateMatrix';
 export { GeographicHeatmap } from './GeographicHeatmap';
 export { InsightsPanel } from './InsightsPanel';
+export { IRRByScenarioChart } from './IRRByScenarioChart';
