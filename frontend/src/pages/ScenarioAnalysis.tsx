@@ -10,6 +10,7 @@ import { baseAssumptions } from '../lib/data/loader';
 import { ScenarioManager } from '../components/scenarios/ScenarioManager';
 import { ScenarioComparison } from '../components/scenarios/ScenarioComparison';
 import { SliderTextInput } from '../components/ui/SliderTextInput';
+import { VintageTypeahead } from '../components/ui/VintageTypeahead';
 import { getScenarioTemplates } from '../lib/data/scenarios';
 import { useSelectedScenarios } from '../hooks/useSelectedScenarios';
 import { ScenarioAnalysisLoader } from '../components/ui/LoadingSkeleton';
@@ -40,11 +41,41 @@ export function ScenarioAnalysis() {
   const { trackEvent } = useAnalytics(); // Track page views and interactions
 
   // Portfolio parameters from base assumptions
-  const [upb] = useState(1000000); // Fixed at $1M for simplicity
+  const [upb, setUPB] = useState(1000000); // Configurable UPB (default $1M)
   const [wac, setWAC] = useState(baseAssumptions.wac * 100); // Convert to percentage
   const [wam, setWAM] = useState(baseAssumptions.wam);
   const [price, setPrice] = useState(95); // Purchase price as % of UPB
   const [targetIRR, setTargetIRR] = useState(10); // Target IRR %
+
+  // Vintage selection state
+  const [selectedVintage, setSelectedVintage] = useState('');
+
+  // Get list of available vintages
+  const availableVintages = useMemo(() =>
+    baseAssumptions.by_vintage.map(v => v.vintage),
+    []
+  );
+
+  // Handle vintage selection - populate parameters from vintage data
+  const handleVintageSelect = (vintage: string) => {
+    setSelectedVintage(vintage);
+
+    if (!vintage) {
+      // Reset to pool-level defaults when "Manual Input" is selected
+      setUPB(1000000);
+      setWAC(baseAssumptions.wac * 100);
+      setWAM(baseAssumptions.wam);
+      return;
+    }
+
+    // Find vintage data and populate parameters
+    const vintageData = baseAssumptions.by_vintage.find(v => v.vintage === vintage);
+    if (vintageData) {
+      setUPB(vintageData.upb);
+      setWAC(vintageData.wac * 100); // Convert to percentage
+      setWAM(vintageData.wam);
+    }
+  };
 
   // Get selected scenarios from ScenarioManager (via shared localStorage)
   const selectedScenarios = useSelectedScenarios();
@@ -113,14 +144,39 @@ export function ScenarioAnalysis() {
       {/* Portfolio Parameters */}
       <div className="bg-white rounded-lg shadow p-4 sm:p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Portfolio Parameters</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              UPB (Portfolio Size)
-            </label>
-            <div className="text-2xl font-bold text-gray-900">${(upb / 1e6).toFixed(1)}M</div>
-            <div className="text-xs text-gray-500 mt-1">Fixed for simplicity</div>
+
+        {/* Vintage Selection */}
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Import Vintage Parameters (Optional)
+          </label>
+          <VintageTypeahead
+            vintages={availableVintages}
+            value={selectedVintage}
+            onChange={handleVintageSelect}
+            placeholder="Search vintage (e.g., 2015Q3) or use manual input..."
+          />
+          <div className="text-xs text-gray-500 mt-1">
+            {selectedVintage
+              ? `Using parameters from ${selectedVintage} vintage`
+              : 'Manual input mode - adjust parameters below'}
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <SliderTextInput
+            label="UPB (Portfolio Size)"
+            value={upb}
+            onChange={setUPB}
+            min={10000}
+            max={10000000}
+            step={10000}
+            format={(v) => {
+              if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
+              if (v >= 1e3) return `$${(v / 1e3).toFixed(0)}K`;
+              return `$${v.toLocaleString()}`;
+            }}
+          />
 
           <SliderTextInput
             label="WAC (Weighted Avg Coupon)"
