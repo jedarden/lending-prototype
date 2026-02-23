@@ -18,6 +18,9 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
+# Import validation module
+from validation import validate_csv, setup_validation_logger
+
 # ============================================================================
 # PATH CONFIGURATION
 # ============================================================================
@@ -27,6 +30,8 @@ SCRIPT_DIR = Path(__file__).parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 RAW_DATA_PATH = PROJECT_ROOT / "data" / "accepted_2007_to_2018Q4.csv"
 OUTPUT_DIR = PROJECT_ROOT / "frontend" / "src" / "data"
+VALIDATION_DIR = PROJECT_ROOT / "etl" / "validation_reports"
+VALIDATION_LOG = VALIDATION_DIR / "validation.log"
 
 # ============================================================================
 # DATA LOADING
@@ -990,12 +995,55 @@ def main():
     print("=" * 70)
     print()
 
+    # =========================================================================
+    # DATA VALIDATION
+    # =========================================================================
+    print("Phase 1: Data Validation")
+    print("-" * 70)
+
+    # Run validation on raw CSV
+    df_raw, validation_report = validate_csv(
+        RAW_DATA_PATH,
+        output_dir=VALIDATION_DIR,
+        log_file=VALIDATION_LOG
+    )
+
+    # Display validation summary
+    summary = validation_report.summary()
+    print()
+    print("Validation Summary:")
+    print(f"  Total rows: {summary['total_rows']:,}")
+    print(f"  Valid rows: {summary['valid_rows']:,}")
+    print(f"  Invalid rows: {summary['invalid_rows']:,}")
+    print(f"  Error rate: {summary['error_rate']}%")
+    print(f"  Total errors: {summary['total_errors']:,}")
+    print(f"  Total warnings: {summary['total_warnings']:,}")
+    print()
+
+    # Check if validation passed (allow some errors but warn if error rate > 10%)
+    if summary['error_rate'] > 10:
+        print("⚠️  WARNING: High error rate detected (>10%). Data quality may be compromised.")
+        print("   Review validation report for details.")
+    else:
+        print("✓ Data validation completed successfully")
+    print()
+
+    # =========================================================================
+    # DATA LOADING & CLEANING
+    # =========================================================================
+    print("Phase 2: Data Loading & Cleaning")
+    print("-" * 70)
+
     # Load and clean data
     df = load_data()
     df = clean_data(df)
     print()
 
-    # Generate outputs
+    # =========================================================================
+    # ANALYTICS GENERATION
+    # =========================================================================
+    print("Phase 3: Analytics Generation")
+    print("-" * 70)
     print("Generating analytics...")
 
     # 1. Summary
