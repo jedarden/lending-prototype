@@ -66,7 +66,7 @@ function SortIcon({ direction }: { direction: 'asc' | 'desc' | null }) {
     <div className="inline-flex flex-col gap-0 -my-1 ml-1">
       {/* Up arrow */}
       <svg
-        className={`w-3 h-3 ${direction === 'asc' ? 'text-blue-600' : 'text-gray-400'}`}
+        className={`w-3 h-3 ${direction === 'asc' ? 'text-blue-600' : 'text-gray-600'}`}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -75,7 +75,7 @@ function SortIcon({ direction }: { direction: 'asc' | 'desc' | null }) {
       </svg>
       {/* Down arrow */}
       <svg
-        className={`w-3 h-3 ${direction === 'desc' ? 'text-blue-600' : 'text-gray-400'}`}
+        className={`w-3 h-3 ${direction === 'desc' ? 'text-blue-600' : 'text-gray-600'}`}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

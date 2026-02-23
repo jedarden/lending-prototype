@@ -38,7 +38,7 @@ export function InfoTooltip({ content, position = 'top' }: InfoTooltipProps) {
       role="button"
       aria-label="Show info"
     >
-      <span className="text-gray-400 hover:text-gray-600 transition-colors">
+      <span className="text-gray-600 hover:text-gray-700 transition-colors">
         <svg
           className="w-4 h-4"
           fill="currentColor"

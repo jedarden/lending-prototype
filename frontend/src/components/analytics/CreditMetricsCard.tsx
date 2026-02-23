@@ -53,7 +53,7 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
               <div key={metric.label} className="text-center">
                 <p className="text-sm text-gray-500">{metric.label}</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{metric.value}</p>
-                <p className="text-xs text-gray-400 mt-1">{metric.description}</p>
+                <p className="text-xs text-gray-600 mt-1">{metric.description}</p>
               </div>
             ))}
           </div>
@@ -67,7 +67,7 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
               <div key={metric.label} className="text-center">
                 <p className="text-sm text-gray-500">{metric.label}</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{metric.value}</p>
-                <p className="text-xs text-gray-400 mt-1">{metric.description}</p>
+                <p className="text-xs text-gray-600 mt-1">{metric.description}</p>
               </div>
             ))}
           </div>
@@ -81,7 +81,7 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
               <div key={metric.label} className="text-center">
                 <p className="text-sm text-gray-500">{metric.label}</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{metric.value}</p>
-                <p className="text-xs text-gray-400 mt-1">{metric.description}</p>
+                <p className="text-xs text-gray-600 mt-1">{metric.description}</p>
               </div>
             ))}
           </div>
@@ -95,7 +95,7 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
               <div key={metric.label} className="text-center">
                 <p className="text-sm text-gray-500">{metric.label}</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{metric.value}</p>
-                <p className="text-xs text-gray-400 mt-1">{metric.description}</p>
+                <p className="text-xs text-gray-600 mt-1">{metric.description}</p>
               </div>
             ))}
           </div>

@@ -25,7 +25,7 @@ const SEVERITY_COLORS = {
   warning: {
     bg: 'bg-yellow-50',
     border: 'border-yellow-200',
-    text: 'text-yellow-800',
+    text: 'text-yellow-900',
     title: 'text-yellow-900',
   },
   critical: {

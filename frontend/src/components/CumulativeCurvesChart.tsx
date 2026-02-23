@@ -261,11 +261,12 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
             <XAxis
               dataKey="month"
-              label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -10, style: { fontSize: '12px' } }}
-              tick={{ fontSize: 10 }}
+              label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -10, style: { fontSize: '12px', fill: '#4b5563' } }}
+              tick={{ fontSize: 10, fill: '#4b5563' }}
             />
           <YAxis
-            label={{ value: 'Cumulative Rate (%)', angle: -90, position: 'insideLeft' }}
+            label={{ value: 'Cumulative Rate (%)', angle: -90, position: 'insideLeft', style: { fill: '#4b5563' } }}
+            tick={{ fill: '#4b5563' }}
             tickFormatter={(v) => `${v}%`}
             domain={[0, 25]}
           />

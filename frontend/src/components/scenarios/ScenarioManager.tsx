@@ -450,7 +450,7 @@ export function ScenarioManager({ scenariosWithIRR = [], targetIRR = 0.10 }: Sce
     return (
       <div className="flex flex-col gap-0 -my-1">
         <svg
-          className={`w-3 h-3 ${isActive && direction === 'asc' ? 'text-blue-600' : 'text-gray-400'}`}
+          className={`w-3 h-3 ${isActive && direction === 'asc' ? 'text-blue-600' : 'text-gray-600'}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -458,7 +458,7 @@ export function ScenarioManager({ scenariosWithIRR = [], targetIRR = 0.10 }: Sce
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
         </svg>
         <svg
-          className={`w-3 h-3 ${isActive && direction === 'desc' ? 'text-blue-600' : 'text-gray-400'}`}
+          className={`w-3 h-3 ${isActive && direction === 'desc' ? 'text-blue-600' : 'text-gray-600'}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"

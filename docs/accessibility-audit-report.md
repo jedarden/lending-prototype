@@ -84,22 +84,29 @@ Add `role="status"` and `aria-live="polite"` for screen reader announcements:
 - Secondary text (gray-600 on white): ~7:1 (passes AA)
 - Navigation active state (white on blue-600): ~8:1 (passes AA)
 
-#### Potential Issues 🟡
-1. **Gray-400 text on white background** (various tooltips, labels)
-   - Estimated ratio: ~2.8:1
-   - **Status:** FAILS WCAG AA (requires 4.5:1)
-   - **Recommendation:** Use gray-500 or darker for small text
+#### Previously Identified Issues - Now Resolved ✅
 
-2. **Chart axis labels** (CumulativeCurvesChart.tsx:146)
-   ```tsx
-   tick={{ fontSize: 10 }}  // Small text, may have contrast issues
-   ```
-   - **Recommendation:** Ensure minimum contrast ratio of 3:1 for large text (18pt+) or 4.5:1 for normal text
+1. **Gray-400 text on white background** (FIXED 2026-02-23)
+   - **Previous Status:** FAILED WCAG AA (~2.8:1 contrast ratio)
+   - **Resolution:** Changed all text-gray-400 to text-gray-600 (~7:1 contrast ratio)
+   - **Files Updated:**
+     - CreditMetricsCard.tsx - metric descriptions
+     - InfoTooltip.tsx - tooltip icon
+     - Sort arrow icons in 6 components (StratificationTable, ChoroplethMap, CashFlowTable, CashFlowProjection, ScenarioManager, ScenarioComparison)
+   - **Current Status:** ✅ PASSES WCAG AA
 
-3. **Insight severity colors** (InsightsPanel.tsx)
-   - Warning: yellow-800 on yellow-100 background
-   - Estimated ratio: ~4.2:1 (marginal for small text)
-   - **Recommendation:** Test with contrast checker
+2. **Chart axis labels** (FIXED 2026-02-23)
+   - **Previous Status:** Small text (fontSize: 10) with default color
+   - **Resolution:** Added explicit fill color (#4b5563 = gray-600) to tick and label props
+   - **Files Updated:** CumulativeCurvesChart.tsx (XAxis and YAxis)
+   - **Current Status:** ✅ PASSES WCAG AA (~7:1 contrast ratio)
+
+3. **Insight severity colors** (FIXED 2026-02-23)
+   - **Previous Status:** yellow-800 on yellow-100 (~4.2:1, marginal for small text)
+   - **Resolution:** Changed text-yellow-800 to text-yellow-900 for better contrast
+   - **Files Updated:**
+     - InsightsPanel.tsx (both versions in components/ and components/analytics/)
+   - **Current Status:** ✅ PASSES WCAG AA (enhanced contrast for warning severity)
 
 ### 2.2 Non-Text Color Contrast
 

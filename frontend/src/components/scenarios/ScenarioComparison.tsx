@@ -114,7 +114,7 @@ export function ScenarioComparison({
       <div className="flex flex-col gap-0 -my-1">
         {/* Up arrow */}
         <svg
-          className={`w-3 h-3 ${isActive && direction === 'asc' ? 'text-blue-600' : 'text-gray-400'}`}
+          className={`w-3 h-3 ${isActive && direction === 'asc' ? 'text-blue-600' : 'text-gray-600'}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -123,7 +123,7 @@ export function ScenarioComparison({
         </svg>
         {/* Down arrow */}
         <svg
-          className={`w-3 h-3 ${isActive && direction === 'desc' ? 'text-blue-600' : 'text-gray-400'}`}
+          className={`w-3 h-3 ${isActive && direction === 'desc' ? 'text-blue-600' : 'text-gray-600'}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
