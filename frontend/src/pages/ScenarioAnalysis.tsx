@@ -3,20 +3,36 @@
 // Full scenario management, comparison, and sensitivity analysis
 // ============================================================================
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { projectCashFlows } from '../lib/calculations/cashflow';
 import { calculateIRR } from '../lib/calculations/irr';
 import { baseAssumptions } from '../lib/data/loader';
 import { ScenarioManager } from '../components/scenarios/ScenarioManager';
 import { ScenarioComparison } from '../components/scenarios/ScenarioComparison';
-import { IRRByScenarioChart } from '../components/analytics/IRRByScenarioChart';
-import { CumulativeCashFlowChart } from '../components/analytics/CumulativeCashFlowChart';
-import { SensitivityHeatmap } from '../components/scenarios/SensitivityHeatmap';
 import { SliderTextInput } from '../components/ui/SliderTextInput';
 import { getScenarioTemplates } from '../lib/data/scenarios';
 import { useSelectedScenarios } from '../hooks/useSelectedScenarios';
 import { ScenarioAnalysisLoader } from '../components/ui/LoadingSkeleton';
 import { useDataLoading } from '../hooks/useDataLoading';
+
+// Lazy load heavy chart components (Recharts)
+const IRRByScenarioChart = lazy(() => import('../components/analytics/IRRByScenarioChart').then(m => ({ default: m.IRRByScenarioChart })));
+const CumulativeCashFlowChart = lazy(() => import('../components/analytics/CumulativeCashFlowChart').then(m => ({ default: m.CumulativeCashFlowChart })));
+const SensitivityHeatmap = lazy(() => import('../components/scenarios/SensitivityHeatmap').then(m => ({ default: m.SensitivityHeatmap })));
+
+// Loading fallback for charts
+function ChartLoadingFallback() {
+  return (
+    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent"></div>
+          <p className="mt-2 text-sm text-gray-600">Loading chart...</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function ScenarioAnalysis() {
   const isLoading = useDataLoading(300);
@@ -140,36 +156,42 @@ export function ScenarioAnalysis() {
 
       {/* IRR by Scenario Bar Chart */}
       {scenariosWithIRR.length > 0 && (
-        <IRRByScenarioChart
-          scenarios={scenariosWithIRR}
-          targetIRR={targetIRR / 100}
-        />
+        <Suspense fallback={<ChartLoadingFallback />}>
+          <IRRByScenarioChart
+            scenarios={scenariosWithIRR}
+            targetIRR={targetIRR / 100}
+          />
+        </Suspense>
       )}
 
       {/* Cumulative Cash Flow Chart */}
       {scenariosWithIRR.length > 0 && (
-        <CumulativeCashFlowChart
-          scenarios={scenariosWithIRR}
-          upb={upb}
-          wac={wac / 100} // Convert to decimal
-          wam={wam}
-        />
+        <Suspense fallback={<ChartLoadingFallback />}>
+          <CumulativeCashFlowChart
+            scenarios={scenariosWithIRR}
+            upb={upb}
+            wac={wac / 100} // Convert to decimal
+            wam={wam}
+          />
+        </Suspense>
       )}
 
       {/* Sensitivity Heatmap */}
-      <SensitivityHeatmap
-        params={{
-          price,
-          upb,
-          wac,
-          wam,
-          lossSeverity: baseScenario.lossSeverity * 100, // Convert to percentage
-          recoveryLag: baseScenario.recoveryLag,
-        }}
-        targetIRR={targetIRR / 100} // Convert to decimal
-        baseCDR={baseScenario.cdr}
-        baseCPR={baseScenario.cpr}
-      />
+      <Suspense fallback={<ChartLoadingFallback />}>
+        <SensitivityHeatmap
+          params={{
+            price,
+            upb,
+            wac,
+            wam,
+            lossSeverity: baseScenario.lossSeverity * 100, // Convert to percentage
+            recoveryLag: baseScenario.recoveryLag,
+          }}
+          targetIRR={targetIRR / 100} // Convert to decimal
+          baseCDR={baseScenario.cdr}
+          baseCPR={baseScenario.cpr}
+        />
+      </Suspense>
     </div>
   );
 }
