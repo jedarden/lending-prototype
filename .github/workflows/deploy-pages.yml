@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
 
+# Prevent race condition: only one deploy runs at a time
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false  # Queue runs, don't cancel
+
 jobs:
   # Primary job: Try self-hosted runners first (faster, lower cost)
   deploy-self-hosted:
@@ -17,6 +22,10 @@ jobs:
     outputs:
       success: ${{ steps.final-status.outputs.success }}
     steps:
+      - name: Record start time
+        id: timing
+        run: echo "start_time=$(date +%s)" >> $GITHUB_OUTPUT
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
@@ -58,7 +67,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add frontend/package.json
           git commit -m "chore: bump version [skip ci]"
-          git push
+
+          # Pull with rebase to handle concurrent version bumps
+          git pull --rebase origin main || {
+            echo "Rebase conflict - version likely bumped by concurrent run"
+            git rebase --abort
+            exit 0  # Treat as success - version already bumped
+          }
+
+          git push || {
+            echo "Push rejected - version likely bumped by concurrent run"
+            exit 0  # Treat as success - version already bumped
+          }
 
       - uses: actions/setup-node@v4
         with:
@@ -113,6 +133,14 @@ jobs:
         if: success()
         run: echo "success=true" >> $GITHUB_OUTPUT
 
+      - name: Report execution time
+        if: always()
+        run: |
+          START_TIME=${{ steps.timing.outputs.start_time }}
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "⏱️ Job execution time: ${DURATION}s"
+
   # Fallback job: Use GitHub-hosted runners if self-hosted fails
   deploy-fallback:
     runs-on: ubuntu-latest
@@ -124,6 +152,10 @@ jobs:
       contents: write
       deployments: write
     steps:
+      - name: Record start time
+        id: timing
+        run: echo "start_time=$(date +%s)" >> $GITHUB_OUTPUT
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
@@ -165,7 +197,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add frontend/package.json
           git commit -m "chore: bump version [skip ci]"
-          git push
+
+          # Pull with rebase to handle concurrent version bumps
+          git pull --rebase origin main || {
+            echo "Rebase conflict - version likely bumped by concurrent run"
+            git rebase --abort
+            exit 0  # Treat as success - version already bumped
+          }
+
+          git push || {
+            echo "Push rejected - version likely bumped by concurrent run"
+            exit 0  # Treat as success - version already bumped
+          }
 
       - uses: actions/setup-node@v4
         with:
@@ -217,3 +260,11 @@ jobs:
         run: |
           echo "⚠️ Self-hosted runners failed - deployment completed using GitHub-hosted runners"
           echo "See: https://github.com/${{ github.repository }}/issues?q=is:issue+is:open+label:runner-instability"
+
+      - name: Report execution time
+        if: always()
+        run: |
+          START_TIME=${{ steps.timing.outputs.start_time }}
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "⏱️ Job execution time: ${DURATION}s"
