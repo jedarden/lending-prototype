@@ -5,12 +5,15 @@
 
 /**
  * Generic skeleton box with shimmer animation
+ * Accessible loading indicator with proper ARIA attributes
  */
 export function SkeletonBox({ className = '' }: { className?: string }) {
   return (
     <div
       className={`animate-pulse bg-gray-200 rounded ${className}`}
-      aria-label="Loading..."
+      role="status"
+      aria-live="polite"
+      aria-label="Loading content..."
     />
   );
 }

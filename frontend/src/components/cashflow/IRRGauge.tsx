@@ -118,7 +118,17 @@ export function IRRGauge({ irr, target = 0.10, className = '' }: IRRGaugeProps) 
           height={size / 2 + 10}
           viewBox={`0 0 ${size} ${size / 2 + 10}`}
           className="overflow-visible"
+          role="img"
+          aria-label={`IRR Gauge showing ${formatIRR(irr)} against target of ${formatIRR(target)}. Status: ${status}`}
         >
+          <title>Internal Rate of Return Gauge</title>
+          <desc>
+            Semi-circular gauge displaying Internal Rate of Return (IRR).
+            Current value: {formatIRR(irr)}.
+            Target: {formatIRR(target)}.
+            Status: {status}.
+            Scale ranges from -10% to +30%.
+          </desc>
           {/* Background arc (gray) */}
           <path
             d={bgArcPath}

@@ -116,6 +116,7 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
+              aria-pressed={metric === 'cdr'}
             >
               CDR
             </button>
@@ -126,6 +127,7 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
+              aria-pressed={metric === 'cpr'}
             >
               CPR
             </button>
@@ -133,7 +135,11 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
         </div>
       </div>
 
-      <div className="w-full h-[250px] sm:h-[350px]">
+      <div
+        className="w-full h-[250px] sm:h-[350px]"
+        role="img"
+        aria-label={`Line chart showing cumulative ${metric.toUpperCase()} curves by vintage over loan age. Displays ${vintages.length} vintage groups.`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={chartData}
