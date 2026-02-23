@@ -55,13 +55,13 @@ export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) 
   };
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <h2 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
         Vintage Performance
         <InfoTooltip content="Performance metrics grouped by loan origination quarter. CDR (Constant Default Rate) measures defaults; CPR (Constant Prepayment Rate) measures early payoffs." />
       </h2>
 
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
         <BarChart data={vintageData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
           <XAxis

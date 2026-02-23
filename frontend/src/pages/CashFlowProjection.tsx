@@ -73,10 +73,10 @@ export function CashFlowProjection() {
   const totalReturn = ((totalCashFlow - purchasePrice) / purchasePrice) * 100;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Cash Flow Projection</h1>
-        <p className="text-gray-600">Model future cash flows and calculate IRR</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Cash Flow Projection</h1>
+        <p className="text-sm sm:text-base text-gray-600">Model future cash flows and calculate IRR</p>
       </div>
 
       {/* Vintage Picker */}
@@ -103,7 +103,7 @@ export function CashFlowProjection() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Inputs */}
         <div className="lg:col-span-1 space-y-4">
           <div className="bg-white rounded-lg border border-gray-200 p-4">
@@ -230,7 +230,7 @@ export function CashFlowProjection() {
 
         {/* Results */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <ResultCard
               label="IRR"
               value={(irr * 100).toFixed(2) + '%'}
@@ -260,8 +260,8 @@ export function CashFlowProjection() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-4">
-            <h3 className="font-semibold text-gray-900 mb-4">Cash Flow Summary</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+            <h3 className="font-semibold text-gray-900 mb-4 text-sm sm:text-base">Cash Flow Summary</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 text-sm">
               <div>
                 <div className="flex items-center gap-1 text-gray-500">
                   <span>Scheduled Principal</span>

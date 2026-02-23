@@ -99,9 +99,9 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
+    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
+        <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
           Cumulative {metric.toUpperCase()} Curves
           <InfoTooltip content={metricDescription} />
         </h2>
@@ -133,7 +133,7 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
         </div>
       </div>
 
-      <ResponsiveContainer width="100%" height={350}>
+      <ResponsiveContainer width="100%" height={250} className="sm:h-[350px]">
         <LineChart
           data={chartData}
           margin={{ top: 20, right: 30, left: 20, bottom: 40 }}

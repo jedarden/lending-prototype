@@ -16,22 +16,22 @@ import { ChoroplethMap } from '@/components/ChoroplethMap';
 // Main Portfolio Analytics Page
 export function PortfolioAnalytics() {
   return (
-    <div className="space-y-6">
+    <div className="p-4 sm:p-6 space-y-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Portfolio Analytics</h1>
-        <p className="text-gray-600">Overview of portfolio composition, credit metrics, and performance</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Portfolio Analytics</h1>
+        <p className="text-sm sm:text-base text-gray-600">Overview of portfolio composition, credit metrics, and performance</p>
       </div>
 
       <PortfolioSummary />
       <StratificationTable />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <CreditMetricsCard creditMetrics={data.creditMetrics} />
         <ChoroplethMap stateData={data.stratifications.state} />
       </div>
       <VintagePerformanceChart data={data.performance.vintageCurves} />
       <CumulativeCurvesChart data={data.performance.cumulativeCurves} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-white rounded-lg shadow p-4 sm:p-6">
           <RollRateMatrix />
         </div>
         <InsightsPanel insights={data.insights.insights} title="Portfolio Insights" />

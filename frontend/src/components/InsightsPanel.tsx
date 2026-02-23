@@ -57,9 +57,9 @@ export function InsightsPanel({
   }
 
   return (
-    <div className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}>
-      <h2 className="text-lg font-semibold text-gray-900 mb-3">{title}</h2>
-      <div className="space-y-3">
+    <div className={`bg-white rounded-lg border border-gray-200 p-4 sm:p-6 ${className}`}>
+      <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-3">{title}</h2>
+      <div className="space-y-2 sm:space-y-3">
         {sortedInsights.map((insight, idx) => (
           <InsightCard key={idx} insight={insight} />
         ))}

@@ -112,16 +112,16 @@ export function ScenarioAnalysis() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Scenario Analysis</h1>
-        <p className="text-gray-600">Compare returns across different assumptions</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Scenario Analysis</h1>
+        <p className="text-sm sm:text-base text-gray-600">Compare returns across different assumptions</p>
       </div>
 
       {/* Portfolio Parameters */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <h2 className="font-semibold text-gray-900 mb-4">Portfolio Parameters</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <h2 className="font-semibold text-gray-900 mb-4 text-sm sm:text-base">Portfolio Parameters</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">UPB</label>
             <input

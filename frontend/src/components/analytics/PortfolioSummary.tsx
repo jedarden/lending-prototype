@@ -58,14 +58,14 @@ export function PortfolioSummary() {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {kpis.map((kpi) => (
-        <div key={kpi.label} className="bg-white rounded-lg shadow p-5">
+        <div key={kpi.label} className="bg-white rounded-lg shadow p-4 sm:p-5">
           <div className="flex items-center gap-1.5">
-            <p className="text-sm text-gray-500">{kpi.label}</p>
+            <p className="text-xs sm:text-sm text-gray-500">{kpi.label}</p>
             <InfoTooltip content={kpi.tooltip} position="top" />
           </div>
-          <p className="text-2xl font-bold text-gray-900 mt-2">{kpi.value}</p>
+          <p className="text-xl sm:text-2xl font-bold text-gray-900 mt-1 sm:mt-2">{kpi.value}</p>
         </div>
       ))}
     </div>

@@ -96,9 +96,9 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
   }, [stateData]);
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">UPB by State</h2>
+    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+        <h2 className="text-base sm:text-lg font-semibold">UPB by State</h2>
 
         {/* View Toggle Button */}
         <div className="flex bg-gray-100 rounded-lg p-1">
@@ -127,7 +127,7 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
 
       {/* Map Container */}
       {viewMode === 'map' && (
-        <div className="relative w-full aspect-[16/9] max-h-[400px]">
+        <div className="relative w-full aspect-[16/9] max-h-[250px] sm:max-h-[350px] lg:max-h-[400px]">
           <ComposableMap
             projection="geoAlbersUsa"
             style={{ width: '100%', height: '100%' }}
