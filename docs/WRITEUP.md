@@ -1,6 +1,6 @@
 # Lending Portfolio Analysis Tool - Technical Writeup
 
-**Date:** February 2026 | **Portfolio:** 10,000 loans | **UPB:** $140.7M
+**Date:** February 2026 | **Portfolio:** 2.26M loans | **UPB:** $34.0B
 
 ---
 
