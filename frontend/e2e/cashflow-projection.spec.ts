@@ -99,7 +99,7 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
     await expect(priceSolver.or(targetIRRInput)).toBeVisible({ timeout: 10000 });
   });
 
-  test.skip('selecting a vintage updates all input fields', async ({ page }) => {
+  test('selecting a vintage updates all input fields', async ({ page }) => {
     // Use a longer timeout for this test as it involves network/data loading
     test.setTimeout(60000);
 
@@ -109,32 +109,37 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
     // Find vintage combobox (VintageTypeahead)
     const vintageCombobox = page.locator('[role="combobox"]');
 
-    // Try to interact with the combobox if it exists
-    try {
-      if (await vintageCombobox.isVisible({ timeout: 5000 })) {
-        // Click to open dropdown
-        await vintageCombobox.click();
-        await page.waitForTimeout(1000);
+    // Interact with the combobox
+    await expect(vintageCombobox).toBeVisible({ timeout: 5000 });
 
-        // Find and click a vintage option
-        const vintageOptions = page.locator('[role="listbox"] [role="option"]');
-        const optionCount = await vintageOptions.count();
+    // Click to open dropdown
+    await vintageCombobox.click();
+    await page.waitForTimeout(500);
 
-        if (optionCount > 1) {
-          // Click second option (first might be "Manual Input")
-          await vintageOptions.nth(1).click();
-          await page.waitForTimeout(1500);
-        }
-      }
-    } catch (error) {
-      // If combobox interaction fails, skip to validation
-      console.log('Vintage selection skipped:', error);
-    }
+    // Find and click a vintage option (skip "Manual Input" which is the first option)
+    const vintageOptions = page.locator('[role="listbox"] [role="option"]');
+    await expect(vintageOptions).toHaveCount(await vintageOptions.count(), { timeout: 5000 });
+
+    // Click second option (first is "Manual Input (Custom)")
+    await vintageOptions.nth(1).click();
+    await page.waitForTimeout(500);
+
+    // Verify that the vintage was selected by checking the confirmation message
+    await expect(page.locator('text=/Using actual portfolio data for/i')).toBeVisible({ timeout: 5000 });
 
     // Verify input fields exist and have values
-    const wacInput = page.locator('input[type="number"]').first();
+    // SliderTextInput uses type="text" for the input field, not type="number"
+    // Find the WAC input by looking for the label and then the text input in the same container
+    const wacLabel = page.locator('text=/^WAC$/');
+    await expect(wacLabel).toBeVisible();
+
+    // Get the text input (not number input) near the WAC label
+    const wacInput = wacLabel.locator('..').locator('..').locator('input[type="text"]').first();
     const wacValue = await wacInput.inputValue();
+
+    // Value should be populated (e.g., "9.81%" or similar)
     expect(wacValue).toBeTruthy();
+    expect(wacValue.length).toBeGreaterThan(0);
   });
 
   test('displays monthly cash flow breakdown', async ({ page }) => {
