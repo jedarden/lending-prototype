@@ -30,18 +30,20 @@ export function SliderTextInput({
   error,
   warning
 }: SliderTextInputProps) {
-  const [inputValue, setInputValue] = useState(format ? format(value) : String(value));
+  const [inputValue, setInputValue] = useState(
+    format ? format(value) : `${prefix}${value}${suffix}`
+  );
   const [isInvalid, setIsInvalid] = useState(false);
 
   // Update input value when external value changes
   useEffect(() => {
-    setInputValue(format ? format(value) : String(value));
-  }, [value, format]);
+    setInputValue(format ? format(value) : `${prefix}${value}${suffix}`);
+  }, [value, format, prefix, suffix]);
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = Number(e.target.value);
     onChange(newValue);
-    setInputValue(format ? format(newValue) : String(newValue));
+    setInputValue(format ? format(newValue) : `${prefix}${newValue}${suffix}`);
     setIsInvalid(false);
   };
 
@@ -62,11 +64,11 @@ export function SliderTextInput({
       }
 
       onChange(clamped);
-      setInputValue(format ? format(clamped) : String(clamped));
+      setInputValue(format ? format(clamped) : `${prefix}${clamped}${suffix}`);
     } else {
       // Invalid input - show error and reset to current value
       setIsInvalid(true);
-      setInputValue(format ? format(value) : String(value));
+      setInputValue(format ? format(value) : `${prefix}${value}${suffix}`);
     }
   };
 
@@ -99,7 +101,7 @@ export function SliderTextInput({
         />
         <input
           type="text"
-          value={displayValue}
+          value={inputValue}
           onChange={handleInputChange}
           onBlur={handleInputBlur}
           className={`w-20 px-2 py-1 text-sm border rounded focus:ring-2 text-right ${inputBorderClass}`}
