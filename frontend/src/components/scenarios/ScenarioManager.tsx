@@ -257,14 +257,26 @@ export function ScenarioManager() {
           throw new Error('Invalid format: customScenarios must be an array');
         }
 
-        // Validate each scenario has required fields
-        for (const scenario of data.customScenarios) {
+        // Validate and normalize each scenario
+        const normalizedScenarios = data.customScenarios.map((scenario: Record<string, unknown>) => {
           if (!scenario.id || !scenario.name || typeof scenario.cdr !== 'number') {
             throw new Error('Invalid scenario format');
           }
-        }
 
-        dispatch({ type: 'IMPORT_SCENARIOS', payload: data.customScenarios });
+          // Normalize lossSeverity if stored as percentage (> 1) instead of decimal (0-1)
+          // This prevents the "4000%" bug when editing scenarios with corrupted data
+          let lossSeverity = scenario.lossSeverity as number;
+          if (lossSeverity > 1) {
+            lossSeverity = lossSeverity / 100;
+          }
+
+          return {
+            ...scenario,
+            lossSeverity,
+          };
+        });
+
+        dispatch({ type: 'IMPORT_SCENARIOS', payload: normalizedScenarios });
         setImportError(null);
       } catch (error) {
         setImportError(error instanceof Error ? error.message : 'Failed to import scenarios');
@@ -441,7 +453,7 @@ export function ScenarioManager() {
                         </td>
                         <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.cdr.toFixed(1)}%</td>
                         <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.cpr.toFixed(1)}%</td>
-                        <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.lossSeverity.toFixed(0)}%</td>
+                        <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{(scenario.lossSeverity * 100).toFixed(0)}%</td>
                         <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.recoveryLag} mo</td>
                         <td className="px-2 sm:px-4 py-3">
                       <div className="flex items-center justify-center gap-2">

@@ -175,7 +175,7 @@ describe('ScenarioManager', () => {
             description: 'Custom scenario',
             cdr: 12,
             cpr: 15,
-            lossSeverity: 40,
+            lossSeverity: 0.40, // Stored as decimal (0-1)
             recoveryLag: 6,
             color: '#ff0000',
             price: 1.0,
@@ -276,7 +276,7 @@ describe('ScenarioManager', () => {
             description: 'From file',
             cdr: 20,
             cpr: 8,
-            lossSeverity: 50,
+            lossSeverity: 0.50, // Stored as decimal (0-1)
             recoveryLag: 12,
             color: '#00ff00',
             price: 0.95,
