@@ -20,5 +20,16 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
     },
+    // Suppress expected React error boundary stack traces from test output
+    onConsoleLog(log: string): false | void {
+      // Suppress React error stack traces from ErrorBoundary tests
+      if (log.includes('Error: Test error')) {
+        return false;
+      }
+      // Suppress analytics initialization messages
+      if (log.includes('Analytics not initialized')) {
+        return false;
+      }
+    },
   },
 });

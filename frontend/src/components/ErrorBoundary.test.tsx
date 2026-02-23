@@ -11,14 +11,19 @@ function ThrowError({ shouldThrow }: { shouldThrow: boolean }) {
 }
 
 describe('ErrorBoundary', () => {
-  // Suppress console.error for these tests
+  // Suppress console.error and console.warn for these tests
+  // (Error boundaries trigger expected React error logs)
   const originalError = console.error;
+  const originalWarn = console.warn;
+
   beforeAll(() => {
     console.error = vi.fn();
+    console.warn = vi.fn();
   });
 
   afterAll(() => {
     console.error = originalError;
+    console.warn = originalWarn;
   });
 
   it('renders children when there is no error', () => {

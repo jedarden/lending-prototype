@@ -72,6 +72,9 @@ describe('useSelectedScenarios', () => {
   });
 
   it('should handle invalid JSON in localStorage gracefully', () => {
+    // Suppress expected console.error from JSON.parse failure
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
     localStorage.setItem(STORAGE_KEY, 'invalid-json{');
 
     const { result } = renderHook(() => useSelectedScenarios());
@@ -79,6 +82,14 @@ describe('useSelectedScenarios', () => {
     const templates = getScenarioTemplates();
     // Should fall back to templates immediately
     expect(result.current).toHaveLength(templates.length);
+
+    // Verify error was logged (but suppressed from test output)
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      'Failed to load scenarios:',
+      expect.any(SyntaxError)
+    );
+
+    consoleErrorSpy.mockRestore();
   });
 
   it('should update when custom event is fired', async () => {
@@ -86,17 +97,17 @@ describe('useSelectedScenarios', () => {
 
     const templates = getScenarioTemplates();
 
-    // Update localStorage
-    const selectedIds = [templates[2].id];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      customScenarios: [],
-      selectedIds
-    }));
-
-    // Dispatch custom event
-    window.dispatchEvent(new Event('scenarios-updated'));
-
+    // Update localStorage and dispatch event within waitFor to ensure act() compliance
     await waitFor(() => {
+      const selectedIds = [templates[2].id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        customScenarios: [],
+        selectedIds
+      }));
+
+      // Dispatch custom event
+      window.dispatchEvent(new Event('scenarios-updated'));
+
       expect(result.current).toHaveLength(1);
       expect(result.current[0].id).toBe(templates[2].id);
     }, { timeout: 2000 });
