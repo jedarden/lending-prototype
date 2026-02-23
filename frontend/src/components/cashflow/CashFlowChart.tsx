@@ -1,8 +1,221 @@
-export function CashFlowChart() {
+// ============================================================================
+// Cash Flow Chart Component
+// Stacked area chart showing monthly cash flows by category
+// ============================================================================
+
+import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { useState } from 'react';
+import { InfoTooltip } from '../ui/InfoTooltip';
+import type { MonthlyCashFlow } from '@/lib/types';
+
+export interface CashFlowChartProps {
+  cashFlows: MonthlyCashFlow[];
+}
+
+interface ChartDataPoint {
+  month: number;
+  principal: number;
+  interest: number;
+  prepay: number;
+  recovery: number;
+  defaults: number;
+}
+
+/**
+ * Transform cash flow data for stacked area chart
+ * Defaults are negated to show below axis
+ */
+function transformCashFlowData(cashFlows: MonthlyCashFlow[]): ChartDataPoint[] {
+  return cashFlows.map(cf => ({
+    month: cf.month,
+    principal: cf.scheduledPrincipal,
+    interest: cf.scheduledInterest,
+    prepay: cf.prepayment,
+    recovery: cf.recovery,
+    defaults: -cf.defaultPrincipal, // Negative for below-axis rendering
+  }));
+}
+
+/**
+ * Custom tooltip formatter that handles negative values for defaults
+ */
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (!active || !payload) return null;
+
   return (
-    <div className="card">
-      <h2>CashFlowChart</h2>
-      <p className="text-gray-500">Implementation pending</p>
+    <div className="bg-white border border-gray-300 rounded p-3 shadow-lg">
+      <p className="font-semibold mb-2">Month {label}</p>
+      {payload.map((entry: any, index: number) => {
+        // For defaults, show absolute value with negative sign in label
+        const value = entry.dataKey === 'defaults' ? Math.abs(entry.value) : entry.value;
+        const isNegative = entry.dataKey === 'defaults' && entry.value < 0;
+
+        return (
+          <p key={`item-${index}`} style={{ color: entry.color }} className="text-sm">
+            {entry.name}: {isNegative ? '-' : ''}${value.toLocaleString('en-US', {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0
+            })}
+          </p>
+        );
+      })}
+      <p className="text-sm font-semibold mt-2 pt-2 border-t">
+        Net: ${payload.reduce((sum: number, p: any) => sum + p.value, 0).toLocaleString('en-US', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+        })}
+      </p>
+    </div>
+  );
+};
+
+export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(new Set());
+
+  const chartData = transformCashFlowData(cashFlows);
+
+  // Handle legend click to toggle series visibility
+  const handleLegendClick = (data: any) => {
+    const dataKey = data?.dataKey || data?.value;
+    if (!dataKey || typeof dataKey !== 'string') return;
+
+    setHiddenSeries(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(dataKey)) {
+        newSet.delete(dataKey);
+      } else {
+        newSet.add(dataKey);
+      }
+      return newSet;
+    });
+  };
+
+  // Calculate Y-axis domain to accommodate both positive and negative values
+  const maxPositive = Math.max(
+    ...chartData.map(d =>
+      (hiddenSeries.has('principal') ? 0 : d.principal) +
+      (hiddenSeries.has('interest') ? 0 : d.interest) +
+      (hiddenSeries.has('prepay') ? 0 : d.prepay) +
+      (hiddenSeries.has('recovery') ? 0 : d.recovery)
+    )
+  );
+  const maxNegative = Math.min(
+    ...chartData.map(d => hiddenSeries.has('defaults') ? 0 : d.defaults)
+  );
+
+  // Add 10% padding
+  const yDomain = [
+    Math.floor(maxNegative * 1.1),
+    Math.ceil(maxPositive * 1.1)
+  ];
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        Monthly Cash Flows
+        <InfoTooltip content="Stacked area chart showing cash flow components. Principal (blue), Interest (green), Prepayment (purple), Recovery (teal) stack above axis. Defaults (red) appear below axis as outflows." />
+      </h2>
+
+      <ResponsiveContainer width="100%" height={400}>
+        <AreaChart
+          data={chartData}
+          margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
+          stackOffset="sign"
+        >
+          <defs>
+            <linearGradient id="colorPrincipal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.3}/>
+            </linearGradient>
+            <linearGradient id="colorInterest" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="#22c55e" stopOpacity={0.3}/>
+            </linearGradient>
+            <linearGradient id="colorPrepay" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#a855f7" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="#a855f7" stopOpacity={0.3}/>
+            </linearGradient>
+            <linearGradient id="colorRecovery" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.3}/>
+            </linearGradient>
+            <linearGradient id="colorDefaults" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3}/>
+              <stop offset="95%" stopColor="#ef4444" stopOpacity={0.8}/>
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <XAxis
+            dataKey="month"
+            label={{ value: 'Month', position: 'insideBottom', offset: -10 }}
+            tick={{ fontSize: 12 }}
+          />
+          <YAxis
+            label={{ value: 'Cash Flow ($)', angle: -90, position: 'insideLeft' }}
+            tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+            domain={yDomain}
+          />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend
+            wrapperStyle={{ paddingTop: '10px', cursor: 'pointer' }}
+            onClick={handleLegendClick}
+          />
+
+          {/* Positive cash flows - stack above axis */}
+          {!hiddenSeries.has('principal') && (
+            <Area
+              type="monotone"
+              dataKey="principal"
+              name="Principal"
+              stackId="positive"
+              stroke="#3b82f6"
+              fill="url(#colorPrincipal)"
+            />
+          )}
+          {!hiddenSeries.has('interest') && (
+            <Area
+              type="monotone"
+              dataKey="interest"
+              name="Interest"
+              stackId="positive"
+              stroke="#22c55e"
+              fill="url(#colorInterest)"
+            />
+          )}
+          {!hiddenSeries.has('prepay') && (
+            <Area
+              type="monotone"
+              dataKey="prepay"
+              name="Prepayment"
+              stackId="positive"
+              stroke="#a855f7"
+              fill="url(#colorPrepay)"
+            />
+          )}
+          {!hiddenSeries.has('recovery') && (
+            <Area
+              type="monotone"
+              dataKey="recovery"
+              name="Recovery"
+              stackId="positive"
+              stroke="#14b8a6"
+              fill="url(#colorRecovery)"
+            />
+          )}
+
+          {/* Negative cash flows - stack below axis */}
+          {!hiddenSeries.has('defaults') && (
+            <Area
+              type="monotone"
+              dataKey="defaults"
+              name="Defaults"
+              stackId="negative"
+              stroke="#ef4444"
+              fill="url(#colorDefaults)"
+            />
+          )}
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   );
 }
