@@ -5,7 +5,7 @@ export interface ProjectionInputsProps {
   purchasePrice: number;
   onPurchasePriceChange: (value: number) => void;
 
-  // Annual CDR (as percentage: 1-30)
+  // Annual CDR (as percentage: 1-100)
   annualCDR: number;
   onAnnualCDRChange: (value: number) => void;
 
@@ -97,7 +97,7 @@ export function ProjectionInputs({
             value={annualCDR}
             onChange={onAnnualCDRChange}
             min={1}
-            max={30}
+            max={100}
             step={0.5}
             suffix="%"
             info="Constant Default Rate - annualized default assumption"

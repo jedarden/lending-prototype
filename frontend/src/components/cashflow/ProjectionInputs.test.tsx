@@ -103,9 +103,9 @@ describe('ProjectionInputs', () => {
     expect(sliders[0].max).toBe('110');
     expect(sliders[0].step).toBe('0.5');
 
-    // Annual CDR: 1-30, step 0.5
+    // Annual CDR: 1-100, step 0.5
     expect(sliders[1].min).toBe('1');
-    expect(sliders[1].max).toBe('30');
+    expect(sliders[1].max).toBe('100');
     expect(sliders[1].step).toBe('0.5');
 
     // Annual CPR: 5-100, step 1
