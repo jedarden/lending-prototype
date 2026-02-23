@@ -33,6 +33,13 @@ export interface CreditMetrics {
   avg_fico: number;
   avg_dti: number;
   avg_loan_size: number;
+  // Credit risk metrics (bd-37x)
+  cdr: number;                // Cumulative Default Rate (annual)
+  cpr: number;                // Cumulative Prepayment Rate (annual)
+  loss_severity: number;      // Loss Given Default (LGD)
+  recovery_rate: number;      // Recovery rate on defaults
+  expected_loss: number;      // Expected Loss (PD × LGD)
+  delinquency_rate: number;   // % of loans with recent delinquencies
 }
 
 // Vintage Performance

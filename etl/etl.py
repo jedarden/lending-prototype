@@ -193,6 +193,14 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
     impact on portfolio returns, reflecting economic reality.
 
     Example: A $100K loan at 8% matters more than a $1K loan at 25%.
+
+    Additional credit risk metrics:
+    - CDR: Cumulative Default Rate (annual)
+    - CPR: Cumulative Prepayment Rate (annual)
+    - Loss Severity: Loss rate on defaulted loans
+    - Recovery Rate: Recovery rate on defaulted loans
+    - Expected Loss: PD × LGD = CDR × Loss Severity
+    - Delinquency Rate: % of loans with recent delinquencies
     """
     # Use funded_amnt as UPB for weighting (economic reality)
     upb = df['funded_amnt']
@@ -223,13 +231,58 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
     # Average Loan Size (simple mean)
     avg_loan_size = df['funded_amnt'].mean()
 
+    # =========================================================================
+    # CREDIT RISK METRICS (bd-37x)
+    # =========================================================================
+
+    # Default Rate (CDR) - Annual
+    total_defaults = df[df['is_default']]['funded_amnt'].sum()
+    cdr_lifetime = total_defaults / total_upb if total_upb > 0 else 0.0
+    avg_term_years = df['term_months'].mean() / 12
+    cdr_annual = lifetime_to_annual_rate(cdr_lifetime, avg_term_years)
+
+    # Prepayment Rate (CPR) - Annual
+    total_prepays = df[df['is_prepaid']]['funded_amnt'].sum()
+    cpr_lifetime = total_prepays / total_upb if total_upb > 0 else 0.0
+    cpr_annual = lifetime_to_annual_rate(cpr_lifetime, avg_term_years)
+
+    # Loss Severity (LGD) - loss rate on defaults
+    charged_off = df[df['is_default']]
+    if len(charged_off) > 0:
+        total_co_principal = charged_off['funded_amnt'].sum()
+        total_recovered = charged_off['total_rec_prncp'].sum()
+        loss_severity = 1 - (total_recovered / total_co_principal) if total_co_principal > 0 else 0.0
+    else:
+        loss_severity = 0.0
+
+    # Recovery Rate - complement of loss severity
+    recovery_rate = 1 - loss_severity
+
+    # Expected Loss (EL) - PD × LGD
+    expected_loss = cdr_annual * loss_severity
+
+    # Delinquency Rate - % of loans with delinquencies in past 2 years
+    if 'delinq_2yrs' in df.columns:
+        delinquent_count = (df['delinq_2yrs'] > 0).sum()
+        delinquency_rate = delinquent_count / len(df) if len(df) > 0 else 0.0
+    else:
+        delinquency_rate = 0.0
+
     return {
+        # Original metrics
         "wac": round(wac, 4),
         "wam": round(wam, 1),
         "wala": round(wala, 1),
         "avg_fico": round(avg_fico, 1),
         "avg_dti": round(avg_dti, 2),
-        "avg_loan_size": round(avg_loan_size, 2)
+        "avg_loan_size": round(avg_loan_size, 2),
+        # New credit risk metrics (bd-37x)
+        "cdr": round(cdr_annual, 4),
+        "cpr": round(cpr_annual, 4),
+        "loss_severity": round(loss_severity, 4),
+        "recovery_rate": round(recovery_rate, 4),
+        "expected_loss": round(expected_loss, 4),
+        "delinquency_rate": round(delinquency_rate, 4)
     }
 
 

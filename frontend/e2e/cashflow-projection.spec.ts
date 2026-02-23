@@ -152,71 +152,90 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
   });
 
   test('legend items toggle series visibility with strikethrough', async ({ page }) => {
-    // Wait for chart to load
+    // Wait for page to load
     await page.waitForTimeout(1000);
 
-    // Find a legend item (e.g., "Principal")
-    const principalLegend = page.locator('text=Principal').filter({ hasText: /^Principal$/ }).first();
-    await expect(principalLegend).toBeVisible({ timeout: 10000 });
+    // Click the Chart button to switch to chart view
+    const chartButton = page.getByRole('button', { name: 'Chart' });
+    await chartButton.click();
+    await page.waitForTimeout(1000);
+
+    // Find the chart legend - it's a ul element containing li elements
+    // Use a more specific selector: ul with cursor-pointer li elements
+    const legendItems = page.locator('li.cursor-pointer');
+    await expect(legendItems.first()).toBeVisible({ timeout: 10000 });
+
+    // Find the Principal legend item by its text content
+    const principalLegendItem = legendItems.filter({ hasText: /^Principal$/ }).first();
+    await expect(principalLegendItem).toBeVisible();
+
+    // Get the text span within the legend item (second span)
+    const principalTextSpan = principalLegendItem.locator('span.text-sm');
 
     // Check initial state - should not have strikethrough
-    const initialClasses = await principalLegend.getAttribute('class');
-    expect(initialClasses).not.toContain('line-through');
+    await expect(principalTextSpan).toHaveClass(/text-gray-700/);
+    await expect(principalTextSpan).not.toHaveClass(/line-through/);
 
-    // Click to hide series
-    await principalLegend.click();
-    await page.waitForTimeout(200);
+    // Click the legend item to hide series
+    await principalLegendItem.click();
+    await page.waitForTimeout(300);
 
-    // Should now have strikethrough
-    const clickedClasses = await principalLegend.getAttribute('class');
-    expect(clickedClasses).toContain('line-through');
-    expect(clickedClasses).toContain('text-gray-400');
+    // Should now have strikethrough and gray-400
+    await expect(principalTextSpan).toHaveClass(/line-through/);
+    await expect(principalTextSpan).toHaveClass(/text-gray-400/);
 
     // Click again to show series
-    await principalLegend.click();
-    await page.waitForTimeout(200);
+    await principalLegendItem.click();
+    await page.waitForTimeout(300);
 
-    // Should remove strikethrough
-    const restoredClasses = await principalLegend.getAttribute('class');
-    expect(restoredClasses).not.toContain('line-through');
-    expect(restoredClasses).toContain('text-gray-700');
+    // Should remove strikethrough and restore gray-700
+    await expect(principalTextSpan).not.toHaveClass(/line-through/);
+    await expect(principalTextSpan).toHaveClass(/text-gray-700/);
   });
 
   test('multiple legend items can be toggled independently', async ({ page }) => {
     await page.waitForTimeout(1000);
 
-    // Find multiple legend items
-    const principalLegend = page.locator('text=Principal').filter({ hasText: /^Principal$/ }).first();
-    const interestLegend = page.locator('text=Interest').filter({ hasText: /^Interest$/ }).first();
-    const prepaymentLegend = page.locator('text=Prepayment').filter({ hasText: /^Prepayment$/ }).first();
+    // Click the Chart button to switch to chart view
+    const chartButton = page.getByRole('button', { name: 'Chart' });
+    await chartButton.click();
+    await page.waitForTimeout(1000);
 
-    await expect(principalLegend).toBeVisible({ timeout: 10000 });
-    await expect(interestLegend).toBeVisible();
-    await expect(prepaymentLegend).toBeVisible();
+    // Find all legend items
+    const legendItems = page.locator('li.cursor-pointer');
+    await expect(legendItems.first()).toBeVisible({ timeout: 10000 });
+
+    // Find specific legend items
+    const principalItem = legendItems.filter({ hasText: /^Principal$/ }).first();
+    const interestItem = legendItems.filter({ hasText: /^Interest$/ }).first();
+    const prepaymentItem = legendItems.filter({ hasText: /^Prepayment$/ }).first();
+
+    await expect(principalItem).toBeVisible();
+    await expect(interestItem).toBeVisible();
+    await expect(prepaymentItem).toBeVisible();
+
+    // Get text spans
+    const principalText = principalItem.locator('span.text-sm');
+    const interestText = interestItem.locator('span.text-sm');
+    const prepaymentText = prepaymentItem.locator('span.text-sm');
 
     // Hide Principal and Prepayment
-    await principalLegend.click();
-    await page.waitForTimeout(100);
-    await prepaymentLegend.click();
-    await page.waitForTimeout(100);
+    await principalItem.click();
+    await page.waitForTimeout(300);
+    await prepaymentItem.click();
+    await page.waitForTimeout(300);
 
     // Check states
-    const principalClasses = await principalLegend.getAttribute('class');
-    const interestClasses = await interestLegend.getAttribute('class');
-    const prepaymentClasses = await prepaymentLegend.getAttribute('class');
-
-    expect(principalClasses).toContain('line-through');
-    expect(interestClasses).not.toContain('line-through');
-    expect(prepaymentClasses).toContain('line-through');
+    await expect(principalText).toHaveClass(/line-through/);
+    await expect(interestText).not.toHaveClass(/line-through/);
+    await expect(prepaymentText).toHaveClass(/line-through/);
 
     // Restore Principal
-    await principalLegend.click();
-    await page.waitForTimeout(100);
+    await principalItem.click();
+    await page.waitForTimeout(300);
 
-    const restoredPrincipalClasses = await principalLegend.getAttribute('class');
-    const stillHiddenPrepaymentClasses = await prepaymentLegend.getAttribute('class');
-
-    expect(restoredPrincipalClasses).not.toContain('line-through');
-    expect(stillHiddenPrepaymentClasses).toContain('line-through');
+    // Verify final states
+    await expect(principalText).not.toHaveClass(/line-through/);
+    await expect(prepaymentText).toHaveClass(/line-through/);
   });
 });
