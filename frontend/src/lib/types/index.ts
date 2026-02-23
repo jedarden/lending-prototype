@@ -145,6 +145,8 @@ export interface Scenario {
   cdr: number;
   cpr: number;
   lossSeverity: number;
+  recoveryLag: number;
+  color: string;
   price: number;
   irr: number;
 }

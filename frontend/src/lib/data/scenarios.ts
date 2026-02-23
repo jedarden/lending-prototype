@@ -74,6 +74,8 @@ export function getScenarioTemplates(): Scenario[] {
     cdr: baseCDR * template.cdrMultiplier,
     cpr: baseCPR * template.cprMultiplier,
     lossSeverity: baseLossSeverity,
+    recoveryLag: 6, // Default 6 months recovery lag
+    color: template.color,
     price: 1.0, // Par price as default
     irr: 0, // Will be calculated by cash flow engine
   }));
