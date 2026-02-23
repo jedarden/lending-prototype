@@ -1,0 +1,684 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - navigation [ref=e4]:
+      - generic [ref=e6]:
+        - generic [ref=e8]: LP
+        - generic [ref=e9]:
+          - generic [ref=e10]: Lending
+          - generic [ref=e11]: Portfolio Analysis
+      - generic [ref=e12]:
+        - link "Portfolio Analytics Explore portfolio composition and performance" [ref=e13] [cursor=pointer]:
+          - /url: /analytics
+          - img [ref=e14]
+          - generic [ref=e17]:
+            - generic [ref=e18]: Portfolio Analytics
+            - generic [ref=e19]: Explore portfolio composition and performance
+        - link "Cash Flow Projection Model returns and calculate IRR" [ref=e20] [cursor=pointer]:
+          - /url: /cashflow
+          - img [ref=e21]
+          - generic [ref=e23]:
+            - generic [ref=e24]: Cash Flow Projection
+            - generic [ref=e25]: Model returns and calculate IRR
+        - link "Scenario Analysis Compare base, stress, and upside cases" [ref=e26] [cursor=pointer]:
+          - /url: /scenarios
+          - img [ref=e27]
+          - generic [ref=e30]:
+            - generic [ref=e31]: Scenario Analysis
+            - generic [ref=e32]: Compare base, stress, and upside cases
+      - generic [ref=e34]:
+        - text: Built for Aravalli Capital
+        - text: Associate Assessment
+    - generic [ref=e35]:
+      - banner [ref=e36]:
+        - generic [ref=e37]:
+          - heading "Lending Portfolio Analysis Tool" [level=1] [ref=e38]
+          - generic [ref=e39]: v0.1.91
+        - generic [ref=e40]: local · 2/23/2026
+      - main [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]:
+            - heading "Portfolio Analytics" [level=1] [ref=e44]
+            - paragraph [ref=e45]: Overview of portfolio composition, credit metrics, and performance
+          - generic [ref=e46]:
+            - generic [ref=e47]:
+              - generic [ref=e48]:
+                - paragraph [ref=e49]: Total UPB
+                - button "Show info" [ref=e50]:
+                  - img [ref=e52]
+              - paragraph [ref=e54]: $34.02B
+            - generic [ref=e55]:
+              - generic [ref=e56]:
+                - paragraph [ref=e57]: Loan Count
+                - button "Show info" [ref=e58]:
+                  - img [ref=e60]
+              - paragraph [ref=e62]: 2.26M
+            - generic [ref=e63]:
+              - generic [ref=e64]:
+                - paragraph [ref=e65]: Avg Loan Size
+                - button "Show info" [ref=e66]:
+                  - img [ref=e68]
+              - paragraph [ref=e70]: $15,046.93
+            - generic [ref=e71]:
+              - generic [ref=e72]:
+                - paragraph [ref=e73]: Date Range
+                - button "Show info" [ref=e74]:
+                  - img [ref=e76]
+              - paragraph [ref=e78]: 2007-06 to 2018-12
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - heading "Pool Stratification Show info" [level=2] [ref=e81]:
+                - text: Pool Stratification
+                - button "Show info" [ref=e82]:
+                  - img [ref=e84]
+              - combobox [ref=e86]:
+                - option "By Grade" [selected]
+                - option "By Term"
+                - option "By Purpose"
+                - option "By State"
+                - option "By Vintage"
+            - table [ref=e90]:
+              - rowgroup [ref=e91]:
+                - row "Segment UPB Count % of Pool Show info Avg Rate Show info CDR Show info" [ref=e92]:
+                  - columnheader "Segment" [ref=e93] [cursor=pointer]:
+                    - generic [ref=e94]:
+                      - generic [ref=e95]: Segment
+                      - img [ref=e96]
+                  - columnheader "UPB" [ref=e98] [cursor=pointer]:
+                    - generic [ref=e99]:
+                      - generic [ref=e100]: UPB
+                      - img [ref=e101]
+                  - columnheader "Count" [ref=e103] [cursor=pointer]:
+                    - generic [ref=e104]:
+                      - generic [ref=e105]: Count
+                      - img [ref=e106]
+                  - columnheader "% of Pool Show info" [ref=e108] [cursor=pointer]:
+                    - generic [ref=e109]:
+                      - generic [ref=e110]: "% of Pool"
+                      - img [ref=e111]
+                      - button "Show info" [ref=e113]:
+                        - img [ref=e115]
+                  - columnheader "Avg Rate Show info" [ref=e117] [cursor=pointer]:
+                    - generic [ref=e118]:
+                      - generic [ref=e119]: Avg Rate
+                      - img [ref=e120]
+                      - button "Show info" [ref=e122]:
+                        - img [ref=e124]
+                  - columnheader "CDR Show info" [ref=e126] [cursor=pointer]:
+                    - generic [ref=e127]:
+                      - generic [ref=e128]: CDR
+                      - img [ref=e129]
+                      - button "Show info" [ref=e131]:
+                        - img [ref=e133]
+              - rowgroup [ref=e135]:
+                - row "Grade C $9.78B 650,053 28.74% 14.14% 13.18%" [ref=e136]:
+                  - cell "Grade C" [ref=e137]
+                  - cell "$9.78B" [ref=e138]
+                  - cell "650,053" [ref=e139]
+                  - cell "28.74%" [ref=e140]:
+                    - generic [ref=e142]: 28.74%
+                  - cell "14.14%" [ref=e146]
+                  - cell "13.18%" [ref=e147]
+                - row "Grade B $9.40B 663,557 27.65% 10.68% 7.92%" [ref=e148]:
+                  - cell "Grade B" [ref=e149]
+                  - cell "$9.40B" [ref=e150]
+                  - cell "663,557" [ref=e151]
+                  - cell "27.65%" [ref=e152]:
+                    - generic [ref=e154]: 27.65%
+                  - cell "10.68%" [ref=e158]
+                  - cell "7.92%" [ref=e159]
+                - row "Grade A $6.32B 433,027 18.59% 7.08% 3.28%" [ref=e160]:
+                  - cell "Grade A" [ref=e161]
+                  - cell "$6.32B" [ref=e162]
+                  - cell "433,027" [ref=e163]
+                  - cell "18.59%" [ref=e164]:
+                    - generic [ref=e166]: 18.59%
+                  - cell "7.08%" [ref=e170]
+                  - cell "3.28%" [ref=e171]
+                - row "Grade D $5.10B 324,424 14.99% 18.14% 18.82%" [ref=e172]:
+                  - cell "Grade D" [ref=e173]
+                  - cell "$5.10B" [ref=e174]
+                  - cell "324,424" [ref=e175]
+                  - cell "14.99%" [ref=e176]:
+                    - generic [ref=e178]: 14.99%
+                  - cell "18.14%" [ref=e182]
+                  - cell "18.82%" [ref=e183]
+                - row "Grade E $2.37B 135,639 6.96% 21.83% 26.57%" [ref=e184]:
+                  - cell "Grade E" [ref=e185]
+                  - cell "$2.37B" [ref=e186]
+                  - cell "135,639" [ref=e187]
+                  - cell "6.96%" [ref=e188]:
+                    - generic [ref=e190]: 6.96%
+                  - cell "21.83%" [ref=e194]
+                  - cell "26.57%" [ref=e195]
+                - row "Grade F $799.4M 41,800 2.35% 25.45% 34.67%" [ref=e196]:
+                  - cell "Grade F" [ref=e197]
+                  - cell "$799.4M" [ref=e198]
+                  - cell "41,800" [ref=e199]
+                  - cell "2.35%" [ref=e200]:
+                    - generic [ref=e202]: 2.35%
+                  - cell "25.45%" [ref=e206]
+                  - cell "34.67%" [ref=e207]
+                - row "Grade G $248.0M 12,168 0.73% 28.07% 37.48%" [ref=e208]:
+                  - cell "Grade G" [ref=e209]
+                  - cell "$248.0M" [ref=e210]
+                  - cell "12,168" [ref=e211]
+                  - cell "0.73%" [ref=e212]:
+                    - generic [ref=e214]: 0.73%
+                  - cell "28.07%" [ref=e218]
+                  - cell "37.48%" [ref=e219]
+          - generic [ref=e220]:
+            - generic [ref=e221]:
+              - heading "Credit Metrics" [level=2] [ref=e222]
+              - generic [ref=e223]:
+                - generic [ref=e224]:
+                  - generic [ref=e225]:
+                    - paragraph [ref=e226]: 13.38%
+                    - button "Show info" [ref=e227]:
+                      - img [ref=e229]
+                  - paragraph [ref=e231]: WAC
+                - generic [ref=e232]:
+                  - generic [ref=e233]:
+                    - paragraph [ref=e234]: 19.3 mo
+                    - button "Show info" [ref=e235]:
+                      - img [ref=e237]
+                  - paragraph [ref=e239]: WAM
+                - generic [ref=e240]:
+                  - generic [ref=e241]:
+                    - paragraph [ref=e242]: 30.6 mo
+                    - button "Show info" [ref=e243]:
+                      - img [ref=e245]
+                  - paragraph [ref=e247]: WALA
+                - generic [ref=e248]:
+                  - generic [ref=e249]:
+                    - paragraph [ref=e250]: "703"
+                    - button "Show info" [ref=e251]:
+                      - img [ref=e253]
+                  - paragraph [ref=e255]: Avg FICO
+                - generic [ref=e256]:
+                  - generic [ref=e257]:
+                    - paragraph [ref=e258]: 1920.00%
+                    - button "Show info" [ref=e259]:
+                      - img [ref=e261]
+                  - paragraph [ref=e263]: Avg DTI
+                - generic [ref=e264]:
+                  - generic [ref=e265]:
+                    - paragraph [ref=e266]: $15.0K
+                    - button "Show info" [ref=e267]:
+                      - img [ref=e269]
+                  - paragraph [ref=e271]: Avg Size
+            - generic [ref=e272]:
+              - generic [ref=e273]:
+                - heading "UPB by State" [level=2] [ref=e274]
+                - generic [ref=e275]:
+                  - button "Map" [ref=e276]
+                  - button "Table" [ref=e277]
+              - img [ref=e279]
+              - generic [ref=e333]:
+                - generic [ref=e334]: $0
+                - generic [ref=e335]: UPB Distribution
+                - generic [ref=e336]: $4.81B
+          - generic [ref=e338]:
+            - heading "Vintage Performance Show info" [level=2] [ref=e339]:
+              - text: Vintage Performance
+              - button "Show info" [ref=e340]:
+                - img [ref=e342]
+            - generic [ref=e346]:
+              - list [ref=e348] [cursor=pointer]:
+                - listitem [ref=e349]:
+                  - img "CDR (Default) legend icon" [ref=e350]
+                  - text: CDR (Default)
+                - listitem [ref=e352]:
+                  - img "CPR (Prepay) legend icon" [ref=e353]
+                  - text: CPR (Prepay)
+              - application [ref=e355]:
+                - generic [ref=e560]:
+                  - generic [ref=e561]:
+                    - generic [ref=e563]: 2007Q2
+                    - generic [ref=e565]: 2007Q4
+                    - generic [ref=e567]: 2008Q2
+                    - generic [ref=e569]: 2008Q4
+                    - generic [ref=e571]: 2009Q2
+                    - generic [ref=e573]: 2009Q4
+                    - generic [ref=e575]: 2010Q2
+                    - generic [ref=e577]: 2010Q4
+                    - generic [ref=e579]: 2011Q2
+                    - generic [ref=e581]: 2011Q4
+                    - generic [ref=e583]: 2012Q2
+                    - generic [ref=e585]: 2012Q4
+                    - generic [ref=e587]: 2013Q2
+                    - generic [ref=e589]: 2013Q4
+                    - generic [ref=e591]: 2014Q2
+                    - generic [ref=e593]: 2014Q4
+                    - generic [ref=e595]: 2015Q2
+                    - generic [ref=e597]: 2015Q4
+                    - generic [ref=e599]: 2016Q2
+                    - generic [ref=e601]: 2016Q4
+                    - generic [ref=e603]: 2017Q2
+                    - generic [ref=e605]: 2017Q4
+                    - generic [ref=e607]: 2018Q2
+                    - generic [ref=e609]: 2018Q4
+                  - generic [ref=e610]:
+                    - generic [ref=e612]: 0%
+                    - generic [ref=e614]: 25%
+                    - generic [ref=e616]: 50%
+                    - generic [ref=e618]: 75%
+                    - generic [ref=e620]: 100%
+          - generic [ref=e621]:
+            - generic [ref=e622]:
+              - heading "Cumulative CDR Curves Show info" [level=2] [ref=e623]:
+                - text: Cumulative CDR Curves
+                - button "Show info" [ref=e624]:
+                  - img [ref=e626]
+              - generic [ref=e628]:
+                - generic [ref=e629]: "Metric:"
+                - generic [ref=e630]:
+                  - button "CDR" [pressed] [ref=e631]
+                  - button "CPR" [ref=e632]
+            - img "Line chart showing cumulative CDR curves by vintage over loan age. Displays 47 vintage groups." [ref=e633]:
+              - generic [ref=e635]:
+                - list [ref=e637] [cursor=pointer]:
+                  - listitem [ref=e638]:
+                    - img "2007Q2 legend icon" [ref=e639]
+                    - text: 2007Q2
+                  - listitem [ref=e641]:
+                    - img "2007Q3 legend icon" [ref=e642]
+                    - text: 2007Q3
+                  - listitem [ref=e644]:
+                    - img "2007Q4 legend icon" [ref=e645]
+                    - text: 2007Q4
+                  - listitem [ref=e647]:
+                    - img "2008Q1 legend icon" [ref=e648]
+                    - text: 2008Q1
+                  - listitem [ref=e650]:
+                    - img "2008Q2 legend icon" [ref=e651]
+                    - text: 2008Q2
+                  - listitem [ref=e653]:
+                    - img "2008Q3 legend icon" [ref=e654]
+                    - text: 2008Q3
+                  - listitem [ref=e656]:
+                    - img "2008Q4 legend icon" [ref=e657]
+                    - text: 2008Q4
+                  - listitem [ref=e659]:
+                    - img "2009Q1 legend icon" [ref=e660]
+                    - text: 2009Q1
+                  - listitem [ref=e662]:
+                    - img "2009Q2 legend icon" [ref=e663]
+                    - text: 2009Q2
+                  - listitem [ref=e665]:
+                    - img "2009Q3 legend icon" [ref=e666]
+                    - text: 2009Q3
+                  - listitem [ref=e668]:
+                    - img "2009Q4 legend icon" [ref=e669]
+                    - text: 2009Q4
+                  - listitem [ref=e671]:
+                    - img "2010Q1 legend icon" [ref=e672]
+                    - text: 2010Q1
+                  - listitem [ref=e674]:
+                    - img "2010Q2 legend icon" [ref=e675]
+                    - text: 2010Q2
+                  - listitem [ref=e677]:
+                    - img "2010Q3 legend icon" [ref=e678]
+                    - text: 2010Q3
+                  - listitem [ref=e680]:
+                    - img "2010Q4 legend icon" [ref=e681]
+                    - text: 2010Q4
+                  - listitem [ref=e683]:
+                    - img "2011Q1 legend icon" [ref=e684]
+                    - text: 2011Q1
+                  - listitem [ref=e686]:
+                    - img "2011Q2 legend icon" [ref=e687]
+                    - text: 2011Q2
+                  - listitem [ref=e689]:
+                    - img "2011Q3 legend icon" [ref=e690]
+                    - text: 2011Q3
+                  - listitem [ref=e692]:
+                    - img "2011Q4 legend icon" [ref=e693]
+                    - text: 2011Q4
+                  - listitem [ref=e695]:
+                    - img "2012Q1 legend icon" [ref=e696]
+                    - text: 2012Q1
+                  - listitem [ref=e698]:
+                    - img "2012Q2 legend icon" [ref=e699]
+                    - text: 2012Q2
+                  - listitem [ref=e701]:
+                    - img "2012Q3 legend icon" [ref=e702]
+                    - text: 2012Q3
+                  - listitem [ref=e704]:
+                    - img "2012Q4 legend icon" [ref=e705]
+                    - text: 2012Q4
+                  - listitem [ref=e707]:
+                    - img "2013Q1 legend icon" [ref=e708]
+                    - text: 2013Q1
+                  - listitem [ref=e710]:
+                    - img "2013Q2 legend icon" [ref=e711]
+                    - text: 2013Q2
+                  - listitem [ref=e713]:
+                    - img "2013Q3 legend icon" [ref=e714]
+                    - text: 2013Q3
+                  - listitem [ref=e716]:
+                    - img "2013Q4 legend icon" [ref=e717]
+                    - text: 2013Q4
+                  - listitem [ref=e719]:
+                    - img "2014Q1 legend icon" [ref=e720]
+                    - text: 2014Q1
+                  - listitem [ref=e722]:
+                    - img "2014Q2 legend icon" [ref=e723]
+                    - text: 2014Q2
+                  - listitem [ref=e725]:
+                    - img "2014Q3 legend icon" [ref=e726]
+                    - text: 2014Q3
+                  - listitem [ref=e728]:
+                    - img "2014Q4 legend icon" [ref=e729]
+                    - text: 2014Q4
+                  - listitem [ref=e731]:
+                    - img "2015Q1 legend icon" [ref=e732]
+                    - text: 2015Q1
+                  - listitem [ref=e734]:
+                    - img "2015Q2 legend icon" [ref=e735]
+                    - text: 2015Q2
+                  - listitem [ref=e737]:
+                    - img "2015Q3 legend icon" [ref=e738]
+                    - text: 2015Q3
+                  - listitem [ref=e740]:
+                    - img "2015Q4 legend icon" [ref=e741]
+                    - text: 2015Q4
+                  - listitem [ref=e743]:
+                    - img "2016Q1 legend icon" [ref=e744]
+                    - text: 2016Q1
+                  - listitem [ref=e746]:
+                    - img "2016Q2 legend icon" [ref=e747]
+                    - text: 2016Q2
+                  - listitem [ref=e749]:
+                    - img "2016Q3 legend icon" [ref=e750]
+                    - text: 2016Q3
+                  - listitem [ref=e752]:
+                    - img "2016Q4 legend icon" [ref=e753]
+                    - text: 2016Q4
+                  - listitem [ref=e755]:
+                    - img "2017Q1 legend icon" [ref=e756]
+                    - text: 2017Q1
+                  - listitem [ref=e758]:
+                    - img "2017Q2 legend icon" [ref=e759]
+                    - text: 2017Q2
+                  - listitem [ref=e761]:
+                    - img "2017Q3 legend icon" [ref=e762]
+                    - text: 2017Q3
+                  - listitem [ref=e764]:
+                    - img "2017Q4 legend icon" [ref=e765]
+                    - text: 2017Q4
+                  - listitem [ref=e767]:
+                    - img "2018Q1 legend icon" [ref=e768]
+                    - text: 2018Q1
+                  - listitem [ref=e770]:
+                    - img "2018Q2 legend icon" [ref=e771]
+                    - text: 2018Q2
+                  - listitem [ref=e773]:
+                    - img "2018Q3 legend icon" [ref=e774]
+                    - text: 2018Q3
+                  - listitem [ref=e776]:
+                    - img "2018Q4 legend icon" [ref=e777]
+                    - text: 2018Q4
+                - application [ref=e779]:
+                  - generic [ref=e884]:
+                    - generic [ref=e885]:
+                      - generic [ref=e887]: "1"
+                      - generic [ref=e889]: "2"
+                      - generic [ref=e891]: "3"
+                      - generic [ref=e893]: "4"
+                      - generic [ref=e895]: "5"
+                      - generic [ref=e897]: "6"
+                      - generic [ref=e899]: "7"
+                      - generic [ref=e901]: "8"
+                      - generic [ref=e903]: "9"
+                      - generic [ref=e905]: "10"
+                      - generic [ref=e907]: "11"
+                      - generic [ref=e909]: "12"
+                      - generic [ref=e911]: "13"
+                      - generic [ref=e913]: "14"
+                      - generic [ref=e915]: "15"
+                      - generic [ref=e917]: "16"
+                      - generic [ref=e919]: "17"
+                      - generic [ref=e921]: "18"
+                      - generic [ref=e923]: "19"
+                      - generic [ref=e925]: "20"
+                      - generic [ref=e927]: "21"
+                      - generic [ref=e929]: "22"
+                      - generic [ref=e931]: "23"
+                      - generic [ref=e933]: "24"
+                      - generic [ref=e935]: "25"
+                      - generic [ref=e937]: "26"
+                      - generic [ref=e939]: "27"
+                      - generic [ref=e941]: "28"
+                      - generic [ref=e943]: "29"
+                      - generic [ref=e945]: "30"
+                      - generic [ref=e947]: "31"
+                      - generic [ref=e949]: "32"
+                      - generic [ref=e951]: "33"
+                      - generic [ref=e953]: "34"
+                      - generic [ref=e955]: "35"
+                      - generic [ref=e957]: "36"
+                      - generic [ref=e959]: "37"
+                      - generic [ref=e961]: "38"
+                      - generic [ref=e963]: "39"
+                      - generic [ref=e965]: "40"
+                      - generic [ref=e967]: "41"
+                      - generic [ref=e969]: "42"
+                      - generic [ref=e971]: "43"
+                      - generic [ref=e973]: "44"
+                      - generic [ref=e975]: "45"
+                    - generic [ref=e976]: Loan Age (months)
+                    - generic [ref=e977]:
+                      - generic [ref=e979]: 0%
+                      - generic [ref=e981]: 7%
+                      - generic [ref=e983]: 14%
+                      - generic [ref=e985]: 25%
+                    - generic [ref=e986]: Cumulative Rate (%)
+          - generic [ref=e987]:
+            - generic [ref=e989]:
+              - generic [ref=e990]:
+                - generic [ref=e991]:
+                  - heading "Loan Status Distribution" [level=3] [ref=e992]
+                  - paragraph [ref=e993]: Portfolio snapshot by loan status
+                - generic [ref=e994]:
+                  - generic "Warning" [ref=e995]: ⚠
+                  - paragraph [ref=e996]: Approximation from snapshot data
+              - generic [ref=e997]:
+                - generic [ref=e998]:
+                  - 'generic "Current: 85.0%" [ref=e999]'
+                  - 'generic "Fully Paid: NaN%"'
+                  - 'generic "Charged Off: NaN%"'
+                  - 'generic "Late: NaN%"'
+                - generic [ref=e1000]:
+                  - generic [ref=e1001]:
+                    - generic [ref=e1003]: Current
+                    - generic [ref=e1004]: 85.0%
+                  - generic [ref=e1005]:
+                    - generic [ref=e1007]: Fully Paid
+                    - generic [ref=e1008]: NaN%
+                  - generic [ref=e1009]:
+                    - generic [ref=e1011]: Charged Off
+                    - generic [ref=e1012]: NaN%
+                  - generic [ref=e1013]:
+                    - generic [ref=e1015]: Late
+                    - generic [ref=e1016]: NaN%
+            - generic [ref=e1017]:
+              - heading "Portfolio Insights" [level=2] [ref=e1018]
+              - generic [ref=e1019]:
+                - generic [ref=e1020]:
+                  - generic [ref=e1021]:
+                    - img "warning" [ref=e1022]: ⚠️
+                    - generic [ref=e1023]:
+                      - generic [ref=e1025]: Concentration Risk
+                      - heading "High Purpose Concentration" [level=3] [ref=e1026]
+                  - paragraph [ref=e1027]: Debt Consolidation represents 60.0% of the portfolio by UPB.
+                  - generic [ref=e1028]:
+                    - generic [ref=e1029]: "Recommendation:"
+                    - generic [ref=e1030]: Consider diversification or stress testing specific to this loan purpose.
+                - generic [ref=e1031]:
+                  - generic [ref=e1032]:
+                    - img "info" [ref=e1033]: ℹ️
+                    - generic [ref=e1034]:
+                      - generic [ref=e1036]: Credit Performance
+                      - heading "Low Default Rates" [level=3] [ref=e1037]
+                  - paragraph [ref=e1038]: Recent vintages show strong performance with average CDR of 2.9%.
+                  - generic [ref=e1039]:
+                    - generic [ref=e1040]: "Recommendation:"
+                    - generic [ref=e1041]: Historical performance supports base case CDR around 8-10%.
+                - generic [ref=e1042]:
+                  - generic [ref=e1043]:
+                    - img "info" [ref=e1044]: ℹ️
+                    - generic [ref=e1045]:
+                      - generic [ref=e1047]: Yield
+                      - heading "Moderate Yield Portfolio" [level=3] [ref=e1048]
+                  - paragraph [ref=e1049]: Portfolio weighted average coupon of 13.1% represents moderate-yield segment with balanced risk-return profile.
+                  - generic [ref=e1050]:
+                    - generic [ref=e1051]: "Recommendation:"
+                    - generic [ref=e1052]: Yield level supports standard market pricing with typical credit enhancement structures.
+                - generic [ref=e1053]:
+                  - generic [ref=e1054]:
+                    - img "info" [ref=e1055]: ℹ️
+                    - generic [ref=e1056]:
+                      - generic [ref=e1058]: Geographic Risk
+                      - 'heading "Geographic Diversification: CA at 14.1%" [level=3] [ref=e1059]'
+                  - paragraph [ref=e1060]: Largest state exposure is CA at 14.1%, indicating good geographic diversification below 15% concentration threshold.
+                  - generic [ref=e1061]:
+                    - generic [ref=e1062]: "Recommendation:"
+                    - generic [ref=e1063]: Continue monitoring state-level concentrations, especially in states with volatile economic conditions.
+                - generic [ref=e1064]:
+                  - generic [ref=e1065]:
+                    - img "info" [ref=e1066]: ℹ️
+                    - generic [ref=e1067]:
+                      - generic [ref=e1069]: Credit Quality
+                      - heading "Short-Term Portfolio Profile" [level=3] [ref=e1070]
+                  - paragraph [ref=e1071]: Portfolio is 60.3% 36-month loans, indicating shorter duration exposure with faster principal return.
+                  - generic [ref=e1072]:
+                    - generic [ref=e1073]: "Recommendation:"
+                    - generic [ref=e1074]: Shorter terms reduce refinancing risk but may require more frequent reinvestment strategies.
+      - contentinfo [ref=e1075]:
+        - generic [ref=e1076]:
+          - generic [ref=e1077]: Lending Portfolio Analysis Tool · Aravalli Capital Associate Assessment
+          - generic [ref=e1078]:
+            - generic [ref=e1079]: v0.1.91
+            - generic [ref=e1080]: ·
+            - 'generic "Git commit: d4da742" [ref=e1081]': d4da742
+            - generic [ref=e1082]: ·
+            - generic [ref=e1083]: 2026-02-23
+  - button "/agentation v2.2.1 Output Detail Standard React Components Marker Colour Purple Blue Cyan Green Yellow Orange Red Clear on copy/send Block page interactions Manage MCP & Webhooks Manage MCP & Webhooks MCP Connection MCP connection allows agents to receive and act on annotations. Learn more Webhooks Auto-Send The webhook URL will receive live annotation changes and annotation data." [ref=e1084] [cursor=pointer]:
+    - img [ref=e1086]
+    - generic:
+      - generic:
+        - button:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button:
+          - img
+      - generic:
+        - button:
+          - img
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic: /agentation
+            - generic: v2.2.1
+            - button "Switch to light mode":
+              - generic:
+                - generic:
+                  - img
+          - generic:
+            - generic:
+              - generic:
+                - text: Output Detail
+                - generic:
+                  - generic:
+                    - img
+              - button "Standard":
+                - generic: Standard
+            - generic:
+              - generic:
+                - text: React Components
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - checkbox [checked]
+          - generic:
+            - generic: Marker Colour
+            - generic:
+              - button "Purple":
+                - generic "Purple"
+              - button "Blue":
+                - generic "Blue"
+              - button "Cyan":
+                - generic "Cyan"
+              - button "Green":
+                - generic "Green"
+              - button "Yellow":
+                - generic "Yellow"
+              - button "Orange":
+                - generic "Orange"
+              - button "Red":
+                - generic "Red"
+          - generic:
+            - generic:
+              - checkbox "Clear on copy/send"
+              - generic:
+                - text: Clear on copy/send
+                - generic:
+                  - generic:
+                    - img
+            - generic:
+              - checkbox "Block page interactions" [checked]
+              - generic:
+                - img
+              - generic: Block page interactions
+          - generic:
+            - button "Manage MCP & Webhooks":
+              - generic: Manage MCP & Webhooks
+              - generic:
+                - img
+        - generic:
+          - button "Manage MCP & Webhooks":
+            - img
+            - generic: Manage MCP & Webhooks
+          - generic:
+            - generic:
+              - generic:
+                - text: MCP Connection
+                - generic:
+                  - generic:
+                    - img
+            - paragraph:
+              - text: MCP connection allows agents to receive and act on annotations.
+              - link "Learn more":
+                - /url: https://agentation.dev/mcp
+          - generic:
+            - generic:
+              - generic:
+                - text: Webhooks
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - generic: Auto-Send
+                - generic:
+                  - checkbox [checked] [disabled]
+            - paragraph: The webhook URL will receive live annotation changes and annotation data.
+            - textbox "Webhook URL"
+  - generic [ref=e1089]: 7%
+```

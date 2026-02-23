@@ -1,0 +1,715 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - navigation [ref=e4]:
+      - generic [ref=e6]:
+        - generic [ref=e8]: LP
+        - generic [ref=e9]:
+          - generic [ref=e10]: Lending
+          - generic [ref=e11]: Portfolio Analysis
+      - generic [ref=e12]:
+        - link "Portfolio Analytics Explore portfolio composition and performance" [ref=e13] [cursor=pointer]:
+          - /url: /analytics
+          - img [ref=e14]
+          - generic [ref=e17]:
+            - generic [ref=e18]: Portfolio Analytics
+            - generic [ref=e19]: Explore portfolio composition and performance
+        - link "Cash Flow Projection Model returns and calculate IRR" [ref=e20] [cursor=pointer]:
+          - /url: /cashflow
+          - img [ref=e21]
+          - generic [ref=e23]:
+            - generic [ref=e24]: Cash Flow Projection
+            - generic [ref=e25]: Model returns and calculate IRR
+        - link "Scenario Analysis Compare base, stress, and upside cases" [ref=e26] [cursor=pointer]:
+          - /url: /scenarios
+          - img [ref=e27]
+          - generic [ref=e30]:
+            - generic [ref=e31]: Scenario Analysis
+            - generic [ref=e32]: Compare base, stress, and upside cases
+      - generic [ref=e34]:
+        - text: Built for Aravalli Capital
+        - text: Associate Assessment
+    - generic [ref=e35]:
+      - banner [ref=e36]:
+        - generic [ref=e37]:
+          - heading "Lending Portfolio Analysis Tool" [level=1] [ref=e38]
+          - generic [ref=e39]: v0.1.91
+        - generic [ref=e40]: local · 2/23/2026
+      - main [ref=e41]:
+        - generic [ref=e42]:
+          - generic [ref=e43]:
+            - heading "Cash Flow Projection" [level=1] [ref=e44]
+            - paragraph [ref=e45]: Model future cash flows and calculate IRR
+          - generic [ref=e46]:
+            - generic [ref=e47]: Select Vintage
+            - combobox [ref=e48]:
+              - option "Manual Input (Custom)" [selected]
+              - option "2007Q2"
+              - option "2007Q3"
+              - option "2007Q4"
+              - option "2008Q1"
+              - option "2008Q2"
+              - option "2008Q3"
+              - option "2008Q4"
+              - option "2009Q1"
+              - option "2009Q2"
+              - option "2009Q3"
+              - option "2009Q4"
+              - option "2010Q1"
+              - option "2010Q2"
+              - option "2010Q3"
+              - option "2010Q4"
+              - option "2011Q1"
+              - option "2011Q2"
+              - option "2011Q3"
+              - option "2011Q4"
+              - option "2012Q1"
+              - option "2012Q2"
+              - option "2012Q3"
+              - option "2012Q4"
+              - option "2013Q1"
+              - option "2013Q2"
+              - option "2013Q3"
+              - option "2013Q4"
+              - option "2014Q1"
+              - option "2014Q2"
+              - option "2014Q3"
+              - option "2014Q4"
+              - option "2015Q1"
+              - option "2015Q2"
+              - option "2015Q3"
+              - option "2015Q4"
+              - option "2016Q1"
+              - option "2016Q2"
+              - option "2016Q3"
+              - option "2016Q4"
+              - option "2017Q1"
+              - option "2017Q2"
+              - option "2017Q3"
+              - option "2017Q4"
+              - option "2018Q1"
+              - option "2018Q2"
+              - option "2018Q3"
+              - option "2018Q4"
+          - generic [ref=e49]:
+            - generic [ref=e50]:
+              - generic [ref=e51]:
+                - heading "Portfolio Parameters" [level=2] [ref=e52]
+                - generic [ref=e53]:
+                  - generic [ref=e54]:
+                    - generic [ref=e55]: UPB
+                    - button "Show info" [ref=e56]:
+                      - img [ref=e58]
+                  - slider [ref=e60]: "1000000"
+                  - generic [ref=e61]:
+                    - generic [ref=e62]: $
+                    - spinbutton [ref=e63]: "1000000"
+                - generic [ref=e64]:
+                  - generic [ref=e65]:
+                    - generic [ref=e66]: WAC
+                    - button "Show info" [ref=e67]:
+                      - img [ref=e69]
+                  - slider [ref=e71]: "12.5"
+                  - generic [ref=e72]:
+                    - spinbutton [ref=e73]: "12.5"
+                    - generic [ref=e74]: "%"
+                - generic [ref=e75]:
+                  - generic [ref=e76]:
+                    - generic [ref=e77]: WAM
+                    - button "Show info" [ref=e78]:
+                      - img [ref=e80]
+                  - slider [ref=e82]: "36"
+                  - generic [ref=e83]:
+                    - spinbutton [ref=e84]: "36"
+                    - generic [ref=e85]: mo
+              - generic [ref=e86]:
+                - heading "Prepayment & Default Assumptions" [level=2] [ref=e87]
+                - generic [ref=e88]:
+                  - generic [ref=e89]:
+                    - generic [ref=e90]: CDR (Annual)
+                    - button "Show info" [ref=e91]:
+                      - img [ref=e93]
+                  - slider [ref=e95]: "10"
+                  - generic [ref=e96]:
+                    - spinbutton [ref=e97]: "10"
+                    - generic [ref=e98]: "%"
+                - generic [ref=e99]:
+                  - generic [ref=e100]:
+                    - generic [ref=e101]: CPR (Annual)
+                    - button "Show info" [ref=e102]:
+                      - img [ref=e104]
+                  - slider [ref=e106]: "12"
+                  - generic [ref=e107]:
+                    - spinbutton [ref=e108]: "12"
+                    - generic [ref=e109]: "%"
+                - generic [ref=e110]:
+                  - generic [ref=e111]:
+                    - generic [ref=e112]: Loss Severity
+                    - button "Show info" [ref=e113]:
+                      - img [ref=e115]
+                  - slider [ref=e117]: "40"
+                  - generic [ref=e118]:
+                    - spinbutton [ref=e119]: "40"
+                    - generic [ref=e120]: "%"
+              - generic [ref=e121]:
+                - heading "Purchase Price" [level=2] [ref=e122]
+                - generic [ref=e123]:
+                  - generic [ref=e124]:
+                    - generic [ref=e125]: Price
+                    - button "Show info" [ref=e126]:
+                      - img [ref=e128]
+                  - slider [ref=e130]: "95"
+                  - generic [ref=e131]:
+                    - spinbutton [ref=e132]: "95"
+                    - generic [ref=e133]: "% of UPB"
+                - generic [ref=e135]:
+                  - generic [ref=e136]: "Purchase Price:"
+                  - generic [ref=e137]: $950.0K
+              - generic [ref=e138]:
+                - heading "Solve for Target IRR" [level=2] [ref=e139]
+                - generic [ref=e140]:
+                  - generic [ref=e141]:
+                    - generic [ref=e142]: Target IRR
+                    - button "Show info" [ref=e143]:
+                      - img [ref=e145]
+                  - slider [ref=e147]: "12"
+                  - generic [ref=e148]:
+                    - spinbutton [ref=e149]: "12"
+                    - generic [ref=e150]: "%"
+                - generic [ref=e151]:
+                  - generic [ref=e152]: "Required Price:"
+                  - generic [ref=e153]: $961.5K
+                  - generic [ref=e154]: 96.1% of UPB
+            - generic [ref=e155]:
+              - generic [ref=e156]:
+                - generic [ref=e157]:
+                  - generic [ref=e158]:
+                    - generic [ref=e159]: IRR
+                    - button "Show info" [ref=e160]:
+                      - img [ref=e162]
+                  - generic [ref=e164]: 13.10%
+                  - generic [ref=e165]: Internal Rate of Return
+                - generic [ref=e166]:
+                  - generic [ref=e167]:
+                    - generic [ref=e168]: Total Return
+                    - button "Show info" [ref=e169]:
+                      - img [ref=e171]
+                  - generic [ref=e173]: 16.9%
+                  - generic [ref=e174]: ROI over life
+                - generic [ref=e175]:
+                  - generic [ref=e176]:
+                    - generic [ref=e177]: Total Cash Flow
+                    - button "Show info" [ref=e178]:
+                      - img [ref=e180]
+                  - generic [ref=e182]: $1.11M
+                  - generic [ref=e183]: 36 months
+                - generic [ref=e184]:
+                  - generic [ref=e185]:
+                    - generic [ref=e186]: Multiple
+                    - button "Show info" [ref=e187]:
+                      - img [ref=e189]
+                  - generic [ref=e191]: 1.17x
+                  - generic [ref=e192]: Equity multiple
+              - generic [ref=e193]:
+                - heading "Cash Flow Summary" [level=3] [ref=e194]
+                - generic [ref=e195]:
+                  - generic [ref=e196]:
+                    - generic [ref=e197]:
+                      - generic [ref=e198]: Scheduled Principal
+                      - button "Show info" [ref=e199]:
+                        - img [ref=e201]
+                    - generic [ref=e203]: $710.8K
+                  - generic [ref=e204]:
+                    - generic [ref=e205]:
+                      - generic [ref=e206]: Scheduled Interest
+                      - button "Show info" [ref=e207]:
+                        - img [ref=e209]
+                    - generic [ref=e211]: $164.0K
+                  - generic [ref=e212]:
+                    - generic [ref=e213]:
+                      - generic [ref=e214]: Prepayments
+                      - button "Show info" [ref=e215]:
+                        - img [ref=e217]
+                    - generic [ref=e219]: $159.3K
+                  - generic [ref=e220]:
+                    - generic [ref=e221]:
+                      - generic [ref=e222]: Defaults
+                      - button "Show info" [ref=e223]:
+                        - img [ref=e225]
+                    - generic [ref=e227]: $130.0K
+                  - generic [ref=e228]:
+                    - generic [ref=e229]:
+                      - generic [ref=e230]: Recoveries
+                      - button "Show info" [ref=e231]:
+                        - img [ref=e233]
+                    - generic [ref=e235]: $76.6K
+                  - generic [ref=e236]:
+                    - generic [ref=e237]:
+                      - generic [ref=e238]: Net Cash Flow
+                      - button "Show info" [ref=e239]:
+                        - img [ref=e241]
+                    - generic [ref=e243]: $1.11M
+              - generic [ref=e244]:
+                - heading "Monthly Cash Flows" [level=3] [ref=e246]
+                - table [ref=e250]:
+                  - rowgroup [ref=e251]:
+                    - row "Mo Balance Principal Interest Prepay Default Recovery Net CF" [ref=e252]:
+                      - columnheader "Mo" [ref=e253]
+                      - columnheader "Balance" [ref=e254]
+                      - columnheader "Principal" [ref=e255]
+                      - columnheader "Interest" [ref=e256]
+                      - columnheader "Prepay" [ref=e257]
+                      - columnheader "Default" [ref=e258]
+                      - columnheader "Recovery" [ref=e259]
+                      - columnheader "Net CF" [ref=e260]
+                  - rowgroup [ref=e261]:
+                    - row "1 $1.00M $23.0K $10.4K $10.4K $8.4K $0 $43.8K" [ref=e262]:
+                      - cell "1" [ref=e263]
+                      - cell "$1.00M" [ref=e264]
+                      - cell "$23.0K" [ref=e265]
+                      - cell "$10.4K" [ref=e266]
+                      - cell "$10.4K" [ref=e267]
+                      - cell "$8.4K" [ref=e268]
+                      - cell "$0" [ref=e269]
+                      - cell "$43.8K" [ref=e270]
+                    - row "2 $958.2K $22.8K $10.0K $9.9K $8.1K $0 $42.7K" [ref=e271]:
+                      - cell "2" [ref=e272]
+                      - cell "$958.2K" [ref=e273]
+                      - cell "$22.8K" [ref=e274]
+                      - cell "$10.0K" [ref=e275]
+                      - cell "$9.9K" [ref=e276]
+                      - cell "$8.1K" [ref=e277]
+                      - cell "$0" [ref=e278]
+                      - cell "$42.7K" [ref=e279]
+                    - row "3 $917.3K $22.6K $9.6K $9.5K $7.7K $0 $41.7K" [ref=e280]:
+                      - cell "3" [ref=e281]
+                      - cell "$917.3K" [ref=e282]
+                      - cell "$22.6K" [ref=e283]
+                      - cell "$9.6K" [ref=e284]
+                      - cell "$9.5K" [ref=e285]
+                      - cell "$7.7K" [ref=e286]
+                      - cell "$0" [ref=e287]
+                      - cell "$41.7K" [ref=e288]
+                    - row "4 $877.5K $22.4K $9.1K $9.1K $7.4K $0 $40.6K" [ref=e289]:
+                      - cell "4" [ref=e290]
+                      - cell "$877.5K" [ref=e291]
+                      - cell "$22.4K" [ref=e292]
+                      - cell "$9.1K" [ref=e293]
+                      - cell "$9.1K" [ref=e294]
+                      - cell "$7.4K" [ref=e295]
+                      - cell "$0" [ref=e296]
+                      - cell "$40.6K" [ref=e297]
+                    - row "5 $838.6K $22.2K $8.7K $8.7K $7.1K $0 $39.6K" [ref=e298]:
+                      - cell "5" [ref=e299]
+                      - cell "$838.6K" [ref=e300]
+                      - cell "$22.2K" [ref=e301]
+                      - cell "$8.7K" [ref=e302]
+                      - cell "$8.7K" [ref=e303]
+                      - cell "$7.1K" [ref=e304]
+                      - cell "$0" [ref=e305]
+                      - cell "$39.6K" [ref=e306]
+                    - row "6 $800.7K $22.0K $8.3K $8.3K $6.7K $0 $38.6K" [ref=e307]:
+                      - cell "6" [ref=e308]
+                      - cell "$800.7K" [ref=e309]
+                      - cell "$22.0K" [ref=e310]
+                      - cell "$8.3K" [ref=e311]
+                      - cell "$8.3K" [ref=e312]
+                      - cell "$6.7K" [ref=e313]
+                      - cell "$0" [ref=e314]
+                      - cell "$38.6K" [ref=e315]
+                    - row "7 $763.7K $21.8K $8.0K $7.9K $6.4K $5.1K $42.7K" [ref=e316]:
+                      - cell "7" [ref=e317]
+                      - cell "$763.7K" [ref=e318]
+                      - cell "$21.8K" [ref=e319]
+                      - cell "$8.0K" [ref=e320]
+                      - cell "$7.9K" [ref=e321]
+                      - cell "$6.4K" [ref=e322]
+                      - cell "$5.1K" [ref=e323]
+                      - cell "$42.7K" [ref=e324]
+                    - row "8 $727.6K $21.6K $7.6K $7.5K $6.1K $4.9K $41.5K" [ref=e325]:
+                      - cell "8" [ref=e326]
+                      - cell "$727.6K" [ref=e327]
+                      - cell "$21.6K" [ref=e328]
+                      - cell "$7.6K" [ref=e329]
+                      - cell "$7.5K" [ref=e330]
+                      - cell "$6.1K" [ref=e331]
+                      - cell "$4.9K" [ref=e332]
+                      - cell "$41.5K" [ref=e333]
+                    - row "9 $692.4K $21.4K $7.2K $7.1K $5.8K $4.6K $40.4K" [ref=e334]:
+                      - cell "9" [ref=e335]
+                      - cell "$692.4K" [ref=e336]
+                      - cell "$21.4K" [ref=e337]
+                      - cell "$7.2K" [ref=e338]
+                      - cell "$7.1K" [ref=e339]
+                      - cell "$5.8K" [ref=e340]
+                      - cell "$4.6K" [ref=e341]
+                      - cell "$40.4K" [ref=e342]
+                    - row "10 $658.0K $21.2K $6.9K $6.7K $5.5K $4.4K $39.3K" [ref=e343]:
+                      - cell "10" [ref=e344]
+                      - cell "$658.0K" [ref=e345]
+                      - cell "$21.2K" [ref=e346]
+                      - cell "$6.9K" [ref=e347]
+                      - cell "$6.7K" [ref=e348]
+                      - cell "$5.5K" [ref=e349]
+                      - cell "$4.4K" [ref=e350]
+                      - cell "$39.3K" [ref=e351]
+                    - row "11 $624.6K $21.0K $6.5K $6.4K $5.2K $4.2K $38.2K" [ref=e352]:
+                      - cell "11" [ref=e353]
+                      - cell "$624.6K" [ref=e354]
+                      - cell "$21.0K" [ref=e355]
+                      - cell "$6.5K" [ref=e356]
+                      - cell "$6.4K" [ref=e357]
+                      - cell "$5.2K" [ref=e358]
+                      - cell "$4.2K" [ref=e359]
+                      - cell "$38.2K" [ref=e360]
+                    - row "12 $591.9K $20.8K $6.2K $6.1K $4.9K $4.0K $37.1K" [ref=e361]:
+                      - cell "12" [ref=e362]
+                      - cell "$591.9K" [ref=e363]
+                      - cell "$20.8K" [ref=e364]
+                      - cell "$6.2K" [ref=e365]
+                      - cell "$6.1K" [ref=e366]
+                      - cell "$4.9K" [ref=e367]
+                      - cell "$4.0K" [ref=e368]
+                      - cell "$37.1K" [ref=e369]
+                    - row "13 $560.1K $20.7K $5.8K $5.7K $4.7K $3.8K $36.1K" [ref=e370]:
+                      - cell "13" [ref=e371]
+                      - cell "$560.1K" [ref=e372]
+                      - cell "$20.7K" [ref=e373]
+                      - cell "$5.8K" [ref=e374]
+                      - cell "$5.7K" [ref=e375]
+                      - cell "$4.7K" [ref=e376]
+                      - cell "$3.8K" [ref=e377]
+                      - cell "$36.1K" [ref=e378]
+                    - row "14 $529.0K $20.5K $5.5K $5.4K $4.4K $3.7K $35.0K" [ref=e379]:
+                      - cell "14" [ref=e380]
+                      - cell "$529.0K" [ref=e381]
+                      - cell "$20.5K" [ref=e382]
+                      - cell "$5.5K" [ref=e383]
+                      - cell "$5.4K" [ref=e384]
+                      - cell "$4.4K" [ref=e385]
+                      - cell "$3.7K" [ref=e386]
+                      - cell "$35.0K" [ref=e387]
+                    - row "15 $498.8K $20.3K $5.2K $5.1K $4.1K $3.5K $34.0K" [ref=e388]:
+                      - cell "15" [ref=e389]
+                      - cell "$498.8K" [ref=e390]
+                      - cell "$20.3K" [ref=e391]
+                      - cell "$5.2K" [ref=e392]
+                      - cell "$5.1K" [ref=e393]
+                      - cell "$4.1K" [ref=e394]
+                      - cell "$3.5K" [ref=e395]
+                      - cell "$34.0K" [ref=e396]
+                    - row "16 $469.3K $20.1K $4.9K $4.8K $3.9K $3.3K $33.1K" [ref=e397]:
+                      - cell "16" [ref=e398]
+                      - cell "$469.3K" [ref=e399]
+                      - cell "$20.1K" [ref=e400]
+                      - cell "$4.9K" [ref=e401]
+                      - cell "$4.8K" [ref=e402]
+                      - cell "$3.9K" [ref=e403]
+                      - cell "$3.3K" [ref=e404]
+                      - cell "$33.1K" [ref=e405]
+                    - row "17 $440.5K $19.9K $4.6K $4.5K $3.6K $3.1K $32.1K" [ref=e406]:
+                      - cell "17" [ref=e407]
+                      - cell "$440.5K" [ref=e408]
+                      - cell "$19.9K" [ref=e409]
+                      - cell "$4.6K" [ref=e410]
+                      - cell "$4.5K" [ref=e411]
+                      - cell "$3.6K" [ref=e412]
+                      - cell "$3.1K" [ref=e413]
+                      - cell "$32.1K" [ref=e414]
+                    - row "18 $412.5K $19.7K $4.3K $4.2K $3.4K $3.0K $31.2K" [ref=e415]:
+                      - cell "18" [ref=e416]
+                      - cell "$412.5K" [ref=e417]
+                      - cell "$19.7K" [ref=e418]
+                      - cell "$4.3K" [ref=e419]
+                      - cell "$4.2K" [ref=e420]
+                      - cell "$3.4K" [ref=e421]
+                      - cell "$3.0K" [ref=e422]
+                      - cell "$31.2K" [ref=e423]
+                    - row "19 $385.2K $19.6K $4.0K $3.9K $3.2K $2.8K $30.3K" [ref=e424]:
+                      - cell "19" [ref=e425]
+                      - cell "$385.2K" [ref=e426]
+                      - cell "$19.6K" [ref=e427]
+                      - cell "$4.0K" [ref=e428]
+                      - cell "$3.9K" [ref=e429]
+                      - cell "$3.2K" [ref=e430]
+                      - cell "$2.8K" [ref=e431]
+                      - cell "$30.3K" [ref=e432]
+                    - row "20 $358.6K $19.4K $3.7K $3.6K $2.9K $2.6K $29.4K" [ref=e433]:
+                      - cell "20" [ref=e434]
+                      - cell "$358.6K" [ref=e435]
+                      - cell "$19.4K" [ref=e436]
+                      - cell "$3.7K" [ref=e437]
+                      - cell "$3.6K" [ref=e438]
+                      - cell "$2.9K" [ref=e439]
+                      - cell "$2.6K" [ref=e440]
+                      - cell "$29.4K" [ref=e441]
+                    - row "21 $332.7K $19.2K $3.5K $3.3K $2.7K $2.5K $28.5K" [ref=e442]:
+                      - cell "21" [ref=e443]
+                      - cell "$332.7K" [ref=e444]
+                      - cell "$19.2K" [ref=e445]
+                      - cell "$3.5K" [ref=e446]
+                      - cell "$3.3K" [ref=e447]
+                      - cell "$2.7K" [ref=e448]
+                      - cell "$2.5K" [ref=e449]
+                      - cell "$28.5K" [ref=e450]
+                    - row "22 $307.4K $19.0K $3.2K $3.1K $2.5K $2.3K $27.6K" [ref=e451]:
+                      - cell "22" [ref=e452]
+                      - cell "$307.4K" [ref=e453]
+                      - cell "$19.0K" [ref=e454]
+                      - cell "$3.2K" [ref=e455]
+                      - cell "$3.1K" [ref=e456]
+                      - cell "$2.5K" [ref=e457]
+                      - cell "$2.3K" [ref=e458]
+                      - cell "$27.6K" [ref=e459]
+                    - row "23 $282.8K $18.9K $2.9K $2.8K $2.3K $2.2K $26.8K" [ref=e460]:
+                      - cell "23" [ref=e461]
+                      - cell "$282.8K" [ref=e462]
+                      - cell "$18.9K" [ref=e463]
+                      - cell "$2.9K" [ref=e464]
+                      - cell "$2.8K" [ref=e465]
+                      - cell "$2.3K" [ref=e466]
+                      - cell "$2.2K" [ref=e467]
+                      - cell "$26.8K" [ref=e468]
+                    - row "24 $258.9K $18.7K $2.7K $2.5K $2.1K $2.0K $26.0K" [ref=e469]:
+                      - cell "24" [ref=e470]
+                      - cell "$258.9K" [ref=e471]
+                      - cell "$18.7K" [ref=e472]
+                      - cell "$2.7K" [ref=e473]
+                      - cell "$2.5K" [ref=e474]
+                      - cell "$2.1K" [ref=e475]
+                      - cell "$2.0K" [ref=e476]
+                      - cell "$26.0K" [ref=e477]
+                    - row "25 $235.6K $18.5K $2.5K $2.3K $1.9K $1.9K $25.2K" [ref=e478]:
+                      - cell "25" [ref=e479]
+                      - cell "$235.6K" [ref=e480]
+                      - cell "$18.5K" [ref=e481]
+                      - cell "$2.5K" [ref=e482]
+                      - cell "$2.3K" [ref=e483]
+                      - cell "$1.9K" [ref=e484]
+                      - cell "$1.9K" [ref=e485]
+                      - cell "$25.2K" [ref=e486]
+                    - row "26 $212.9K $18.4K $2.2K $2.1K $1.7K $1.8K $24.4K" [ref=e487]:
+                      - cell "26" [ref=e488]
+                      - cell "$212.9K" [ref=e489]
+                      - cell "$18.4K" [ref=e490]
+                      - cell "$2.2K" [ref=e491]
+                      - cell "$2.1K" [ref=e492]
+                      - cell "$1.7K" [ref=e493]
+                      - cell "$1.8K" [ref=e494]
+                      - cell "$24.4K" [ref=e495]
+                    - row "27 $190.7K $18.2K $2.0K $1.8K $1.5K $1.6K $23.6K" [ref=e496]:
+                      - cell "27" [ref=e497]
+                      - cell "$190.7K" [ref=e498]
+                      - cell "$18.2K" [ref=e499]
+                      - cell "$2.0K" [ref=e500]
+                      - cell "$1.8K" [ref=e501]
+                      - cell "$1.5K" [ref=e502]
+                      - cell "$1.6K" [ref=e503]
+                      - cell "$23.6K" [ref=e504]
+                    - row "28 $169.2K $18.0K $1.8K $1.6K $1.3K $1.5K $22.9K" [ref=e505]:
+                      - cell "28" [ref=e506]
+                      - cell "$169.2K" [ref=e507]
+                      - cell "$18.0K" [ref=e508]
+                      - cell "$1.8K" [ref=e509]
+                      - cell "$1.6K" [ref=e510]
+                      - cell "$1.3K" [ref=e511]
+                      - cell "$1.5K" [ref=e512]
+                      - cell "$22.9K" [ref=e513]
+                    - row "29 $148.3K $17.9K $1.5K $1.4K $1.1K $1.4K $22.2K" [ref=e514]:
+                      - cell "29" [ref=e515]
+                      - cell "$148.3K" [ref=e516]
+                      - cell "$17.9K" [ref=e517]
+                      - cell "$1.5K" [ref=e518]
+                      - cell "$1.4K" [ref=e519]
+                      - cell "$1.1K" [ref=e520]
+                      - cell "$1.4K" [ref=e521]
+                      - cell "$22.2K" [ref=e522]
+                    - row "30 $127.9K $17.7K $1.3K $1.2K $953 $1.2K $21.5K" [ref=e523]:
+                      - cell "30" [ref=e524]
+                      - cell "$127.9K" [ref=e525]
+                      - cell "$17.7K" [ref=e526]
+                      - cell "$1.3K" [ref=e527]
+                      - cell "$1.2K" [ref=e528]
+                      - cell "$953" [ref=e529]
+                      - cell "$1.2K" [ref=e530]
+                      - cell "$21.5K" [ref=e531]
+                    - row "31 $108.1K $17.5K $1.1K $959 $783 $1.1K $20.8K" [ref=e532]:
+                      - cell "31" [ref=e533]
+                      - cell "$108.1K" [ref=e534]
+                      - cell "$17.5K" [ref=e535]
+                      - cell "$1.1K" [ref=e536]
+                      - cell "$959" [ref=e537]
+                      - cell "$783" [ref=e538]
+                      - cell "$1.1K" [ref=e539]
+                      - cell "$20.8K" [ref=e540]
+                    - row "32 $88.8K $17.4K $925 $756 $617 $1.0K $20.1K" [ref=e541]:
+                      - cell "32" [ref=e542]
+                      - cell "$88.8K" [ref=e543]
+                      - cell "$17.4K" [ref=e544]
+                      - cell "$925" [ref=e545]
+                      - cell "$756" [ref=e546]
+                      - cell "$617" [ref=e547]
+                      - cell "$1.0K" [ref=e548]
+                      - cell "$20.1K" [ref=e549]
+                    - row "33 $70.0K $17.2K $729 $559 $457 $895 $19.4K" [ref=e550]:
+                      - cell "33" [ref=e551]
+                      - cell "$70.0K" [ref=e552]
+                      - cell "$17.2K" [ref=e553]
+                      - cell "$729" [ref=e554]
+                      - cell "$559" [ref=e555]
+                      - cell "$457" [ref=e556]
+                      - cell "$895" [ref=e557]
+                      - cell "$19.4K" [ref=e558]
+                    - row "34 $51.8K $17.1K $539 $368 $300 $785 $18.8K" [ref=e559]:
+                      - cell "34" [ref=e560]
+                      - cell "$51.8K" [ref=e561]
+                      - cell "$17.1K" [ref=e562]
+                      - cell "$539" [ref=e563]
+                      - cell "$368" [ref=e564]
+                      - cell "$300" [ref=e565]
+                      - cell "$785" [ref=e566]
+                      - cell "$18.8K" [ref=e567]
+                    - row "35 $34.0K $16.9K $354 $181 $148 $677 $18.1K" [ref=e568]:
+                      - cell "35" [ref=e569]
+                      - cell "$34.0K" [ref=e570]
+                      - cell "$16.9K" [ref=e571]
+                      - cell "$354" [ref=e572]
+                      - cell "$181" [ref=e573]
+                      - cell "$148" [ref=e574]
+                      - cell "$677" [ref=e575]
+                      - cell "$18.1K" [ref=e576]
+                    - row "36 $16.8K $16.8K $175 $0 $0 $572 $17.5K" [ref=e577]:
+                      - cell "36" [ref=e578]
+                      - cell "$16.8K" [ref=e579]
+                      - cell "$16.8K" [ref=e580]
+                      - cell "$175" [ref=e581]
+                      - cell "$0" [ref=e582]
+                      - cell "$0" [ref=e583]
+                      - cell "$572" [ref=e584]
+                      - cell "$17.5K" [ref=e585]
+      - contentinfo [ref=e586]:
+        - generic [ref=e587]:
+          - generic [ref=e588]: Lending Portfolio Analysis Tool · Aravalli Capital Associate Assessment
+          - generic [ref=e589]:
+            - generic [ref=e590]: v0.1.91
+            - generic [ref=e591]: ·
+            - 'generic "Git commit: d4da742" [ref=e592]': d4da742
+            - generic [ref=e593]: ·
+            - generic [ref=e594]: 2026-02-23
+  - button "/agentation v2.2.1 Output Detail Standard React Components Marker Colour Purple Blue Cyan Green Yellow Orange Red Clear on copy/send Block page interactions Manage MCP & Webhooks Manage MCP & Webhooks MCP Connection MCP connection allows agents to receive and act on annotations. Learn more Webhooks Auto-Send The webhook URL will receive live annotation changes and annotation data." [ref=e595] [cursor=pointer]:
+    - img [ref=e597]
+    - generic:
+      - generic:
+        - button:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button [disabled]:
+          - img
+      - generic:
+        - button:
+          - img
+      - generic:
+        - button:
+          - img
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic: /agentation
+            - generic: v2.2.1
+            - button "Switch to light mode":
+              - generic:
+                - generic:
+                  - img
+          - generic:
+            - generic:
+              - generic:
+                - text: Output Detail
+                - generic:
+                  - generic:
+                    - img
+              - button "Standard":
+                - generic: Standard
+            - generic:
+              - generic:
+                - text: React Components
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - checkbox [checked]
+          - generic:
+            - generic: Marker Colour
+            - generic:
+              - button "Purple":
+                - generic "Purple"
+              - button "Blue":
+                - generic "Blue"
+              - button "Cyan":
+                - generic "Cyan"
+              - button "Green":
+                - generic "Green"
+              - button "Yellow":
+                - generic "Yellow"
+              - button "Orange":
+                - generic "Orange"
+              - button "Red":
+                - generic "Red"
+          - generic:
+            - generic:
+              - checkbox "Clear on copy/send"
+              - generic:
+                - text: Clear on copy/send
+                - generic:
+                  - generic:
+                    - img
+            - generic:
+              - checkbox "Block page interactions" [checked]
+              - generic:
+                - img
+              - generic: Block page interactions
+          - generic:
+            - button "Manage MCP & Webhooks":
+              - generic: Manage MCP & Webhooks
+              - generic:
+                - img
+        - generic:
+          - button "Manage MCP & Webhooks":
+            - img
+            - generic: Manage MCP & Webhooks
+          - generic:
+            - generic:
+              - generic:
+                - text: MCP Connection
+                - generic:
+                  - generic:
+                    - img
+            - paragraph:
+              - text: MCP connection allows agents to receive and act on annotations.
+              - link "Learn more":
+                - /url: https://agentation.dev/mcp
+          - generic:
+            - generic:
+              - generic:
+                - text: Webhooks
+                - generic:
+                  - generic:
+                    - img
+              - generic:
+                - generic: Auto-Send
+                - generic:
+                  - checkbox [checked] [disabled]
+            - paragraph: The webhook URL will receive live annotation changes and annotation data.
+            - textbox "Webhook URL"
+```

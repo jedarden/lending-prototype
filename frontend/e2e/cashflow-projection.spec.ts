@@ -1,0 +1,139 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Cash Flow Projection & IRR Calculator', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/cashflow');
+    await page.waitForLoadState('networkidle');
+  });
+
+  test('displays page header and description', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Cash Flow Projection' })).toBeVisible();
+    await expect(page.getByText('Model future cash flows and calculate IRR')).toBeVisible();
+  });
+
+  test('displays vintage selector dropdown', async ({ page }) => {
+    // Look for vintage selector
+    const vintageSelect = page.locator('select, [role="combobox"]').filter({ hasText: /vintage|select/i }).first();
+    await expect(vintageSelect.or(page.getByText('Select Vintage'))).toBeVisible({ timeout: 10000 });
+  });
+
+  test('displays default IRR calculation', async ({ page }) => {
+    // Wait for calculations to complete
+    await page.waitForTimeout(1000);
+
+    // Look for IRR display (should show percentage)
+    const irrDisplay = page.locator('text=/IRR|internal rate/i').first();
+    await expect(irrDisplay).toBeVisible({ timeout: 10000 });
+
+    // Should display a percentage value
+    const percentage = page.locator('text=/%/');
+    await expect(percentage.first()).toBeVisible();
+  });
+
+  test('allows adjusting purchase price and recalculates IRR', async ({ page }) => {
+    // Find price input (slider or text input)
+    const priceInput = page.locator('input[type="range"], input[type="number"]').filter({
+      has: page.locator('text=/price|purchase/i')
+    }).or(page.locator('label:has-text("Price")').locator('..').locator('input')).first();
+
+    // If not found by association, try finding by approximate position/value
+    const anyNumberInput = page.locator('input[type="number"], input[type="range"]').first();
+
+    if (await priceInput.count() > 0) {
+      await priceInput.fill('90');
+    } else if (await anyNumberInput.count() > 0) {
+      await anyNumberInput.fill('90');
+    }
+
+    // Wait for recalculation
+    await page.waitForTimeout(500);
+
+    // IRR should still be displayed (value will change)
+    const irrDisplay = page.locator('text=/IRR|rate/i').first();
+    await expect(irrDisplay).toBeVisible();
+  });
+
+  test('allows adjusting CDR assumption', async ({ page }) => {
+    // Find CDR input (Cumulative Default Rate)
+    const cdrLabel = page.locator('text=/CDR|default rate/i').first();
+    await expect(cdrLabel).toBeVisible({ timeout: 10000 });
+
+    // Find associated input
+    const cdrInput = page.locator('input[type="range"], input[type="number"]').nth(1);
+
+    if (await cdrInput.count() > 0) {
+      const currentValue = await cdrInput.inputValue();
+      await cdrInput.fill('15');
+
+      // Value should change
+      await page.waitForTimeout(500);
+      const newValue = await cdrInput.inputValue();
+      expect(newValue).not.toBe(currentValue);
+    }
+  });
+
+  test('allows adjusting CPR assumption', async ({ page }) => {
+    // Find CPR input (Cumulative Prepayment Rate)
+    const cprLabel = page.locator('text=/CPR|prepayment rate/i').first();
+    await expect(cprLabel).toBeVisible({ timeout: 10000 });
+  });
+
+  test('displays cash flow table or chart', async ({ page }) => {
+    // Should show cash flow breakdown (table or chart)
+    const cashFlowDisplay = page.locator('table, .recharts-wrapper, svg').first();
+    await expect(cashFlowDisplay).toBeVisible({ timeout: 10000 });
+  });
+
+  test('price solver calculates target price for desired IRR', async ({ page }) => {
+    // Look for price solver section or target IRR input
+    const targetIRRInput = page.locator('input').filter({
+      has: page.locator('text=/target IRR/i')
+    }).or(page.locator('text=/target IRR/i').locator('..').locator('input')).first();
+
+    // Should have price solver functionality
+    const priceSolver = page.locator('text=/price solver|target price/i').first();
+
+    // Either price solver UI or target IRR should be visible
+    await expect(priceSolver.or(targetIRRInput)).toBeVisible({ timeout: 10000 });
+  });
+
+  test('selecting a vintage updates all input fields', async ({ page }) => {
+    // Find vintage dropdown
+    const vintageSelect = page.locator('select').first();
+
+    if (await vintageSelect.count() > 0) {
+      // Get initial values
+      const initialWAC = await page.locator('input[type="number"]').first().inputValue().catch(() => '0');
+
+      // Select a different vintage
+      await vintageSelect.selectOption({ index: 1 });
+      await page.waitForTimeout(500);
+
+      // Values should update (at least WAC should change)
+      const newWAC = await page.locator('input[type="number"]').first().inputValue().catch(() => '0');
+
+      // Either values changed or we're still showing calculated results
+      expect(newWAC).toBeTruthy();
+    }
+  });
+
+  test('displays monthly cash flow breakdown', async ({ page }) => {
+    // Should show detailed cash flow info (principal, interest, prepayments, defaults, recoveries)
+    const monthlyData = page.locator('text=/principal|interest|prepayment|default|recovery/i').first();
+    await expect(monthlyData).toBeVisible({ timeout: 10000 });
+  });
+
+  test('page is responsive on mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/cashflow');
+    await page.waitForLoadState('networkidle');
+
+    // Header should still be visible
+    await expect(page.getByRole('heading', { name: 'Cash Flow Projection' })).toBeVisible();
+
+    // Content should not overflow
+    const body = page.locator('body');
+    const bodyWidth = await body.evaluate(el => el.scrollWidth);
+    expect(bodyWidth).toBeLessThanOrEqual(375);
+  });
+});

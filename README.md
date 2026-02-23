@@ -117,9 +117,16 @@ lending-prototype/
 
 4. **Run tests**
    ```bash
-   npm test              # Run tests in watch mode
+   # Unit tests (Vitest)
+   npm test              # Run unit tests in watch mode
    npm run test:ui       # Open Vitest UI
    npm run test:run      # Run once (CI mode)
+
+   # E2E tests (Playwright)
+   npm run test:e2e      # Run E2E tests (headless)
+   npm run test:e2e:ui   # Open Playwright UI mode
+   npm run test:e2e:headed   # Run with visible browser
+   npm run test:e2e:debug    # Run in debug mode
    ```
 
 5. **Build for production**
@@ -154,11 +161,13 @@ The frontend includes pre-computed data, so you don't need to run the ETL unless
 
 Every push to `main` triggers an automatic deployment:
 
-1. **Build**: TypeScript compilation + Vite bundling
-2. **Test**: Runs Vitest suite (deployment fails if tests fail)
-3. **Version Bump**: Auto-increments patch version
-4. **Deploy**: Uploads `frontend/dist/` to Cloudflare Pages
-5. **Total Time**: ~30 seconds
+1. **Install**: Dependencies and Playwright browsers
+2. **Unit Tests**: Runs Vitest suite (fails if tests fail)
+3. **Build**: TypeScript compilation + Vite bundling
+4. **E2E Tests**: Runs Playwright E2E tests (fails if tests fail)
+5. **Version Bump**: Auto-increments patch version
+6. **Deploy**: Uploads `frontend/dist/` to Cloudflare Pages
+7. **Total Time**: ~60-90 seconds
 
 ### Manual Deployment
 
@@ -198,8 +207,9 @@ For detailed analysis, see [`docs/writeup.md`](docs/writeup.md). Highlights:
 
 ## 🧪 Testing
 
-The project uses Vitest for unit testing with React Testing Library:
+The project uses a comprehensive testing strategy with both unit and E2E tests:
 
+### Unit Tests (Vitest + React Testing Library)
 ```bash
 npm test              # Watch mode
 npm run test:ui       # Interactive UI
@@ -207,6 +217,21 @@ npm run test:run      # Single run (CI)
 ```
 
 **Coverage**: Core business logic (IRR calculation, cash flow projection, metric aggregation) has 90%+ test coverage.
+
+### E2E Tests (Playwright)
+```bash
+npm run test:e2e          # Run all E2E tests (headless)
+npm run test:e2e:ui       # Open Playwright UI mode
+npm run test:e2e:headed   # Run with visible browser
+npm run test:e2e:debug    # Run in debug mode
+```
+
+**E2E Test Coverage**:
+- **Portfolio Analytics**: Page navigation, chart interactions, metrics display
+- **Cash Flow Projection**: IRR calculator, input changes, price solver
+- **Scenario Analysis**: Scenario selection, comparison, sensitivity analysis
+
+**CI/CD Integration**: Both unit and E2E tests run automatically on every push to `main` before deployment.
 
 ## 🔧 Development Workflow
 
