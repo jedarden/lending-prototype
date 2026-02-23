@@ -150,4 +150,73 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
     const bodyWidth = await body.evaluate(el => el.scrollWidth);
     expect(bodyWidth).toBeLessThanOrEqual(375);
   });
+
+  test('legend items toggle series visibility with strikethrough', async ({ page }) => {
+    // Wait for chart to load
+    await page.waitForTimeout(1000);
+
+    // Find a legend item (e.g., "Principal")
+    const principalLegend = page.locator('text=Principal').filter({ hasText: /^Principal$/ }).first();
+    await expect(principalLegend).toBeVisible({ timeout: 10000 });
+
+    // Check initial state - should not have strikethrough
+    const initialClasses = await principalLegend.getAttribute('class');
+    expect(initialClasses).not.toContain('line-through');
+
+    // Click to hide series
+    await principalLegend.click();
+    await page.waitForTimeout(200);
+
+    // Should now have strikethrough
+    const clickedClasses = await principalLegend.getAttribute('class');
+    expect(clickedClasses).toContain('line-through');
+    expect(clickedClasses).toContain('text-gray-400');
+
+    // Click again to show series
+    await principalLegend.click();
+    await page.waitForTimeout(200);
+
+    // Should remove strikethrough
+    const restoredClasses = await principalLegend.getAttribute('class');
+    expect(restoredClasses).not.toContain('line-through');
+    expect(restoredClasses).toContain('text-gray-700');
+  });
+
+  test('multiple legend items can be toggled independently', async ({ page }) => {
+    await page.waitForTimeout(1000);
+
+    // Find multiple legend items
+    const principalLegend = page.locator('text=Principal').filter({ hasText: /^Principal$/ }).first();
+    const interestLegend = page.locator('text=Interest').filter({ hasText: /^Interest$/ }).first();
+    const prepaymentLegend = page.locator('text=Prepayment').filter({ hasText: /^Prepayment$/ }).first();
+
+    await expect(principalLegend).toBeVisible({ timeout: 10000 });
+    await expect(interestLegend).toBeVisible();
+    await expect(prepaymentLegend).toBeVisible();
+
+    // Hide Principal and Prepayment
+    await principalLegend.click();
+    await page.waitForTimeout(100);
+    await prepaymentLegend.click();
+    await page.waitForTimeout(100);
+
+    // Check states
+    const principalClasses = await principalLegend.getAttribute('class');
+    const interestClasses = await interestLegend.getAttribute('class');
+    const prepaymentClasses = await prepaymentLegend.getAttribute('class');
+
+    expect(principalClasses).toContain('line-through');
+    expect(interestClasses).not.toContain('line-through');
+    expect(prepaymentClasses).toContain('line-through');
+
+    // Restore Principal
+    await principalLegend.click();
+    await page.waitForTimeout(100);
+
+    const restoredPrincipalClasses = await principalLegend.getAttribute('class');
+    const stillHiddenPrepaymentClasses = await prepaymentLegend.getAttribute('class');
+
+    expect(restoredPrincipalClasses).not.toContain('line-through');
+    expect(stillHiddenPrepaymentClasses).toContain('line-through');
+  });
 });
