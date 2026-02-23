@@ -76,10 +76,10 @@ export function CreditMetricsCard({ creditMetrics }: CreditMetricsCardProps) {
             className="text-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
           >
             <div className="flex items-center justify-center gap-1">
-              <p className="text-2xl font-bold text-gray-800">{metric.value}</p>
+              <p className="text-2xl font-bold text-gray-900">{metric.value}</p>
               <InfoTooltip content={metric.description} />
             </div>
-            <p className="text-sm font-medium text-gray-600 mt-1">{metric.label}</p>
+            <p className="text-sm font-medium text-gray-500 mt-1">{metric.label}</p>
           </div>
         ))}
       </div>
