@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FiPieChart, FiDollarSign, FiTrendingUp, FiActivity, FiX } from 'react-icons/fi';
+import { FiPieChart, FiDollarSign, FiTrendingUp, FiActivity, FiFileText, FiX } from 'react-icons/fi';
 
 const navItems = [
   {
@@ -25,6 +25,12 @@ const navItems = [
     label: 'Performance Monitor',
     icon: FiActivity,
     description: 'Track app performance and metrics'
+  },
+  {
+    path: '/writeup',
+    label: 'Technical Writeup',
+    icon: FiFileText,
+    description: 'Methodology and portfolio insights'
   }
 ];
 

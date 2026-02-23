@@ -1,4 +1,5 @@
-import { useState, useMemo, lazy, Suspense } from 'react';
+import { useState, useMemo, lazy, Suspense, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { projectCashFlows, calculateCashFlowSummary } from '../lib/calculations/cashflow';
 import { calculateIRR, solvePrice } from '../lib/calculations/irr';
 import { data } from '@/lib/data/loader';
@@ -53,9 +54,31 @@ function SortIcon({ direction }: { direction: 'asc' | 'desc' | null }) {
 export function CashFlowProjection() {
   const isLoading = useDataLoading(300);
   const { trackEvent } = useAnalytics(); // Track page views and interactions
-  const [selectedVintage, setSelectedVintage] = useState<string>('');
-  const [input, setInput] = useState<CashFlowInput>(defaultInput);
-  const [pricePercent, setPricePercent] = useState(95);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Initialize state from URL params or defaults
+  const [selectedVintage, setSelectedVintage] = useState<string>(() => searchParams.get('vintage') || '');
+  const [input, setInput] = useState<CashFlowInput>(() => {
+    const upbParam = searchParams.get('upb');
+    const cdrParam = searchParams.get('cdr');
+    const cprParam = searchParams.get('cpr');
+    const wacParam = searchParams.get('wac');
+    const wamParam = searchParams.get('wam');
+
+    return {
+      upb: upbParam ? parseFloat(upbParam) : defaultInput.upb,
+      wac: wacParam ? parseFloat(wacParam) / 100 : defaultInput.wac,
+      wam: wamParam ? parseInt(wamParam) : defaultInput.wam,
+      cdr: cdrParam ? parseFloat(cdrParam) / 100 : defaultInput.cdr,
+      cpr: cprParam ? parseFloat(cprParam) / 100 : defaultInput.cpr,
+      lossSeverity: defaultInput.lossSeverity,
+      recoveryLag: defaultInput.recoveryLag
+    };
+  });
+  const [pricePercent, setPricePercent] = useState(() => {
+    const priceParam = searchParams.get('price');
+    return priceParam ? parseFloat(priceParam) : 95;
+  });
   const [targetIRR, setTargetIRR] = useState(12);
   const [viewMode, setViewMode] = useState<'table' | 'chart'>('table');
   const [sortField, setSortField] = useState<SortField>('month');
@@ -65,6 +88,35 @@ export function CashFlowProjection() {
   const vintages = useMemo(() => {
     return data.stratifications.vintage.map(v => v.segment).sort();
   }, []);
+
+  // Update URL when state changes
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (selectedVintage) {
+      params.set('vintage', selectedVintage);
+    }
+    if (input.upb !== defaultInput.upb) {
+      params.set('upb', input.upb.toString());
+    }
+    if (input.cdr !== defaultInput.cdr) {
+      params.set('cdr', (input.cdr * 100).toString());
+    }
+    if (input.cpr !== defaultInput.cpr) {
+      params.set('cpr', (input.cpr * 100).toString());
+    }
+    if (input.wac !== defaultInput.wac) {
+      params.set('wac', (input.wac * 100).toString());
+    }
+    if (input.wam !== defaultInput.wam) {
+      params.set('wam', input.wam.toString());
+    }
+    if (pricePercent !== 95) {
+      params.set('price', pricePercent.toString());
+    }
+
+    setSearchParams(params, { replace: true });
+  }, [selectedVintage, input, pricePercent, setSearchParams]);
 
   // Calculate all derived values (must be before early return to satisfy Rules of Hooks)
   const cashFlows = useMemo(() => projectCashFlows(input), [input]);
