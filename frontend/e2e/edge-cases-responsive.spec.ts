@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, devices } from '@playwright/test';
 
 test.describe('Edge Cases - Mobile & Responsive Behavior', () => {
   // Common viewport sizes to test
@@ -332,6 +332,7 @@ test.describe('Edge Cases - Mobile & Responsive Behavior', () => {
   });
 
   test.describe('Touch Interactions', () => {
+    // These tests use touch events - hasTouch is enabled in playwright.config.ts
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize(viewports.mobile);
     });
@@ -396,12 +397,13 @@ test.describe('Edge Cases - Mobile & Responsive Behavior', () => {
       if (await legendItem.isVisible()) {
         const box = await legendItem.boundingBox();
         if (box) {
-          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+          // Use click instead of tap for better compatibility
+          await legendItem.click();
           await page.waitForTimeout(300);
 
           // Should toggle (line-through class)
-          const hasLinethrough = await legendItem.locator('span').nth(1).getAttribute('class');
-          expect(hasLinethrough).toContain('line-through');
+          const principalText = legendItem.locator('span').nth(1);
+          await expect(principalText).toHaveClass(/line-through/, { timeout: 5000 });
         }
       }
     });

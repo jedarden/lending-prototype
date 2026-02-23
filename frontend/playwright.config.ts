@@ -20,7 +20,18 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        hasTouch: true, // Enable touch support for responsive tests
+      },
+    },
+    {
+      name: 'mobile-chrome',
+      use: {
+        ...devices['Pixel 5'], // Use Chromium-based device
+        isMobile: true,
+        hasTouch: true,
+      },
     },
   ],
 
