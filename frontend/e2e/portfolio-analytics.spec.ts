@@ -14,9 +14,9 @@ test.describe('Portfolio Analytics Page', () => {
     // Wait for loading to complete and content to be visible
     await page.waitForLoadState('networkidle');
 
-    // Check for portfolio summary section
-    const summarySection = page.locator('text=Portfolio Summary').first();
-    await expect(summarySection).toBeVisible({ timeout: 10000 });
+    // Check for portfolio summary KPIs (actual component has no heading, just KPI cards)
+    const totalUPB = page.getByText(/total upb/i);
+    await expect(totalUPB).toBeVisible({ timeout: 10000 });
   });
 
   test('displays credit metrics card with key metrics', async ({ page }) => {
@@ -44,10 +44,9 @@ test.describe('Portfolio Analytics Page', () => {
   test('loads and displays geographic heatmap', async ({ page }) => {
     await page.waitForLoadState('networkidle');
 
-    // Wait for map to load (SVG element from react-simple-maps)
-    // Look for the geographic map container or text instead of just any SVG
-    const mapContainer = page.locator('text=/geographic|state|map/i').first();
-    await expect(mapContainer).toBeVisible({ timeout: 15000 });
+    // Look for the "UPB by State" heading (actual heading in ChoroplethMap component)
+    const mapHeading = page.getByRole('heading', { name: /upb by state/i });
+    await expect(mapHeading).toBeVisible({ timeout: 15000 });
   });
 
   test('loads and displays vintage performance chart', async ({ page }) => {
@@ -61,16 +60,16 @@ test.describe('Portfolio Analytics Page', () => {
   test('loads and displays cumulative curves chart', async ({ page }) => {
     await page.waitForLoadState('networkidle');
 
-    // Multiple charts should be present
+    // Look for at least 2 charts (vintage performance + cumulative curves)
     const charts = page.locator('.recharts-wrapper');
-    await expect(charts.nth(2)).toBeVisible({ timeout: 15000 });
+    await expect(charts.nth(1)).toBeVisible({ timeout: 15000 });
   });
 
   test('displays insights panel', async ({ page }) => {
     await page.waitForLoadState('networkidle');
 
-    // Look for insights section
-    const insights = page.locator('text=Portfolio Insights, text=Insights').first();
+    // Look for insights heading (actual heading is "Portfolio Insights")
+    const insights = page.getByRole('heading', { name: /portfolio insights|insights/i });
     await expect(insights).toBeVisible({ timeout: 10000 });
   });
 
