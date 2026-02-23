@@ -98,6 +98,16 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
     });
   };
 
+  // Enable all vintages
+  const handleEnableAll = () => {
+    setHiddenVintages(new Set());
+  };
+
+  // Disable all vintages
+  const handleDisableAll = () => {
+    setHiddenVintages(new Set(vintages));
+  };
+
   return (
     <div className="bg-white rounded-lg shadow p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
@@ -106,31 +116,53 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
           <InfoTooltip content={metricDescription} />
         </h2>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs sm:text-sm text-gray-600">Metric:</span>
-          <div className="flex rounded border overflow-hidden">
-            <button
-              onClick={() => setMetric('cdr')}
-              className={`px-4 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] ${
-                metric === 'cdr'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
-              aria-pressed={metric === 'cdr'}
-            >
-              CDR
-            </button>
-            <button
-              onClick={() => setMetric('cpr')}
-              className={`px-4 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] ${
-                metric === 'cpr'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
-              aria-pressed={metric === 'cpr'}
-            >
-              CPR
-            </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs sm:text-sm text-gray-600">Metric:</span>
+            <div className="flex rounded border overflow-hidden">
+              <button
+                onClick={() => setMetric('cdr')}
+                className={`px-4 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] ${
+                  metric === 'cdr'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+                aria-pressed={metric === 'cdr'}
+              >
+                CDR
+              </button>
+              <button
+                onClick={() => setMetric('cpr')}
+                className={`px-4 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] ${
+                  metric === 'cpr'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+                aria-pressed={metric === 'cpr'}
+              >
+                CPR
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs sm:text-sm text-gray-600">Series:</span>
+            <div className="flex gap-2">
+              <button
+                onClick={handleEnableAll}
+                className="px-3 py-2 text-xs sm:text-sm font-medium bg-white text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors min-h-[44px]"
+                title="Show all vintage series"
+              >
+                Enable All
+              </button>
+              <button
+                onClick={handleDisableAll}
+                className="px-3 py-2 text-xs sm:text-sm font-medium bg-white text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors min-h-[44px]"
+                title="Hide all vintage series"
+              >
+                Disable All
+              </button>
+            </div>
           </div>
         </div>
       </div>
