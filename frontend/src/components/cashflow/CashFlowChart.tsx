@@ -77,10 +77,7 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
   const chartData = transformCashFlowData(cashFlows);
 
   // Handle legend click to toggle series visibility
-  const handleLegendClick = (data: any) => {
-    const dataKey = data?.dataKey || data?.value;
-    if (!dataKey || typeof dataKey !== 'string') return;
-
+  const handleLegendClick = (dataKey: string) => {
     setHiddenSeries(prev => {
       const newSet = new Set(prev);
       if (newSet.has(dataKey)) {
@@ -90,6 +87,37 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
       }
       return newSet;
     });
+  };
+
+  // Custom legend renderer with strikethrough for hidden series
+  const renderCustomLegend = (props: any) => {
+    const { payload } = props;
+    if (!payload) return null;
+
+    return (
+      <ul className="flex flex-wrap justify-center gap-4 pt-2">
+        {payload.map((entry: any, index: number) => {
+          const isHidden = hiddenSeries.has(entry.dataKey);
+          return (
+            <li
+              key={`legend-${index}`}
+              className="flex items-center gap-2 cursor-pointer select-none"
+              onClick={() => handleLegendClick(entry.dataKey)}
+            >
+              <span
+                className="inline-block w-3 h-3 rounded-sm"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span
+                className={`text-sm ${isHidden ? 'line-through text-gray-400' : 'text-gray-700'}`}
+              >
+                {entry.value}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    );
   };
 
   // Calculate Y-axis domain to accommodate both positive and negative values
@@ -185,8 +213,8 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend
-            wrapperStyle={{ paddingTop: '10px', cursor: 'pointer' }}
-            onClick={handleLegendClick}
+            wrapperStyle={{ paddingTop: '10px' }}
+            content={renderCustomLegend}
           />
 
           {/* Positive cash flows - stack above axis */}
