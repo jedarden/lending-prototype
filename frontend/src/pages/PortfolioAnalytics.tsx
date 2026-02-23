@@ -11,6 +11,7 @@ import { RollRateMatrix } from '@/components/RollRateMatrix';
 import { StratificationTable } from '@/components/StratificationTable';
 import { InsightsPanel } from '@/components/InsightsPanel';
 import { PortfolioSummary } from '@/components/analytics/PortfolioSummary';
+import { ChoroplethMap } from '@/components/ChoroplethMap';
 
 // Main Portfolio Analytics Page
 export function PortfolioAnalytics() {
@@ -25,6 +26,7 @@ export function PortfolioAnalytics() {
       <StratificationTable />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CreditMetricsCard creditMetrics={data.creditMetrics} />
+        <ChoroplethMap stateData={data.stratifications.state} />
       </div>
       <VintagePerformanceChart data={data.performance.vintageCurves} />
       <CumulativeCurvesChart data={data.performance.cumulativeCurves} />
