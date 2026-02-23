@@ -149,6 +149,34 @@ describe('projectCashFlows', () => {
     }
   });
 
+  it('should verify month 7 receives month 1 recovery when lag=6', () => {
+    const lag6Input: CashFlowInput = {
+      ...baseInput,
+      recoveryLag: 6,
+    };
+
+    const cashFlows = projectCashFlows(lag6Input);
+
+    // Verify first 6 months have zero recovery
+    for (let i = 0; i < 6; i++) {
+      expect(cashFlows[i].recovery).toBe(0);
+    }
+
+    // Verify month 7 (index 6) receives recovery from month 1 (index 0)
+    const month1Default = cashFlows[0].defaultPrincipal;
+    const month7Recovery = cashFlows[6].recovery;
+    const expectedRecovery = month1Default * (1 - lag6Input.lossSeverity);
+
+    expect(month7Recovery).toBeCloseTo(expectedRecovery, 2);
+
+    // Verify month 8 receives recovery from month 2
+    const month2Default = cashFlows[1].defaultPrincipal;
+    const month8Recovery = cashFlows[7].recovery;
+    const expectedRecovery2 = month2Default * (1 - lag6Input.lossSeverity);
+
+    expect(month8Recovery).toBeCloseTo(expectedRecovery2, 2);
+  });
+
   it('should calculate net cash flow correctly', () => {
     const cashFlows = projectCashFlows(baseInput);
 
