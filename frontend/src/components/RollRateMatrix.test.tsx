@@ -36,8 +36,8 @@ describe('RollRateMatrix', () => {
   it('should display the approximation warning', () => {
     render(<RollRateMatrix />)
 
-    expect(screen.getByText('⚠')).toBeInTheDocument()
-    expect(screen.getByText('Approximation from snapshot data')).toBeInTheDocument()
+    expect(screen.getByText('ℹ')).toBeInTheDocument()
+    expect(screen.getByText(/Final status distribution, not a transition matrix/)).toBeInTheDocument()
   })
 
   it('should display all status categories in the legend', () => {
@@ -129,8 +129,12 @@ describe('RollRateMatrix', () => {
   it('should have disclaimer visible to users', () => {
     render(<RollRateMatrix />)
 
-    // Warning banner should be visible
-    const warningBanner = screen.getByText('Approximation from snapshot data').closest('div')
+    // Warning banner should be visible with new disclaimer text
+    const disclaimerText = screen.getByText(/Final status distribution, not a transition matrix/)
+    expect(disclaimerText).toBeInTheDocument()
+
+    // Should have amber background
+    const warningBanner = disclaimerText.closest('div')
     expect(warningBanner).toHaveClass('bg-amber-50')
   })
 })
