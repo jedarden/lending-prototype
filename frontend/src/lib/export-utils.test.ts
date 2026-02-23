@@ -17,8 +17,8 @@ describe('exportToCSV', () => {
     removeChildSpy = vi.spyOn(document.body, 'removeChild');
 
     // Mock URL methods
-    global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
-    global.URL.revokeObjectURL = vi.fn();
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
+    globalThis.URL.revokeObjectURL = vi.fn();
   });
 
   afterEach(() => {
@@ -87,8 +87,8 @@ describe('exportToJSON', () => {
     removeChildSpy = vi.spyOn(document.body, 'removeChild');
 
     // Mock URL methods
-    global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
-    global.URL.revokeObjectURL = vi.fn();
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
+    globalThis.URL.revokeObjectURL = vi.fn();
   });
 
   afterEach(() => {
