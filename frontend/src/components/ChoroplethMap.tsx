@@ -9,12 +9,11 @@ import { useState, useMemo } from 'react';
 import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
 import { scaleSequential } from 'd3-scale';
 import { interpolateBlues } from 'd3-scale-chromatic';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import type { Stratification } from '@/lib/types';
 
 const geoUrl = 'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json';
 
-type ViewMode = 'map' | 'table' | 'donut';
+type ViewMode = 'map' | 'table';
 
 // State code to full name mapping
 const STATE_NAMES: Record<string, string> = {
@@ -96,49 +95,6 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
     return [...stateData].sort((a, b) => b.upb - a.upb);
   }, [stateData]);
 
-  // Color palette for donut chart (top 10 states + "Others")
-  const DONUT_COLORS = [
-    '#3b82f6', // blue-500
-    '#8b5cf6', // violet-500
-    '#ec4899', // pink-500
-    '#f59e0b', // amber-500
-    '#10b981', // emerald-500
-    '#06b6d4', // cyan-500
-    '#f97316', // orange-500
-    '#6366f1', // indigo-500
-    '#14b8a6', // teal-500
-    '#a855f7', // purple-500
-    '#94a3b8', // slate-400 (Others)
-  ];
-
-  // Prepare data for donut chart (top 10 states + "Others")
-  const donutData = useMemo(() => {
-    const sortedByPct = [...stateData].sort((a, b) => b.pct_of_pool - a.pct_of_pool);
-    const top10 = sortedByPct.slice(0, 10);
-    const others = sortedByPct.slice(10);
-
-    const result = top10.map(state => ({
-      name: STATE_NAMES[state.segment] || state.segment,
-      value: state.pct_of_pool,
-      upb: state.upb,
-      count: state.count,
-    }));
-
-    if (others.length > 0) {
-      const othersTotal = others.reduce((sum, state) => sum + state.pct_of_pool, 0);
-      const othersUpb = others.reduce((sum, state) => sum + state.upb, 0);
-      const othersCount = others.reduce((sum, state) => sum + state.count, 0);
-      result.push({
-        name: `Others (${others.length} states)`,
-        value: othersTotal,
-        upb: othersUpb,
-        count: othersCount,
-      });
-    }
-
-    return result;
-  }, [stateData]);
-
   return (
     <div className="bg-white rounded-lg shadow p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
@@ -155,16 +111,6 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
             }`}
           >
             Map
-          </button>
-          <button
-            onClick={() => setViewMode('donut')}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
-              viewMode === 'donut'
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Donut
           </button>
           <button
             onClick={() => setViewMode('table')}
@@ -249,52 +195,6 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
               <p>{hoveredState.pct.toFixed(2)}% of pool</p>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Donut Chart View */}
-      {viewMode === 'donut' && (
-        <div className="w-full h-[300px] sm:h-[400px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={donutData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius="60%"
-                outerRadius="80%"
-                paddingAngle={2}
-                label={(entry) => `${entry.name}: ${entry.value.toFixed(1)}%`}
-                labelLine={{ stroke: '#9ca3af', strokeWidth: 1 }}
-              >
-                {donutData.map((_entry, index) => (
-                  <Cell key={`cell-${index}`} fill={DONUT_COLORS[index % DONUT_COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                formatter={(value: any, _name: any, props: any) => {
-                  const data = props.payload;
-                  return [
-                    `${Number(value).toFixed(2)}%`,
-                    `${formatUPB(data.upb)} (${data.count.toLocaleString()} loans)`,
-                  ];
-                }}
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #ccc',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                }}
-              />
-              <Legend
-                verticalAlign="bottom"
-                height={36}
-                wrapperStyle={{ fontSize: '12px' }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
         </div>
       )}
 
