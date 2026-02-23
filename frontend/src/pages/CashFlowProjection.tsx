@@ -93,6 +93,30 @@ export function CashFlowProjection() {
     });
   }, [cashFlows, sortField, sortDirection]);
 
+  // Calculate dynamic UPB slider max based on selected vintage
+  const upbSliderMax = useMemo(() => {
+    if (!selectedVintage) {
+      // No vintage selected - use a large default for manual input
+      return 100000000; // $100M
+    }
+
+    const vintageStrat = data.stratifications.vintage.find(v => v.segment === selectedVintage);
+    if (!vintageStrat) {
+      return 100000000; // Fallback to $100M
+    }
+
+    // Max slider value = 60% of vintage UPB
+    return Math.ceil(vintageStrat.upb * 0.6);
+  }, [selectedVintage]);
+
+  // Calculate dynamic step size based on scale
+  const upbSliderStep = useMemo(() => {
+    if (upbSliderMax >= 1e9) return 10000000; // $10M steps for billions
+    if (upbSliderMax >= 1e8) return 1000000;  // $1M steps for hundreds of millions
+    if (upbSliderMax >= 1e7) return 100000;   // $100K steps for tens of millions
+    return 50000; // $50K steps for smaller values
+  }, [upbSliderMax]);
+
   // Handle column header click for sorting
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -180,8 +204,8 @@ export function CashFlowProjection() {
               value={input.upb}
               onChange={(val: number) => setInput({ ...input, upb: val })}
               min={100000}
-              max={10000000}
-              step={50000}
+              max={upbSliderMax}
+              step={upbSliderStep}
               prefix="$"
               info="Unpaid Principal Balance - the total outstanding loan amount in the portfolio"
             />
