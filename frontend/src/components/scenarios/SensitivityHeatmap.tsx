@@ -23,38 +23,64 @@ export interface SensitivityHeatmapProps {
  * Get color for IRR cell based on distance from target
  *
  * Color scale:
- * - Green: IRR >= target
- * - Yellow: IRR near target (within 2% below)
- * - Red: IRR < target - 2%
+ * - Dark red (#991b1b): Negative IRR
+ * - Red (#ef4444): IRR < target - 2%
+ * - Yellow (#fbbf24): IRR within 2% of target
+ * - Green (#22c55e): IRR > target
  */
 function getIRRColor(irr: number, targetIRR: number): string {
   const targetPercent = targetIRR * 100;
+
+  // Dark red for negative IRR
+  if (irr < 0) {
+    return '#991b1b';
+  }
+
   const diff = irr - targetPercent;
 
-  if (diff >= 0) {
-    // Above target: shades of green (darker = better)
-    const intensity = Math.min(diff / 10, 1); // Normalize to 0-1
-    const greenValue = Math.round(155 + intensity * 100); // 155-255
-    return `rgb(0, ${greenValue}, 0)`;
+  if (diff > 0) {
+    // Above target: green
+    return '#22c55e';
   } else if (diff >= -2) {
-    // Within 2% below target: yellow/orange
-    const intensity = (diff + 2) / 2; // 0 at -2%, 1 at 0%
-    const red = 255;
-    const green = Math.round(200 + intensity * 55); // 200-255
-    return `rgb(${red}, ${green}, 0)`;
+    // Within 2% below target: yellow
+    return '#fbbf24';
   } else {
-    // More than 2% below target: shades of red (darker = worse)
-    const intensity = Math.min(Math.abs(diff + 2) / 10, 1); // Normalize to 0-1
-    const redValue = Math.round(255 - intensity * 100); // 255-155
-    return `rgb(${redValue}, 0, 0)`;
+    // More than 2% below target: red
+    return '#ef4444';
   }
+}
+
+/**
+ * Convert hex color to RGB values
+ */
+function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result
+    ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16),
+      }
+    : null;
 }
 
 /**
  * Determine if text should be white or black based on background color
  */
 function getTextColor(backgroundColor: string): string {
-  // Extract RGB values from rgb(r, g, b) string
+  // Handle hex colors
+  if (backgroundColor.startsWith('#')) {
+    const rgb = hexToRgb(backgroundColor);
+    if (!rgb) return '#ffffff';
+
+    // Calculate relative luminance
+    const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+
+    // Use white text on dark backgrounds, black on light
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  }
+
+  // Handle rgb(r, g, b) format (legacy)
   const match = backgroundColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
   if (!match) return '#ffffff';
 
@@ -175,45 +201,38 @@ export function SensitivityHeatmap({
       </div>
 
       {/* Legend */}
-      <div className="mt-4 space-y-2">
-        {/* Color scale */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm">
-          <span className="text-gray-600 font-medium">IRR Scale:</span>
-          <div className="flex-1 h-6 rounded flex items-center justify-between px-2"
-            style={{
-              background: `linear-gradient(to right,
-                ${getIRRColor(targetIRR * 100 - 5, targetIRR)},
-                ${getIRRColor(targetIRR * 100 - 2, targetIRR)},
-                ${getIRRColor(targetIRR * 100, targetIRR)},
-                ${getIRRColor(targetIRR * 100 + 5, targetIRR)})`
-            }}
-          >
-            <span className="text-white text-xs font-semibold drop-shadow">Low</span>
-            <span className="text-white text-xs font-semibold drop-shadow">Target</span>
-            <span className="text-xs font-semibold drop-shadow">High</span>
-          </div>
-        </div>
+      <div className="mt-4 space-y-3">
+        <div className="text-sm font-medium text-gray-700">Color Legend:</div>
 
-        {/* Legend items */}
-        <div className="flex flex-wrap gap-4 text-xs text-gray-600">
-          <div className="flex items-center gap-1">
-            <div className="w-4 h-4 rounded" style={{ backgroundColor: getIRRColor(targetIRR * 100 + 5, targetIRR) }} />
-            <span>Above target</span>
+        {/* Legend items with exact colors */}
+        <div className="flex flex-wrap gap-4 text-xs sm:text-sm text-gray-600">
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 rounded border border-gray-300" style={{ backgroundColor: '#22c55e' }} />
+            <span>IRR &gt; target ({(targetIRR * 100).toFixed(1)}%)</span>
           </div>
-          <div className="flex items-center gap-1">
-            <div className="w-4 h-4 rounded" style={{ backgroundColor: getIRRColor(targetIRR * 100 - 1, targetIRR) }} />
-            <span>Near target</span>
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 rounded border border-gray-300" style={{ backgroundColor: '#fbbf24' }} />
+            <span>IRR within 2% of target</span>
           </div>
-          <div className="flex items-center gap-1">
-            <div className="w-4 h-4 rounded" style={{ backgroundColor: getIRRColor(targetIRR * 100 - 5, targetIRR) }} />
-            <span>Below target</span>
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 rounded border border-gray-300" style={{ backgroundColor: '#ef4444' }} />
+            <span>IRR &lt; target - 2%</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 rounded border border-gray-300" style={{ backgroundColor: '#991b1b' }} />
+            <span>Negative IRR</span>
           </div>
           {baseCDR !== undefined && baseCPR !== undefined && (
-            <div className="flex items-center gap-1">
-              <div className="w-4 h-4 rounded border-2 border-black" />
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded border-2 border-black bg-white" />
               <span>Base case ({baseCDR}% CDR, {baseCPR}% CPR)</span>
             </div>
           )}
+        </div>
+
+        {/* Additional info */}
+        <div className="text-xs text-gray-500 mt-2">
+          Hover over cells to see exact CDR/CPR values. Target IRR: {(targetIRR * 100).toFixed(1)}%
         </div>
       </div>
     </div>
