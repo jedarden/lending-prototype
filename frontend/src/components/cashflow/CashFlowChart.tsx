@@ -156,7 +156,7 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
   }));
 
   return (
-    <div ref={chartRef} className="bg-white rounded-lg shadow p-6">
+    <div ref={chartRef} className="bg-white rounded-lg shadow p-6 relative z-10">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold flex items-center gap-2">
           Monthly Cash Flows

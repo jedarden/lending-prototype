@@ -55,12 +55,12 @@ export function InfoTooltip({ content, position = 'top' }: InfoTooltipProps) {
       {isVisible && (
         <>
           <div
-            className={`absolute z-50 w-64 p-3 bg-gray-800 text-white text-xs rounded-lg shadow-lg ${positionClasses[position]}`}
+            className={`absolute z-[9999] w-64 p-3 bg-gray-800 text-white text-xs rounded-lg shadow-lg ${positionClasses[position]}`}
           >
             <p className="leading-relaxed">{content}</p>
           </div>
           <div
-            className={`absolute z-50 w-0 h-0 border-4 ${arrowClasses[position]}`}
+            className={`absolute z-[9999] w-0 h-0 border-4 ${arrowClasses[position]}`}
           />
         </>
       )}
