@@ -29,6 +29,26 @@ export function CashFlowProjection() {
     return data.stratifications.vintage.map(v => v.segment).sort();
   }, []);
 
+  // Calculate all derived values (must be before early return to satisfy Rules of Hooks)
+  const cashFlows = useMemo(() => projectCashFlows(input), [input]);
+  const summary = useMemo(() => calculateCashFlowSummary(cashFlows), [cashFlows]);
+
+  const purchasePrice = input.upb * (pricePercent / 100);
+  const cashFlowArray = cashFlows.map(cf => cf.netCashFlow);
+
+  const irr = useMemo(() => {
+    return calculateIRR(purchasePrice, cashFlowArray);
+  }, [purchasePrice, cashFlowArray]);
+
+  const priceForTargetIRR = useMemo(() => {
+    const annualTarget = targetIRR / 100;
+    return solvePrice(annualTarget, cashFlowArray);
+  }, [targetIRR, cashFlowArray]);
+
+  const totalCashFlow = summary.totalCashFlow;
+  const totalReturn = ((totalCashFlow - purchasePrice) / purchasePrice) * 100;
+
+  // Early return for loading state (must come AFTER all hooks)
   if (isLoading) {
     return <CashFlowProjectionLoader />;
   }
@@ -60,24 +80,6 @@ export function CashFlowProjection() {
       });
     }
   };
-
-  const cashFlows = useMemo(() => projectCashFlows(input), [input]);
-  const summary = useMemo(() => calculateCashFlowSummary(cashFlows), [cashFlows]);
-
-  const purchasePrice = input.upb * (pricePercent / 100);
-  const cashFlowArray = cashFlows.map(cf => cf.netCashFlow);
-
-  const irr = useMemo(() => {
-    return calculateIRR(purchasePrice, cashFlowArray);
-  }, [purchasePrice, cashFlowArray]);
-
-  const priceForTargetIRR = useMemo(() => {
-    const annualTarget = targetIRR / 100;
-    return solvePrice(annualTarget, cashFlowArray);
-  }, [targetIRR, cashFlowArray]);
-
-  const totalCashFlow = summary.totalCashFlow;
-  const totalReturn = ((totalCashFlow - purchasePrice) / purchasePrice) * 100;
 
   return (
     <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
