@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { rollRates } from '@/lib/data/loader';
 import { ExportButtons } from './ui/ExportButtons';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 interface RollRateSegment {
   label: string;
