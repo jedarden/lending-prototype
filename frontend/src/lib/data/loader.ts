@@ -55,6 +55,9 @@ export { summary, creditMetrics, insights, baseAssumptions };
 export { gradeStrat, termStrat, purposeStrat, stateStrat, vintageStrat };
 export { vintageCurves, cumulativeCurves, rollRates };
 
+// Re-export scenario template functions
+export { getScenarioTemplates, getScenarioColor, getScenarioColors } from './scenarios';
+
 // ============================================================================
 // Formatting Utilities
 // ============================================================================
