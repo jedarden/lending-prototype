@@ -1,5 +1,5 @@
 ════════════════════════════════════════════════════════════════
-ARAVALLI CAPITAL - ASSOCIATE ASSESSMENT
+PORTFOLIO ANALYTICS - TECHNICAL ASSESSMENT
 Time: 1-2 weeks
 Tools: Claude Code, Codex, any AI (encouraged)
 ════════════════════════════════════════════════════════════════

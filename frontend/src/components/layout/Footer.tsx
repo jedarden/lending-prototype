@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="bg-white border-t border-gray-200 px-3 sm:px-6 py-3 text-center text-xs text-gray-500">
       <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
         <div>
-          Lending Portfolio Analysis Tool · Aravalli Capital Associate Assessment
+          Lending Portfolio Analysis Tool · Technical Assessment
         </div>
         <div className="flex items-center gap-2 text-gray-400">
           <span>v{packageJson.version}</span>

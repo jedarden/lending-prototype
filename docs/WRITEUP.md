@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-This document provides a comprehensive overview of the Lending Portfolio Analysis Tool developed for Aravalli Capital's associate assessment. The tool is a full-stack web application built with React, TypeScript, and Vite that enables interactive analysis of a personal lending portfolio through three core modules:
+This document provides a comprehensive overview of the Lending Portfolio Analysis Tool developed as a technical assessment. The tool is a full-stack web application built with React, TypeScript, and Vite that enables interactive analysis of a personal lending portfolio through three core modules:
 
 1. **Portfolio Analytics** - Stratification analysis, credit metrics, vintage performance tracking
 2. **Cash Flow Projection** - IRR calculation, pricing solver, and projection modeling
@@ -286,7 +286,7 @@ The Lending Portfolio Analysis Tool successfully demonstrates:
 ✅ **Software Engineering:** Production-quality code with 85%+ test coverage
 ✅ **User Experience:** Responsive design, interactive visualizations
 
-The tool provides Aravalli Capital with a robust foundation for portfolio management, enabling data-driven investment decisions and proactive risk management.
+The tool provides a robust foundation for portfolio management, enabling data-driven investment decisions and proactive risk management.
 
 ---
 

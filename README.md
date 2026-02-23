@@ -274,7 +274,7 @@ MIT License - See LICENSE file for details
 ## 🙏 Acknowledgments
 
 - **Data Source**: Lending Club historical loan data via [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club)
-- **Assessment**: Aravalli Capital technical evaluation
+- **Assessment**: Portfolio analytics technical evaluation
 - **Tools**: Built with Claude Code, leveraging AI-assisted development
 
 ---

@@ -96,8 +96,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         <div className="p-3 border-t border-gray-800">
           <div className="text-xs text-gray-600 px-3">
-            Built for Aravalli Capital<br />
-            Associate Assessment
+            Portfolio Analysis Tool<br />
+            Technical Assessment
           </div>
         </div>
       </nav>
