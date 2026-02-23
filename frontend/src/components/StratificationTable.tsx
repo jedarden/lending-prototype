@@ -3,8 +3,9 @@
 // Displays portfolio stratification with sortable columns and distribution bars
 // ============================================================================
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { InfoTooltip } from './ui/InfoTooltip';
+import { ExportButtons } from './ui/ExportButtons';
 import { data } from '@/lib/data/loader';
 
 // Format vintage labels (e.g., "2007.0Q2.0" -> "2007 Q2")
@@ -115,6 +116,7 @@ export function StratificationTable() {
   const [dimension, setDimension] = useState<Dimension>('grade');
   const [sortField, setSortField] = useState<SortField>('pct_of_pool');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const tableRef = useRef<HTMLDivElement>(null);
 
   // Get stratification data for current dimension
   const stratData = data.stratifications[dimension] as StratificationRow[];
@@ -167,14 +169,34 @@ export function StratificationTable() {
     console.warn(`StratificationTable[${dimension}]: Percentages sum to ${totalPercentage.toFixed(2)}%, expected 100%`);
   }
 
+  // Prepare export data
+  const exportData = sortedData.map((row) => ({
+    Segment: row.segment,
+    'UPB ($)': row.upb,
+    'Loan Count': row.count,
+    '% of Pool': row.pct_of_pool,
+    'Average Rate (%)': row.avg_rate * 100,
+    'Average FICO': row.avg_fico,
+    'CDR (%)': row.cdr,
+  }));
+
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-6">
+    <div ref={tableRef} className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
         <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           Pool Stratification
           <InfoTooltip content="This table breaks down the portfolio by different characteristics (grade, term, purpose, state, vintage). For each segment, it shows: unpaid principal balance (UPB), loan count, percentage of total pool, weighted average interest rate, and cumulative default rate (CDR). Click column headers to sort. Use the dropdown to switch between dimensions." />
         </h2>
-        <select
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <ExportButtons
+            chartRef={tableRef}
+            data={exportData}
+            filename={`pool-stratification-${dimension}`}
+            showPNG={true}
+            showCSV={true}
+            showJSON={true}
+          />
+          <select
           value={dimension}
           onChange={(e) => {
             setDimension(e.target.value as Dimension);
@@ -190,6 +212,7 @@ export function StratificationTable() {
             </option>
           ))}
         </select>
+        </div>
       </div>
 
       <div className="overflow-x-auto -mx-4 sm:mx-0">

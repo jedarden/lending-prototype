@@ -4,8 +4,9 @@
 // ============================================================================
 
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, type LegendProps } from 'recharts';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { InfoTooltip } from './ui/InfoTooltip';
+import { ExportButtons } from './ui/ExportButtons';
 import type { CumulativeCurves } from '@/lib/types';
 
 interface ChartDataPoint {
@@ -120,6 +121,7 @@ function transformCumulativeData(
 export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
   const [metric, setMetric] = useState<'cdr' | 'cpr'>('cdr');
   const [hiddenVintages, setHiddenVintages] = useState<Set<string>>(new Set());
+  const chartRef = useRef<HTMLDivElement>(null);
 
   const chartData = transformCumulativeData(data, metric);
   const vintages = Object.keys(data).sort();
@@ -153,15 +155,32 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
     setHiddenVintages(new Set(vintages));
   };
 
+  // Prepare export data
+  const exportData = chartData.map((point) => {
+    const row: Record<string, any> = { 'Loan Age (months)': point.month };
+    vintages.forEach((vintage) => {
+      const formattedVintage = formatVintageLabel(vintage);
+      row[`${formattedVintage} ${metric.toUpperCase()} (%)`] = point[vintage];
+    });
+    return row;
+  });
+
   return (
-    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+    <div ref={chartRef} className="bg-white rounded-lg shadow p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
         <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
           Cumulative {metric.toUpperCase()} Curves
           <InfoTooltip content={metricDescription} />
         </h2>
-
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <ExportButtons
+            chartRef={chartRef}
+            data={exportData}
+            filename={`cumulative-${metric}-curves`}
+            showPNG={true}
+            showCSV={true}
+            showJSON={true}
+          />
           <div className="flex items-center gap-2">
             <span className="text-xs sm:text-sm text-gray-600">Metric:</span>
             <div className="flex rounded border overflow-hidden">

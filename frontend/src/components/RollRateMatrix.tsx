@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { rollRates } from '@/lib/data/loader';
+import { ExportButtons } from './ui/ExportButtons';
 
 interface RollRateSegment {
   label: string;
@@ -21,6 +23,7 @@ interface RollRateSegment {
  * - Default (red): Loans that have defaulted
  */
 export function RollRateMatrix() {
+  const chartRef = useRef<HTMLDivElement>(null);
   const distribution = rollRates.distribution as Record<string, number>;
 
   // Map ETL data fields to display segments
@@ -65,15 +68,32 @@ export function RollRateMatrix() {
     console.warn(`RollRateMatrix: Percentages sum to ${totalPercentage.toFixed(1)}%, expected 100%`);
   }
 
+  // Prepare export data
+  const exportData = segments.map((segment) => ({
+    Status: segment.label,
+    'Percentage (%)': parseFloat(segment.percentage.toFixed(2)),
+  }));
+
   return (
-    <div className="w-full space-y-4">
+    <div ref={chartRef} className="w-full space-y-4">
       {/* Header with title and disclaimer */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-950 dark:text-white">
-            Loan Status Distribution
-          </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+        <div className="flex-1">
+          <div className="flex items-center gap-3 mb-1">
+            <h3 className="text-lg font-semibold text-gray-950 dark:text-white">
+              Loan Status Distribution
+            </h3>
+            <ExportButtons
+              chartRef={chartRef}
+              data={exportData}
+              filename="loan-status-distribution"
+              showPNG={true}
+              showCSV={true}
+              showJSON={true}
+              className="inline-block"
+            />
+          </div>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Portfolio snapshot by loan status
           </p>
         </div>
