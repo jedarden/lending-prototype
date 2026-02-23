@@ -3,11 +3,13 @@ import { lazy, Suspense } from 'react';
 import { Agentation } from 'agentation';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/layout/Layout';
+import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 
 // Lazy load page components for code splitting
 const PortfolioAnalytics = lazy(() => import('./pages/PortfolioAnalytics').then(m => ({ default: m.PortfolioAnalytics })));
 const CashFlowProjection = lazy(() => import('./pages/CashFlowProjection').then(m => ({ default: m.CashFlowProjection })));
 const ScenarioAnalysis = lazy(() => import('./pages/ScenarioAnalysis').then(m => ({ default: m.ScenarioAnalysis })));
+const Offline = lazy(() => import('./pages/Offline').then(m => ({ default: m.Offline })));
 
 // Show Agentation in dev mode OR when ?feedback=true is in URL
 const showFeedback = import.meta.env.DEV || new URLSearchParams(window.location.search).has('feedback');
@@ -37,10 +39,12 @@ export default function App() {
                 <Route path="cashflow" element={<CashFlowProjection />} />
                 <Route path="scenarios" element={<ScenarioAnalysis />} />
               </Route>
+              <Route path="/offline" element={<Offline />} />
             </Routes>
           </Suspense>
         </BrowserRouter>
       </ErrorBoundary>
+      <PWAUpdatePrompt />
       {showFeedback && <Agentation />}
     </>
   );

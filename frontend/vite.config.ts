@@ -49,6 +49,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        // Offline fallback page
+        navigateFallback: null, // Disable default fallback
+        navigateFallbackDenylist: [/^\/api/], // Don't fallback for API routes
         // Cache all JSON data files for offline use
         runtimeCaching: [
           {
@@ -77,6 +80,23 @@ export default defineConfig({
               cacheableResponse: {
                 statuses: [0, 200]
               }
+            }
+          },
+          // Offline page fallback for navigation requests
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'pages-cache',
+              networkTimeoutSeconds: 3,
+              plugins: [
+                {
+                  handlerDidError: async () => {
+                    // Return cached offline page when offline
+                    return caches.match('/offline') || Response.error();
+                  }
+                }
+              ]
             }
           }
         ]
