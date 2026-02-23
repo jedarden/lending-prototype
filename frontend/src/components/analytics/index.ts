@@ -1,5 +1,5 @@
 export { PortfolioSummary } from './PortfolioSummary';
-export { StratificationTable } from './StratificationTable';
+export { StratificationTable } from '../StratificationTable';
 export { VintagePerformanceChart } from './VintagePerformanceChart';
 export { CumulativeCurvesChart } from './CumulativeCurvesChart';
 export { CreditMetricsCard } from './CreditMetricsCard';
