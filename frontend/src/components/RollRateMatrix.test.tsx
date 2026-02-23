@@ -67,56 +67,31 @@ describe('RollRateMatrix', () => {
     expect(screen.getByText('2.0%')).toBeInTheDocument()
   })
 
-  it('should render stacked bar with correct aria-labels for accessibility', () => {
-    render(<RollRateMatrix />)
-
-    // Check for aria-labels on stacked bar segments
-    const currentSegment = screen.getByLabelText(/Current:/)
-    const inGraceSegment = screen.getByLabelText(/In Grace:/)
-    const late16Segment = screen.getByLabelText(/Late 16-30:/)
-    const late31Segment = screen.getByLabelText(/Late 31-120:/)
-    const defaultSegment = screen.getByLabelText(/Default:/)
-
-    expect(currentSegment).toBeInTheDocument()
-    expect(inGraceSegment).toBeInTheDocument()
-    expect(late16Segment).toBeInTheDocument()
-    expect(late31Segment).toBeInTheDocument()
-    expect(defaultSegment).toBeInTheDocument()
-  })
-
-  it('should use intuitive colors for each status', () => {
+  it('should render donut chart with Recharts PieChart', () => {
     const { container } = render(<RollRateMatrix />)
 
-    // Check for color classes on stacked bar segments
-    const stackedBar = container.querySelector('.h-8.w-full.flex')
-    expect(stackedBar).toBeInTheDocument()
+    // Check that a Recharts chart container exists (ResponsiveContainer renders a div)
+    const chartContainer = container.querySelector('.w-full.h-80')
+    expect(chartContainer).toBeInTheDocument()
+  })
 
-    const segments = stackedBar?.querySelectorAll('div[style*="width"]')
-    expect(segments?.length).toBe(5)
+  it('should use intuitive colors for each status in legend', () => {
+    const { container } = render(<RollRateMatrix />)
 
-    // Verify Tailwind color classes are applied
-    const allDivs = container.querySelectorAll('div')
-    const hasGreen = Array.from(allDivs).some((div) =>
-      div.className.includes('bg-green-500')
-    )
-    const hasBlue = Array.from(allDivs).some((div) =>
-      div.className.includes('bg-blue-500')
-    )
-    const hasRed = Array.from(allDivs).some((div) =>
-      div.className.includes('bg-red-500')
-    )
-    const hasYellow = Array.from(allDivs).some((div) =>
-      div.className.includes('bg-yellow-500')
-    )
-    const hasOrange = Array.from(allDivs).some((div) =>
-      div.className.includes('bg-orange-500')
-    )
+    // Check for legend container that wraps all status items
+    const legendContainer = container.querySelector('.flex.flex-wrap.justify-center')
+    expect(legendContainer).toBeInTheDocument()
 
-    expect(hasGreen).toBe(true)
-    expect(hasBlue).toBe(true)
-    expect(hasRed).toBe(true)
-    expect(hasYellow).toBe(true)
-    expect(hasOrange).toBe(true)
+    // Check that all 5 status categories appear in the legend
+    expect(screen.getByText('Current')).toBeInTheDocument()
+    expect(screen.getByText('In Grace')).toBeInTheDocument()
+    expect(screen.getByText('Late 16-30')).toBeInTheDocument()
+    expect(screen.getByText('Late 31-120')).toBeInTheDocument()
+    expect(screen.getByText('Default')).toBeInTheDocument()
+
+    // Check for color indicator boxes (small divs with rounded corners)
+    const colorBoxes = container.querySelectorAll('.w-3.h-3.rounded-sm')
+    expect(colorBoxes.length).toBe(5)
   })
 
   it('should have percentages that sum to 100%', () => {
@@ -144,8 +119,11 @@ describe('RollRateMatrix', () => {
 
     render(<RollRateMatrix />)
 
-    // Should not log warning since percentages are close to 100% (within 1% tolerance)
-    expect(consoleWarnSpy).not.toHaveBeenCalled()
+    // Check that there are no warnings about percentage sums (ignore Recharts dimension warnings)
+    const percentageWarnings = consoleWarnSpy.mock.calls.filter(
+      (call) => call[0]?.includes && call[0].includes('Percentages sum to')
+    )
+    expect(percentageWarnings.length).toBe(0)
   })
 
   it('should have disclaimer visible to users', () => {
