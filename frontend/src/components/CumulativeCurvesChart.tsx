@@ -51,13 +51,14 @@ function CustomLegend({ payload, hiddenVintages, onLegendClick }: CustomLegendPr
   return (
     <div className="flex flex-wrap justify-center gap-4 pt-3">
       {payload.map((entry: any, index: number) => {
-        const value = entry.value;
-        if (!value) return null;
-        const isHidden = hiddenVintages.has(String(value));
+        const dataKey = entry.dataKey;
+        const displayName = entry.value;
+        if (!dataKey) return null;
+        const isHidden = hiddenVintages.has(String(dataKey));
         return (
           <button
             key={`legend-${index}`}
-            onClick={() => onLegendClick(String(value))}
+            onClick={() => onLegendClick(String(dataKey))}
             className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
             style={{ textDecoration: isHidden ? 'line-through' : 'none' }}
           >
@@ -72,7 +73,7 @@ function CustomLegend({ payload, hiddenVintages, onLegendClick }: CustomLegendPr
                 textDecoration: isHidden ? 'line-through' : 'none'
               }}
             >
-              {formatVintageLabel(String(value))}
+              {formatVintageLabel(String(displayName))}
             </span>
           </button>
         );
