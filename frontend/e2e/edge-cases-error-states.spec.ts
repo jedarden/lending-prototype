@@ -9,7 +9,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
 
     test('handles minimum CDR value (0%)', async ({ page }) => {
       // Find CDR text input by label
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       await expect(cdrLabel).toBeVisible();
 
       const cdrContainer = cdrLabel.locator('..').locator('..');
@@ -27,7 +27,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
     });
 
     test('handles maximum CDR value (100%)', async ({ page }) => {
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -43,7 +43,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
     });
 
     test('rejects invalid CDR values (negative)', async ({ page }) => {
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -60,7 +60,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
     });
 
     test('rejects invalid CDR values (over 100%)', async ({ page }) => {
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -77,7 +77,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
     });
 
     test('handles minimum CPR value (0%)', async ({ page }) => {
-      const cprLabel = page.getByText('CPR', { exact: true });
+      const cprLabel = page.getByText('CPR (Annual)');
       await expect(cprLabel).toBeVisible();
 
       const cprContainer = cprLabel.locator('..').locator('..');
@@ -94,7 +94,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
     });
 
     test('handles maximum CPR value (100%)', async ({ page }) => {
-      const cprLabel = page.getByText('CPR', { exact: true });
+      const cprLabel = page.getByText('CPR (Annual)');
       const cprContainer = cprLabel.locator('..').locator('..');
       const cprInput = cprContainer.locator('input[type="text"]');
 
@@ -309,7 +309,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
       await page.goto('/cashflow');
       await page.waitForLoadState('networkidle');
 
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -380,7 +380,7 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
       await page.waitForLoadState('networkidle');
 
       // Set very high CDR and low UPB to force negative IRR
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 

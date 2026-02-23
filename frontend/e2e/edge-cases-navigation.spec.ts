@@ -106,7 +106,7 @@ test.describe('Edge Cases - Browser Navigation & URL State', () => {
       const initialUrl = page.url();
 
       // Make a change
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -322,7 +322,7 @@ test.describe('Edge Cases - Browser Navigation & URL State', () => {
       expect(Array.isArray(localStorageKeys)).toBe(true);
 
       // Make a change
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 

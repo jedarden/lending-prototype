@@ -93,7 +93,7 @@ test.describe('Edge Cases - Performance & Large Datasets', () => {
       await page.goto('/cashflow');
       await page.waitForLoadState('networkidle');
 
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -295,7 +295,7 @@ test.describe('Edge Cases - Performance & Large Datasets', () => {
       const upbContainer = upbLabel.locator('..').locator('..');
       const upbInput = upbContainer.locator('input[type="text"]');
 
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
@@ -432,7 +432,7 @@ test.describe('Edge Cases - Performance & Large Datasets', () => {
       await page.goto('/cashflow');
       await page.waitForLoadState('networkidle');
 
-      const cdrLabel = page.getByText('CDR', { exact: true });
+      const cdrLabel = page.getByText('CDR (Annual)');
       const cdrContainer = cdrLabel.locator('..').locator('..');
       const cdrInput = cdrContainer.locator('input[type="text"]');
 
