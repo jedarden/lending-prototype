@@ -9,7 +9,7 @@ export interface ProjectionInputsProps {
   annualCDR: number;
   onAnnualCDRChange: (value: number) => void;
 
-  // Annual CPR (as percentage: 5-40)
+  // Annual CPR (as percentage: 5-100)
   annualCPR: number;
   onAnnualCPRChange: (value: number) => void;
 
@@ -109,7 +109,7 @@ export function ProjectionInputs({
             value={annualCPR}
             onChange={onAnnualCPRChange}
             min={5}
-            max={40}
+            max={100}
             step={1}
             suffix="%"
             info="Constant Prepayment Rate - annualized prepayment assumption"

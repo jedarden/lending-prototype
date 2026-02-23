@@ -108,9 +108,9 @@ describe('ProjectionInputs', () => {
     expect(sliders[1].max).toBe('30');
     expect(sliders[1].step).toBe('0.5');
 
-    // Annual CPR: 5-40, step 1
+    // Annual CPR: 5-100, step 1
     expect(sliders[2].min).toBe('5');
-    expect(sliders[2].max).toBe('40');
+    expect(sliders[2].max).toBe('100');
     expect(sliders[2].step).toBe('1');
 
     // Loss Severity: 30-95, step 5
