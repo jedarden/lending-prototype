@@ -3,7 +3,7 @@
 // Multi-line chart showing cumulative CDR/CPR over loan age by vintage
 // ============================================================================
 
-import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, type LegendProps } from 'recharts';
 import { useState } from 'react';
 import { InfoTooltip } from './ui/InfoTooltip';
 import type { CumulativeCurves } from '@/lib/types';
@@ -34,6 +34,51 @@ const VINTAGE_COLORS = [
 // Format vintage labels for display (e.g., "2014.0Q1.0" -> "2014 Q1")
 function formatVintageLabel(vintage: string): string {
   return vintage.replace('.0Q', ' Q').replace('.0', '');
+}
+
+/**
+ * Custom legend renderer that shows strikethrough for hidden series
+ */
+interface CustomLegendProps extends LegendProps {
+  payload?: readonly any[];
+  hiddenVintages: Set<string>;
+  onLegendClick: (dataKey: string) => void;
+}
+
+function CustomLegend({ payload, hiddenVintages, onLegendClick }: CustomLegendProps) {
+  if (!payload) return null;
+
+  return (
+    <div className="flex flex-wrap justify-center gap-4 pt-3">
+      {payload.map((entry: any, index: number) => {
+        const value = entry.value;
+        if (!value) return null;
+        const isHidden = hiddenVintages.has(String(value));
+        return (
+          <button
+            key={`legend-${index}`}
+            onClick={() => onLegendClick(String(value))}
+            className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+            style={{ textDecoration: isHidden ? 'line-through' : 'none' }}
+          >
+            <span
+              className="w-4 h-0.5"
+              style={{ backgroundColor: entry.color }}
+            />
+            <span
+              className="text-sm"
+              style={{
+                color: isHidden ? '#9ca3af' : '#374151',
+                textDecoration: isHidden ? 'line-through' : 'none'
+              }}
+            >
+              {formatVintageLabel(String(value))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -83,8 +128,7 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
     : 'Cumulative Prepayment Rate shows the total percentage of loans that have paid off early over time.';
 
   // Handle legend click to toggle vintage visibility
-  const handleLegendClick = (data: any) => {
-    const dataKey = data?.dataKey || data?.value;
+  const handleLegendClick = (dataKey: string) => {
     if (!dataKey || typeof dataKey !== 'string') return;
 
     setHiddenVintages(prev => {
@@ -202,13 +246,17 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
             }}
           />
           <Legend
-            formatter={(value) => formatVintageLabel(value as string)}
-            wrapperStyle={{ paddingTop: '10px', cursor: 'pointer' }}
-            onClick={handleLegendClick}
+            content={(props) => (
+              <CustomLegend
+                {...props}
+                hiddenVintages={hiddenVintages}
+                onLegendClick={handleLegendClick}
+              />
+            )}
           />
           {vintages.map((vintage, index) => {
             const isHidden = hiddenVintages.has(vintage);
-            return !isHidden ? (
+            return (
               <Line
                 key={vintage}
                 dataKey={vintage}
@@ -218,8 +266,9 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
                 dot={false}
                 activeDot={{ r: 5 }}
                 connectNulls={false}
+                hide={isHidden}
               />
-            ) : null;
+            );
           })}
           </LineChart>
         </ResponsiveContainer>
