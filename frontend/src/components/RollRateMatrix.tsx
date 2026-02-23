@@ -13,40 +13,48 @@ interface RollRateSegment {
  * NOTE: This is an approximation from snapshot data, not true roll rates.
  * True roll rates require monthly payment history to calculate transition probabilities.
  *
- * Categories:
+ * Categories (from ETL-generated roll-rates.json):
  * - Current (blue): Loans that are current on payments
- * - Fully Paid (green): Loans that have been paid off successfully
- * - Charged Off (red): Loans that have defaulted and been written off
- * - Late (yellow): Loans that are past due on payments
+ * - In Grace (green): Loans in grace period
+ * - Late 16-30 (yellow): Loans 16-30 days past due
+ * - Late 31-120 (orange): Loans 31-120 days past due
+ * - Default (red): Loans that have defaulted
  */
 export function RollRateMatrix() {
   const distribution = rollRates.distribution as Record<string, number>;
 
-  // Map data fields to display segments with required colors
+  // Map ETL data fields to display segments
+  // Keys match ETL output: Current, In_Grace, Late_16_30, Late_31_120, Default
   const segments: RollRateSegment[] = [
     {
       label: 'Current',
-      percentage: distribution['Current'] * 100,
+      percentage: (distribution['Current'] ?? 0) * 100,
       colorClass: 'text-blue-700 dark:text-blue-400',
       bgColor: 'bg-blue-500',
     },
     {
-      label: 'Fully Paid',
-      percentage: distribution['Fully_Paid'] * 100,
+      label: 'In Grace',
+      percentage: (distribution['In_Grace'] ?? 0) * 100,
       colorClass: 'text-green-700 dark:text-green-400',
       bgColor: 'bg-green-500',
     },
     {
-      label: 'Charged Off',
-      percentage: distribution['Charged_Off'] * 100,
-      colorClass: 'text-red-700 dark:text-red-400',
-      bgColor: 'bg-red-500',
-    },
-    {
-      label: 'Late',
-      percentage: distribution['Late'] * 100,
+      label: 'Late 16-30',
+      percentage: (distribution['Late_16_30'] ?? 0) * 100,
       colorClass: 'text-yellow-700 dark:text-yellow-400',
       bgColor: 'bg-yellow-500',
+    },
+    {
+      label: 'Late 31-120',
+      percentage: (distribution['Late_31_120'] ?? 0) * 100,
+      colorClass: 'text-orange-700 dark:text-orange-400',
+      bgColor: 'bg-orange-500',
+    },
+    {
+      label: 'Default',
+      percentage: (distribution['Default'] ?? 0) * 100,
+      colorClass: 'text-red-700 dark:text-red-400',
+      bgColor: 'bg-red-500',
     },
   ].sort((a, b) => b.percentage - a.percentage); // Sort by percentage descending
 

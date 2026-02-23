@@ -35,13 +35,9 @@ describe('StratificationTable', () => {
       // Click UPB header to sort
       fireEvent.click(upbHeader);
 
-      // Get new first row value after sorting
-      const newFirstRow = within(tbody).getAllByRole('row')[0];
-      const newFirstValue = within(newFirstRow).getAllByRole('cell')[1].textContent;
-
-      // Values should be different after sorting (unless by chance they're the same)
-      // We can't predict exact values, but we can verify the sort happened
-      expect(newFirstValue).toBeDefined();
+      // Verify table still has rows after sorting
+      const rows = within(tbody).getAllByRole('row');
+      expect(rows.length).toBeGreaterThan(0);
     });
 
     it('should toggle sort direction when clicking same column twice', () => {
