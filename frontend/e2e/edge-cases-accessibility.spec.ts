@@ -193,7 +193,9 @@ test.describe('Edge Cases - Accessibility & Keyboard Navigation', () => {
       await page.goto('/scenarios');
       await page.waitForLoadState('networkidle');
 
-      const checkboxes = await page.locator('input[type="checkbox"]').all();
+      // Select only checkboxes within the scenario table (exclude browser extension checkboxes)
+      const scenarioTable = page.locator('table').first();
+      const checkboxes = await scenarioTable.locator('input[type="checkbox"]').all();
 
       for (const checkbox of checkboxes) {
         const isVisible = await checkbox.isVisible().catch(() => false);

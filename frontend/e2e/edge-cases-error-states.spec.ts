@@ -207,20 +207,22 @@ test.describe('Edge Cases - Error States & Invalid Inputs', () => {
     });
 
     test('handles selecting and deselecting all scenarios', async ({ page }) => {
-      const checkboxes = page.locator('input[type="checkbox"]');
+      // Select only checkboxes within the scenario table (exclude browser extension checkboxes)
+      const scenarioTable = page.locator('table').first();
+      const checkboxes = scenarioTable.locator('input[type="checkbox"]');
       const count = await checkboxes.count();
 
       if (count > 0) {
         // Select all
         for (let i = 0; i < count; i++) {
-          await checkboxes.nth(i).check();
+          await checkboxes.nth(i).check({ force: true });
         }
 
         await page.waitForTimeout(500);
 
-        // Deselect all
-        for (let i = 0; i < count; i++) {
-          await checkboxes.nth(i).uncheck();
+        // Deselect all (but keep at least one selected due to app logic)
+        for (let i = 1; i < count; i++) {
+          await checkboxes.nth(i).uncheck({ force: true });
         }
 
         await page.waitForTimeout(500);

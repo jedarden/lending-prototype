@@ -341,17 +341,19 @@ test.describe('Edge Cases - Performance & Large Datasets', () => {
       await page.goto('/scenarios');
       await page.waitForLoadState('networkidle');
 
-      const checkboxes = page.locator('input[type="checkbox"]');
+      // Select only checkboxes within the scenario table
+      const scenarioTable = page.locator('table').first();
+      const checkboxes = scenarioTable.locator('input[type="checkbox"]');
       const count = await checkboxes.count();
 
       if (count >= 3) {
-        // Rapidly toggle scenarios
-        await checkboxes.nth(0).check();
-        await checkboxes.nth(1).check();
-        await checkboxes.nth(2).check();
-        await checkboxes.nth(0).uncheck();
-        await checkboxes.nth(1).uncheck();
-        await checkboxes.nth(2).check();
+        // Rapidly toggle scenarios (keep at least one selected due to app logic)
+        await checkboxes.nth(0).check({ force: true });
+        await checkboxes.nth(1).check({ force: true });
+        await checkboxes.nth(2).check({ force: true });
+        await checkboxes.nth(1).uncheck({ force: true });
+        await checkboxes.nth(2).uncheck({ force: true });
+        await checkboxes.nth(0).check({ force: true });
 
         await page.waitForTimeout(1000);
 

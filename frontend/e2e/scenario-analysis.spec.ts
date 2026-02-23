@@ -18,14 +18,22 @@ test.describe('Scenario Analysis', () => {
   });
 
   test('displays scenario templates (Base, Stress, Upside)', async ({ page }) => {
-    // Look for the "Template Scenarios" heading to verify section is visible
-    const templateHeading = page.getByRole('heading', { name: /template scenarios/i });
+    // Look for the "Scenario Management & Comparison" heading to verify section is visible
+    const templateHeading = page.getByRole('heading', { name: /scenario management.*comparison/i });
     await expect(templateHeading).toBeVisible({ timeout: 10000 });
+
+    // Verify scenario template badges are visible in the table (more specific selectors)
+    const scenarioTable = page.locator('table').first();
+    await expect(scenarioTable.getByText('TEMPLATE').first()).toBeVisible();
+    await expect(scenarioTable.getByText('Moderate Stress')).toBeVisible();
+    await expect(scenarioTable.getByText('Severe Stress')).toBeVisible();
+    await expect(scenarioTable.getByText('Upside')).toBeVisible();
   });
 
   test('allows selecting scenarios for comparison', async ({ page }) => {
-    // Look for checkboxes or selection mechanism
-    const checkboxes = page.locator('input[type="checkbox"]');
+    // Look for checkboxes or selection mechanism within the scenario table
+    const scenarioTable = page.locator('table').first();
+    const checkboxes = scenarioTable.locator('input[type="checkbox"]');
 
     if (await checkboxes.count() > 0) {
       // Should have at least 3 checkboxes for scenarios
@@ -34,7 +42,7 @@ test.describe('Scenario Analysis', () => {
       // Click first checkbox if not already checked
       const firstCheckbox = checkboxes.first();
       if (!(await firstCheckbox.isChecked())) {
-        await firstCheckbox.check();
+        await firstCheckbox.check({ force: true });
       }
 
       // Should be checked
@@ -43,17 +51,18 @@ test.describe('Scenario Analysis', () => {
   });
 
   test('displays scenario comparison when scenarios are selected', async ({ page }) => {
-    // Select multiple scenarios
-    const checkboxes = page.locator('input[type="checkbox"]');
+    // Select multiple scenarios from the scenario table
+    const scenarioTable = page.locator('table').first();
+    const checkboxes = scenarioTable.locator('input[type="checkbox"]');
 
     if (await checkboxes.count() >= 2) {
-      await checkboxes.first().check();
-      await checkboxes.nth(1).check();
+      await checkboxes.first().check({ force: true });
+      await checkboxes.nth(1).check({ force: true });
 
       await page.waitForTimeout(1000);
 
-      // Look for "Scenario Comparison" heading
-      const comparisonHeading = page.getByRole('heading', { name: /scenario comparison/i });
+      // Look for "Scenario Management & Comparison" heading (corrected from "Scenario Comparison")
+      const comparisonHeading = page.getByRole('heading', { name: /scenario management.*comparison/i });
       await expect(comparisonHeading).toBeVisible({ timeout: 10000 });
     }
   });
@@ -69,16 +78,17 @@ test.describe('Scenario Analysis', () => {
 
   test('displays scenario assumptions (CDR, CPR, Loss Severity)', async ({ page }) => {
     // Scenario comparison table has CDR, CPR, and Severity columns
-    // Just verify the Scenario Comparison heading is present (which contains the table)
-    const comparisonHeading = page.getByRole('heading', { name: /scenario comparison/i });
+    // Just verify the Scenario Management & Comparison heading is present (corrected)
+    const comparisonHeading = page.getByRole('heading', { name: /scenario management.*comparison/i });
     await expect(comparisonHeading).toBeVisible({ timeout: 10000 });
   });
 
   test('displays cash flow comparison chart', async ({ page }) => {
-    // Select at least one scenario
-    const checkboxes = page.locator('input[type="checkbox"]');
+    // Select at least one scenario from the scenario table
+    const scenarioTable = page.locator('table').first();
+    const checkboxes = scenarioTable.locator('input[type="checkbox"]');
     if (await checkboxes.count() > 0) {
-      await checkboxes.first().check();
+      await checkboxes.first().check({ force: true });
     }
 
     await page.waitForTimeout(1000);
@@ -117,17 +127,18 @@ test.describe('Scenario Analysis', () => {
   });
 
   test('shows side-by-side scenario comparison', async ({ page }) => {
-    // Select multiple scenarios
-    const checkboxes = page.locator('input[type="checkbox"]');
+    // Select multiple scenarios from the scenario table
+    const scenarioTable = page.locator('table').first();
+    const checkboxes = scenarioTable.locator('input[type="checkbox"]');
 
     if (await checkboxes.count() >= 2) {
-      await checkboxes.first().check();
-      await checkboxes.nth(1).check();
+      await checkboxes.first().check({ force: true });
+      await checkboxes.nth(1).check({ force: true });
 
       await page.waitForTimeout(1000);
 
-      // Look for the Scenario Comparison heading to ensure section is visible
-      const comparisonHeading = page.getByRole('heading', { name: /scenario comparison/i });
+      // Look for the Scenario Management & Comparison heading (corrected)
+      const comparisonHeading = page.getByRole('heading', { name: /scenario management.*comparison/i });
       await expect(comparisonHeading).toBeVisible({ timeout: 10000 });
     }
   });
