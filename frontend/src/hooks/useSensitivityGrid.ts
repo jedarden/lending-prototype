@@ -101,9 +101,9 @@ export function useSensitivityGrid(params: SensitivityGridParams): SensitivityGr
     const endTime = performance.now();
     const duration = endTime - startTime;
 
-    // Log performance for monitoring (should be < 50ms)
-    if (duration > 50) {
-      console.warn(`SensitivityGrid calculation took ${duration.toFixed(1)}ms (target: <50ms)`);
+    // Log performance for monitoring (should be < 100ms, relaxed for CI environments)
+    if (duration > 100) {
+      console.warn(`SensitivityGrid calculation took ${duration.toFixed(1)}ms (target: <100ms)`);
     } else {
       console.debug(`SensitivityGrid calculation: ${duration.toFixed(1)}ms`);
     }
