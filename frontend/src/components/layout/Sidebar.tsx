@@ -35,6 +35,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div
           className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
           onClick={onClose}
+          aria-hidden="true"
         />
       )}
 
@@ -49,6 +50,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="lg:hidden absolute top-4 right-4">
           <button
             onClick={onClose}
+          aria-hidden="true"
             className="text-gray-400 hover:text-white p-3 min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label="Close menu"
           >

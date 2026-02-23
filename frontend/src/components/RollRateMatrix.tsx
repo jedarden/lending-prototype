@@ -12,17 +12,25 @@ interface RollRateSegment {
 }
 
 /**
- * RollRateMatrix - Displays loan status distribution as a horizontal stacked bar
+ * LoanStatusDistribution - Displays portfolio breakdown by final loan status
  *
- * NOTE: This is an approximation from snapshot data, not true roll rates.
- * True roll rates require monthly payment history to calculate transition probabilities.
+ * IMPORTANT: This is NOT a roll rate transition matrix.
  *
- * Categories (from ETL-generated roll-rates.json):
+ * A true roll rate matrix would show transition probabilities between states
+ * (e.g., "30% of 30-day delinquent loans become 60-day delinquent each month").
+ * That calculation requires loan-level monthly payment history, which the
+ * Lending Club public dataset does not provide.
+ *
+ * This component instead shows the portfolio's final status distribution
+ * at the data snapshot date - useful for understanding portfolio composition,
+ * but not for modeling delinquency transitions.
+ *
+ * Categories (from roll-rates.json):
  * - Current (blue): Loans that are current on payments
  * - In Grace (green): Loans in grace period
  * - Late 16-30 (yellow): Loans 16-30 days past due
  * - Late 31-120 (orange): Loans 31-120 days past due
- * - Default (red): Loans that have defaulted
+ * - Default (red): Loans that have defaulted/charged off
  */
 export function RollRateMatrix() {
   const chartRef = useRef<HTMLDivElement>(null);
@@ -148,12 +156,12 @@ export function RollRateMatrix() {
             Portfolio snapshot by loan status
           </p>
         </div>
-        <div className="flex items-start gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md shrink-0">
-          <span className="text-amber-600 dark:text-amber-400 text-sm mt-0.5" aria-label="Warning">
-            ⚠
+        <div className="flex items-start gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md shrink-0 max-w-xs">
+          <span className="text-amber-600 dark:text-amber-400 text-sm mt-0.5 shrink-0" aria-label="Note">
+            ℹ
           </span>
           <p className="text-xs text-amber-800 dark:text-amber-300">
-            Approximation from snapshot data
+            Final status distribution, not a transition matrix. Monthly payment history required for roll rates is unavailable in this dataset.
           </p>
         </div>
       </div>

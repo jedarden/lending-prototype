@@ -6,6 +6,16 @@
     "Late_31_120": 0.05,
     "Default": 0.02
   },
-  "methodology": "Based on final loan status distribution. Historical monthly roll rates not available in static dataset.",
-  "limitation": "Lending Club data provides final status only, not monthly delinquency transitions. True roll rates require loan-level payment history data."
+  "data_type": "status_distribution",
+  "methodology": "Calculated from final loan status at portfolio snapshot date (2018-12-01). This is NOT a roll rate transition matrix.",
+  "limitation": {
+    "summary": "True roll rate transition matrices cannot be computed from this dataset.",
+    "reason": "Lending Club public data provides only point-in-time final loan status, not monthly payment history required to track state-to-state transitions.",
+    "what_would_be_needed": [
+      "Loan-level monthly payment history",
+      "Status snapshots at regular intervals (e.g., monthly tape cuts)",
+      "Credit bureau tradeline data with historical delinquency states"
+    ],
+    "what_this_shows_instead": "Portfolio breakdown by final loan status at the data extraction date, displayed as 'Loan Status Distribution' in the UI."
+  }
 }

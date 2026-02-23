@@ -42,19 +42,48 @@ df['int_rate'] = df['int_rate'].apply(normalize_interest_rate)
 
 **Validation:** Added unit tests to verify both formats parse correctly to decimal representation.
 
-#### Missing Roll Rate Data
-**Issue:** Only a single-point-in-time snapshot of loan status was available. True roll rate matrices require multi-period transition tracking (e.g., "% of 30-day delinquent loans that become 60-day delinquent").
+#### Roll Rate Transition Matrix - Data Limitation
+**Issue:** The Lending Club dataset provides only a **point-in-time snapshot** of each loan's final status (Current, Late, Charged Off, Fully Paid). True roll rate transition matrices require **monthly loan-level payment history** to calculate state-to-state transition probabilities.
 
-**Impact:** Could not calculate empirical roll rates from historical transitions.
+**What Would Be Required:**
+A roll rate matrix shows the probability of a loan transitioning between delinquency states in a given period:
+```
+From State → To State (Monthly Probability)
+Current    → 30 DPD:  X%
+30 DPD     → 60 DPD:  Y%
+60 DPD     → 90+ DPD: Z%
+90+ DPD    → Default: W%
+```
+
+To calculate these probabilities empirically, you need:
+1. **Loan-level payment history** - Monthly status for each loan over time
+2. **Consistent observation windows** - Same measurement period across loans
+3. **Sufficient sample size** - Enough transitions in each bucket for statistical significance
+
+**Why Lending Club Data Cannot Support This:**
+- The dataset contains **final loan status only**, not monthly payment snapshots
+- Fields like `loan_status` represent the status at data extraction, not historical states
+- No `payment_history` or `status_history` array exists in the schema
+- The `last_pymnt_d` field indicates last payment date, but not the delinquency path
 
 **Resolution:**
-- **Synthetic Roll Rate Matrix:** Generated a representative matrix based on industry benchmarks for consumer lending:
-  - Current → 30 DPD: 5%
-  - 30 DPD → 60 DPD: 35%
-  - 60 DPD → 90+ DPD: 50%
-  - Recovery rates: 20% from 30 DPD, 10% from 60 DPD
+Instead of presenting misleading synthetic data, the application displays a **Loan Status Distribution** showing the portfolio breakdown by final status:
+- Current: 85%
+- In Grace Period: 5%
+- Late (16-30 days): 3%
+- Late (31-120 days): 5%
+- Default/Charged Off: 2%
 
-**Documentation:** Clearly labeled as "Illustrative" in the UI with tooltip explaining data limitation.
+**UI Implementation:**
+- Component renamed to "Loan Status Distribution" (not "Roll Rate Matrix")
+- Disclaimer banner explains this is snapshot data, not transition probabilities
+- Pie chart visualization shows relative proportions
+
+**For Investors Needing True Roll Rates:**
+To compute actual transition matrices, you would need access to:
+- Loan servicer data with monthly payment records
+- Credit bureau tradeline data with historical status
+- Loan tape with periodic snapshots (e.g., monthly tape cuts)
 
 #### Date Range Inconsistency
 **Issue:** Loan origination dates (`issue_d`) span 2007-2018, but no explicit data cutoff date was provided.
