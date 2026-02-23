@@ -43,3 +43,8 @@ Thumbs.db
 *.log
 npm-debug.log*
 frontend/core.*
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
