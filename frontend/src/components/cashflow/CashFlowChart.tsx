@@ -4,8 +4,9 @@
 // ============================================================================
 
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { InfoTooltip } from '../ui/InfoTooltip';
+import { ExportButtons } from '../ui/ExportButtons';
 import type { MonthlyCashFlow } from '@/lib/types';
 
 export interface CashFlowChartProps {
@@ -71,6 +72,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
   const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(new Set());
+  const chartRef = useRef<HTMLDivElement>(null);
 
   const chartData = transformCashFlowData(cashFlows);
 
@@ -109,12 +111,38 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
     Math.ceil(maxPositive * 1.1)
   ];
 
+  // Prepare export data with proper formatting
+  const exportData = cashFlows.map((cf) => ({
+    Month: cf.month,
+    'Scheduled Principal': cf.scheduledPrincipal,
+    'Scheduled Interest': cf.scheduledInterest,
+    Prepayment: cf.prepayment,
+    Recovery: cf.recovery,
+    'Default Principal': cf.defaultPrincipal,
+    'Net Cash Flow':
+      cf.scheduledPrincipal +
+      cf.scheduledInterest +
+      cf.prepayment +
+      cf.recovery -
+      cf.defaultPrincipal,
+  }));
+
   return (
-    <div className="bg-white rounded-lg shadow p-6">
-      <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-        Monthly Cash Flows
-        <InfoTooltip content="Stacked area chart showing cash flow components. Principal (blue), Interest (green), Prepayment (purple), Recovery (teal) stack above axis. Defaults (red) appear below axis as outflows." />
-      </h2>
+    <div ref={chartRef} className="bg-white rounded-lg shadow p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold flex items-center gap-2">
+          Monthly Cash Flows
+          <InfoTooltip content="Stacked area chart showing cash flow components. Principal (blue), Interest (green), Prepayment (purple), Recovery (teal) stack above axis. Defaults (red) appear below axis as outflows." />
+        </h2>
+        <ExportButtons
+          chartRef={chartRef}
+          data={exportData}
+          filename="monthly-cash-flows"
+          showPNG={true}
+          showCSV={true}
+          showJSON={true}
+        />
+      </div>
 
       <ResponsiveContainer width="100%" height={400}>
         <AreaChart

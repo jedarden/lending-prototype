@@ -14,7 +14,9 @@ import {
   ReferenceLine,
   Cell,
 } from 'recharts';
+import { useRef } from 'react';
 import { InfoTooltip } from '../ui/InfoTooltip';
+import { ExportButtons } from '../ui/ExportButtons';
 import type { Scenario } from '@/lib/types';
 
 export interface IRRByScenarioChartProps {
@@ -64,6 +66,7 @@ export function IRRByScenarioChart({
   scenarios,
   targetIRR = 0.10,
 }: IRRByScenarioChartProps) {
+  const chartRef = useRef<HTMLDivElement>(null);
   const chartData = transformScenarioData(scenarios);
 
   // Calculate domain for better visualization
@@ -76,12 +79,28 @@ export function IRRByScenarioChart({
   const domainMin = Math.min(minIRR, targetIRRPercent) * 0.9;
   const domainMax = Math.max(maxIRR, targetIRRPercent) * 1.1;
 
+  // Prepare export data
+  const exportData = chartData.map((item) => ({
+    Scenario: item.name,
+    'IRR (%)': item.irr,
+  }));
+
   return (
-    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
-      <h2 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
-        IRR by Scenario
-        <InfoTooltip content="Internal Rate of Return (IRR) for each scenario, sorted from best to worst. Dashed line indicates target IRR." />
-      </h2>
+    <div ref={chartRef} className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
+          IRR by Scenario
+          <InfoTooltip content="Internal Rate of Return (IRR) for each scenario, sorted from best to worst. Dashed line indicates target IRR." />
+        </h2>
+        <ExportButtons
+          chartRef={chartRef}
+          data={exportData}
+          filename="irr-by-scenario"
+          showPNG={true}
+          showCSV={true}
+          showJSON={true}
+        />
+      </div>
 
       <ResponsiveContainer width="100%" height={300}>
         <BarChart

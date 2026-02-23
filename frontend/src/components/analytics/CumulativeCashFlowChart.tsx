@@ -14,7 +14,9 @@ import {
   ReferenceLine,
   Legend,
 } from 'recharts';
+import { useRef } from 'react';
 import { InfoTooltip } from '../ui/InfoTooltip';
+import { ExportButtons } from '../ui/ExportButtons';
 import { projectCashFlows } from '@/lib/calculations/cashflow';
 import type { Scenario } from '@/lib/types';
 
@@ -118,14 +120,34 @@ export function CumulativeCashFlowChart({
   wac,
   wam,
 }: CumulativeCashFlowChartProps) {
+  const chartRef = useRef<HTMLDivElement>(null);
   const { data, purchasePrice } = calculateCumulativeCashFlows(scenarios, upb, wac, wam);
 
+  // Prepare export data with scenario names instead of IDs
+  const exportData = data.map((dataPoint) => {
+    const row: any = { Month: dataPoint.month };
+    scenarios.forEach((scenario) => {
+      row[scenario.name] = dataPoint[scenario.id];
+    });
+    return row;
+  });
+
   return (
-    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
-      <h2 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
-        Cumulative Cash Flow by Scenario
-        <InfoTooltip content="Cumulative cash received over time for each scenario. Horizontal line shows purchase price (break-even point)." />
-      </h2>
+    <div ref={chartRef} className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
+          Cumulative Cash Flow by Scenario
+          <InfoTooltip content="Cumulative cash received over time for each scenario. Horizontal line shows purchase price (break-even point)." />
+        </h2>
+        <ExportButtons
+          chartRef={chartRef}
+          data={exportData}
+          filename="cumulative-cash-flow"
+          showPNG={true}
+          showCSV={true}
+          showJSON={true}
+        />
+      </div>
 
       <ResponsiveContainer width="100%" height={400}>
         <LineChart

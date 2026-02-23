@@ -3,9 +3,10 @@
 // Side-by-side comparison of scenarios with color-coded IRR
 // ============================================================================
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import type { Scenario } from '@/lib/types';
 import { InfoTooltip } from '../ui/InfoTooltip';
+import { ExportButtons } from '../ui/ExportButtons';
 
 export interface ScenarioComparisonProps {
   /** Array of scenarios to compare (only selected scenarios) */
@@ -35,6 +36,7 @@ export function ScenarioComparison({
 }: ScenarioComparisonProps) {
   const [sortColumn, setSortColumn] = useState<SortColumn>('irr');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const tableRef = useRef<HTMLDivElement>(null);
 
   // Sort scenarios based on current sort state
   const sortedScenarios = useMemo(() => {
@@ -143,13 +145,31 @@ export function ScenarioComparison({
     );
   }
 
+  // Prepare export data
+  const exportData = sortedScenarios.map((scenario) => ({
+    Scenario: scenario.name,
+    Description: scenario.description,
+    'CDR (%)': scenario.cdr,
+    'CPR (%)': scenario.cpr,
+    'Loss Severity (%)': scenario.lossSeverity * 100,
+    'IRR (%)': scenario.irr,
+  }));
+
   return (
-    <div className={`bg-white rounded-lg shadow ${className}`}>
-      <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
+    <div ref={tableRef} className={`bg-white rounded-lg shadow ${className}`}>
+      <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex items-center justify-between">
         <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
           Scenario Comparison
           <InfoTooltip content="Compare selected scenarios side-by-side. IRR is color-coded: green = above target, red = below. Click column headers to sort." />
         </h2>
+        <ExportButtons
+          chartRef={tableRef}
+          data={exportData}
+          filename="scenario-comparison"
+          showPNG={true}
+          showCSV={true}
+          showJSON={true}
+        />
       </div>
 
       <div className="overflow-x-auto">
