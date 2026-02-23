@@ -154,3 +154,90 @@ Internal Rate of Return is calculated using bisection method (binary search) to 
 2. Converts to annual rate: `Annual_IRR = (1 + Monthly_IRR)^12 - 1`
 
 The inverse problem—finding the price for a target IRR—is solved directly using present value calculation, which is more efficient than iterative search.
+
+---
+
+## Key Insights
+
+### 1. Purpose Concentration Dominates Geographic Risk
+
+The portfolio exhibits **extreme concentration in Debt Consolidation loans** (60.0% of UPB), far exceeding the geographic concentration in California (14.1%). While geographic diversification is adequate—no state exceeds 15% exposure—the **purpose concentration creates systemic risk** if macroeconomic conditions trigger widespread inability to service consolidated debts.
+
+**Implication:** Performance is likely to be highly sensitive to unemployment rates and household income stability. In a recession, borrowers who consolidated multiple debts into a single loan may default at higher rates than those with specialized debt types.
+
+### 2. Strong Vintage Effect: Recent Cohorts Outperform
+
+Historical data reveals a clear **vintage quality improvement**:
+
+- **2007-2012 vintages:** Cumulative CDR of 10-18% (annualized 3-6%)
+- **2017-2018 vintages:** Cumulative CDR of 2-10% (annualized 0.7-3.5%)
+
+This improvement reflects both **seasoning effects** (newer loans haven't had time to default) and potential **underwriting tightening** post-financial crisis. However, the lack of stress-tested performance for post-2015 vintages introduces model risk.
+
+**Implication:** Base case CDR assumptions (8-10% annual) derived from pool-level averages may be conservative for recent vintages but optimistic if economic conditions deteriorate.
+
+### 3. High Loss Severity Amplifies Default Risk
+
+The observed **71.8% loss severity** (compared to 40% industry standard) indicates extremely poor recovery rates. This is consistent with unsecured consumer debt but means that **every 1% increase in CDR translates to 0.72% loss** rather than 0.40%.
+
+**Implication:** In stress scenarios, the combination of elevated defaults and high loss severity can rapidly erode equity. Loss severity assumptions are critical for pricing and should be stress-tested independently.
+
+### 4. Prepayment Optionality Favors Borrowers
+
+The pool exhibits **15.3% annualized CPR** (44.7% lifetime), suggesting strong refinancing activity during the 2007-2018 period. Borrowers with improving credit profiles or falling market rates prepay, leaving behind higher-risk loans—classic **adverse selection**.
+
+**Implication:** Rising interest rate environments may reduce prepayments, increasing portfolio duration and extending exposure to older, higher-risk vintages. Prepayment assumptions should reflect interest rate cycles.
+
+---
+
+## Scenario Analysis & Recommendations
+
+### Stress Scenario Design
+
+The scenario analysis tool tests three cases designed to bracket **historical recession outcomes**:
+
+| Scenario | CDR (Annual) | CPR (Annual) | Loss Severity | Rationale |
+|----------|--------------|--------------|---------------|-----------|
+| **Base Case** | 10% | 12% | 40% | Approximates 2007-2012 average vintage performance |
+| **Stress Case** | 18% | 8% | 50% | Models GFC-level defaults with reduced refi activity and impaired recoveries |
+| **Upside Case** | 6% | 18% | 35% | Models strong economy with high refinancing (2016-2018 conditions) |
+
+### Historical Precedent
+
+**2008-2009 Financial Crisis:** Lending Club vintages from 2008Q1-2009Q2 experienced 8.8-12.8% lifetime default rates. Our 18% stress CDR represents a **1.4-1.5x severity multiplier** relative to observed GFC performance, conservative given the portfolio's debt consolidation concentration.
+
+**COVID-19 Pandemic:** While not reflected in this historical dataset, the 2020 pandemic demonstrated that government interventions (stimulus, forbearance) can suppress near-term defaults. The stress case assumes **no extraordinary policy support**.
+
+### Sensitivity Analysis Findings
+
+Interactive sensitivity testing (±10% CDR/CPR variations around base case) reveals:
+
+1. **CDR sensitivity dominates:** A 5% increase in CDR (10% → 15%) typically reduces IRR by 3-5%, while equivalent CPR changes yield 1-2% IRR impact.
+
+2. **Asymmetric risk:** Downside scenarios (higher CDR, lower CPR) produce larger IRR degradation than upside scenarios improve returns—evidence of **negative convexity**.
+
+3. **Loss severity leverage:** At 70% loss severity, the CDR sensitivity approximately doubles versus 40% severity. This non-linearity is often underestimated in static pricing models.
+
+### Investment Recommendations
+
+**For Base Case Pricing (95 par):**
+
+- Target minimum **12% IRR** with base assumptions (10% CDR, 12% CPR)
+- Stress test must achieve **≥8% IRR** at 18% CDR to ensure equity cushion
+- Consider **credit enhancement** (overcollateralization, reserve accounts) if loss severity exceeds 60%
+
+**Risk Mitigation Strategies:**
+
+1. **Diversify purpose concentration:** Cap debt consolidation exposure at 50% in future pools, or price-in a concentration premium.
+2. **Vintage laddering:** Blend seasoned (2014-2016) and recent (2017-2018) vintages to balance known performance against growth potential.
+3. **Dynamic hedging:** If rates rise and prepayments fall, consider duration hedges to offset extended portfolio life.
+
+**Ongoing Monitoring:**
+
+- Track **roll rates** (if payment history becomes available) to detect early delinquency trends
+- Monitor **state-level unemployment** for CA, TX, NY (37.9% of pool) as leading indicators
+- Reassess loss severity quarterly; recovery rates may deteriorate in extended downturns
+
+---
+
+**Conclusion:** The Lending Club portfolio offers moderate risk-adjusted returns (10-12% base case IRR) with well-understood credit dynamics. The primary risks are (1) debt consolidation concentration, (2) untested performance of recent vintages under stress, and (3) high loss severity. Prudent pricing requires stress testing to GFC-equivalent conditions and structural credit enhancements for loss severities above 60%.
