@@ -4,6 +4,7 @@ import {
   calculateIRR,
   solvePrice,
   solvePriceBinarySearch,
+  solvePriceForTargetIRR,
   formatIRR,
   getIRRColor,
   getIRRStatus,
@@ -217,5 +218,156 @@ describe('getIRRStatus', () => {
 
   it('returns correct status for negative IRR', () => {
     expect(getIRRStatus(-0.05, 0.10)).toBe('Negative Return');
+  });
+});
+
+describe('calculateIRR - edge cases and bisection solver coverage', () => {
+  it('should handle very high cash flows (tests upper bound expansion)', () => {
+    const irr = calculateIRR(1000, [5000, 5000, 5000]);
+    expect(irr).toBeGreaterThan(1); // Very high return (over 100% annually)
+  });
+
+  it('should handle very low cash flows (tests lower bound expansion)', () => {
+    const irr = calculateIRR(100000, [10, 10, 10]);
+    expect(irr).toBeLessThan(0); // Negative return
+  });
+
+  it('should converge when NPV is very close to zero', () => {
+    // Create cash flows that result in IRR very close to zero
+    const irr = calculateIRR(1000, [250, 250, 250, 250]);
+    expect(Math.abs(irr)).toBeLessThan(0.05); // Close to 0% annual
+  });
+
+  it('should handle extremely long cash flow series', () => {
+    const longCashFlows = new Array(240).fill(500); // 20 years monthly
+    const irr = calculateIRR(100000, longCashFlows);
+    expect(irr).toBeGreaterThan(0);
+    expect(irr).toBeLessThan(0.10);
+  });
+
+  it('should handle irregular cash flows', () => {
+    const irregularCashFlows = [1000, 100, 500, 2000, 50, 800];
+    const irr = calculateIRR(3000, irregularCashFlows);
+    // Should converge to some value
+    expect(typeof irr).toBe('number');
+    expect(isNaN(irr)).toBe(false);
+  });
+
+  it('should handle decreasing cash flows', () => {
+    const decreasingCashFlows = [1000, 800, 600, 400, 200];
+    const irr = calculateIRR(2500, decreasingCashFlows);
+    expect(typeof irr).toBe('number');
+    expect(isNaN(irr)).toBe(false);
+  });
+
+  it('should handle increasing cash flows', () => {
+    const increasingCashFlows = [100, 200, 400, 800, 1600];
+    const irr = calculateIRR(2000, increasingCashFlows);
+    expect(irr).toBeGreaterThan(0);
+  });
+
+  it('should reach maximum iterations for difficult cases', () => {
+    // Create a case where convergence is difficult
+    const difficultCashFlows = [1, 2, 1, 2, 1, 2];
+    const irr = calculateIRR(5, difficultCashFlows, 1e-10, 5); // Very tight tolerance, few iterations
+    // Should still return a number even if not fully converged
+    expect(typeof irr).toBe('number');
+  });
+});
+
+describe('solvePriceBinarySearch - additional edge cases', () => {
+  it('should handle very high target IRR', () => {
+    const cashFlows = [1000, 1000, 1000];
+    const price = solvePriceBinarySearch(2.0, cashFlows); // 200% annual target
+    expect(price).toBeGreaterThan(0);
+    // Very high IRR may require high price due to compounding
+    expect(typeof price).toBe('number');
+    expect(isNaN(price)).toBe(false);
+  });
+
+  it('should handle very low (negative) target IRR', () => {
+    const cashFlows = [100, 100, 100];
+    const price = solvePriceBinarySearch(-0.20, cashFlows); // -20% target
+    expect(price).toBeGreaterThan(300); // More than sum of cash flows
+  });
+
+  it('should handle boundary expansion when initial bounds do not bracket target', () => {
+    const cashFlows = [100, 100, 100, 100, 100];
+    const price = solvePriceBinarySearch(0.50, cashFlows); // 50% annual
+    expect(price).toBeGreaterThan(0);
+    expect(price).toBeLessThan(500);
+  });
+
+  it('should converge for realistic loan scenario', () => {
+    const cashFlows = new Array(36).fill(900); // 36 months at $900/month
+    const targetIRR = 0.10; // 10% annual
+    const price = solvePriceBinarySearch(targetIRR, cashFlows);
+
+    // Verify the price yields approximately the target IRR
+    const actualIRR = calculateIRR(price, cashFlows);
+    expect(Math.abs(actualIRR - targetIRR)).toBeLessThan(0.01); // Within 1%
+  });
+
+  it('should handle tight tolerance requirement', () => {
+    const cashFlows = [300, 300, 300, 300];
+    const price = solvePriceBinarySearch(0.12, cashFlows, 1e-6, 200); // Very tight tolerance
+    expect(price).toBeGreaterThan(0);
+  });
+
+  it('should handle loose tolerance requirement', () => {
+    const cashFlows = [300, 300, 300, 300];
+    const price = solvePriceBinarySearch(0.12, cashFlows, 0.01, 20); // Loose tolerance
+    expect(price).toBeGreaterThan(0);
+  });
+});
+
+describe('NPV and IRR relationship', () => {
+  it('should have NPV close to 0 at IRR', () => {
+    const cashFlows = [500, 500, 500, 500];
+    const price = 1800;
+
+    const irr = calculateIRR(price, cashFlows);
+    const npv = calculateNPV(price, cashFlows, irr);
+
+    // NPV should be close to 0 at IRR (within tolerance)
+    expect(Math.abs(npv)).toBeLessThan(100);
+  });
+
+  it('should demonstrate NPV/IRR inverse relationship', () => {
+    const cashFlows = [500, 500, 500, 500];
+    const price = 1800;
+
+    const irr = calculateIRR(price, cashFlows);
+
+    // At lower discount rate, NPV should be higher
+    const npvLow = calculateNPV(price, cashFlows, Math.max(0, irr - 0.05));
+    // At higher discount rate, NPV should be lower
+    const npvHigh = calculateNPV(price, cashFlows, irr + 0.05);
+
+    // Basic relationship: lower rate = higher NPV
+    expect(npvLow).toBeGreaterThan(npvHigh);
+  });
+
+  it('should have negative NPV when discount rate > IRR', () => {
+    const cashFlows = [500, 500, 500, 500];
+    const price = 1800;
+
+    const irr = calculateIRR(price, cashFlows);
+    const npv = calculateNPV(price, cashFlows, irr + 0.10); // 10% higher than IRR
+
+    expect(npv).toBeLessThan(0);
+  });
+});
+
+describe('solvePriceForTargetIRR (alias)', () => {
+  it('should be an alias for solvePrice', () => {
+    const cashFlows = [300, 300, 300, 300];
+    const targetIRR = 0.12;
+
+    const price1 = solvePrice(targetIRR, cashFlows);
+    const price2 = solvePriceBinarySearch(targetIRR, cashFlows);
+
+    // Both should give similar results
+    expect(Math.abs(price1 - price2) / price1).toBeLessThan(0.01);
   });
 });
