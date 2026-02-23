@@ -35,7 +35,13 @@ export function useSelectedScenarios(): Scenario[] {
         if (!stored) {
           // Default: all template scenarios
           const templates = getScenarioTemplates();
-          setScenarios(templates);
+          setScenarios(prevScenarios => {
+            // Only update if different
+            if (JSON.stringify(prevScenarios) !== JSON.stringify(templates)) {
+              return templates;
+            }
+            return prevScenarios;
+          });
           return;
         }
 
@@ -46,12 +52,26 @@ export function useSelectedScenarios(): Scenario[] {
 
         // Filter to only selected scenarios
         const selected = allScenarios.filter(s => selectedIds.has(s.id));
-        setScenarios(selected);
+        setScenarios(prevScenarios => {
+          // Only update if different (compare by ID and order)
+          if (
+            prevScenarios.length !== selected.length ||
+            prevScenarios.some((s, i) => s.id !== selected[i]?.id)
+          ) {
+            return selected;
+          }
+          return prevScenarios;
+        });
       } catch (error) {
         console.error('Failed to load scenarios:', error);
         // Fallback to templates
         const templates = getScenarioTemplates();
-        setScenarios(templates);
+        setScenarios(prevScenarios => {
+          if (JSON.stringify(prevScenarios) !== JSON.stringify(templates)) {
+            return templates;
+          }
+          return prevScenarios;
+        });
       }
     };
 

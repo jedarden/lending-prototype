@@ -80,6 +80,12 @@ export function ScenarioAnalysis() {
   const baseScenario = templates[0]; // "Base" scenario
 
   // Track when scenarios are loaded (using useEffect for side effects)
+  // Create stable scenario IDs for dependency checking
+  const scenarioIds = useMemo(
+    () => selectedScenarios.map(s => s.id).join(','),
+    [selectedScenarios]
+  );
+
   useEffect(() => {
     if (selectedScenarios.length > 0) {
       trackEvent('scenarios_loaded', {
@@ -87,7 +93,7 @@ export function ScenarioAnalysis() {
         scenario_names: selectedScenarios.map(s => s.name),
       });
     }
-  }, [selectedScenarios.length, trackEvent]); // Track when count changes
+  }, [scenarioIds, selectedScenarios.length, trackEvent]); // Track when scenarios change
 
   // Early return for loading state (must come AFTER all hooks)
   if (isLoading) {
