@@ -554,11 +554,8 @@ export function ScenarioManager({ scenariosWithIRR = [], targetIRR = 0.10 }: Sce
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
               <th className="px-4 py-3 text-left w-12">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 text-blue-600 rounded opacity-0 pointer-events-none"
-                  aria-hidden="true"
-                />
+                {/* Spacer for checkbox column alignment */}
+                <div className="w-5 h-5" aria-hidden="true" />
               </th>
               <th
                 className="px-4 py-3 text-left font-medium text-gray-600 cursor-pointer hover:bg-gray-100 transition-colors"
