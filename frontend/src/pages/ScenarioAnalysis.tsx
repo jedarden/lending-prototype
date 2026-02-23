@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { projectCashFlows } from '../lib/calculations/cashflow';
 import { calculateIRR } from '../lib/calculations/irr';
 import { baseAssumptions } from '../lib/data/loader';
@@ -38,16 +39,32 @@ function ChartLoadingFallback() {
 export function ScenarioAnalysis() {
   const isLoading = useDataLoading(300);
   const { trackEvent } = useAnalytics(); // Track page views and interactions
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Portfolio parameters from base assumptions
-  const [upb, setUPB] = useState(1000000); // Configurable UPB (default $1M)
-  const [wac, setWAC] = useState(baseAssumptions.wac * 100); // Convert to percentage
-  const [wam, setWAM] = useState(baseAssumptions.wam);
-  const [price, setPrice] = useState(95); // Purchase price as % of UPB
-  const [targetIRR, setTargetIRR] = useState(10); // Target IRR %
+  // Portfolio parameters from base assumptions or URL
+  const [upb, setUPB] = useState(() => {
+    const upbParam = searchParams.get('upb');
+    return upbParam ? parseFloat(upbParam) : 1000000;
+  });
+  const [wac, setWAC] = useState(() => {
+    const wacParam = searchParams.get('wac');
+    return wacParam ? parseFloat(wacParam) : baseAssumptions.wac * 100;
+  });
+  const [wam, setWAM] = useState(() => {
+    const wamParam = searchParams.get('wam');
+    return wamParam ? parseInt(wamParam) : baseAssumptions.wam;
+  });
+  const [price, setPrice] = useState(() => {
+    const priceParam = searchParams.get('price');
+    return priceParam ? parseFloat(priceParam) : 95;
+  });
+  const [targetIRR, setTargetIRR] = useState(() => {
+    const irrParam = searchParams.get('targetIRR');
+    return irrParam ? parseFloat(irrParam) : 10;
+  });
 
   // Vintage selection state
-  const [selectedVintage, setSelectedVintage] = useState('');
+  const [selectedVintage, setSelectedVintage] = useState(() => searchParams.get('vintage') || '');
 
   // Get list of available vintages
   const availableVintages = useMemo(() =>
@@ -108,6 +125,36 @@ export function ScenarioAnalysis() {
   // Base scenario for sensitivity heatmap (use first template)
   const templates = getScenarioTemplates();
   const baseScenario = templates[0]; // "Base" scenario
+
+  // Update URL when state changes
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (selectedVintage) {
+      params.set('vintage', selectedVintage);
+    }
+    if (upb !== 1000000) {
+      params.set('upb', upb.toString());
+    }
+    if (wac !== baseAssumptions.wac * 100) {
+      params.set('wac', wac.toString());
+    }
+    if (wam !== baseAssumptions.wam) {
+      params.set('wam', wam.toString());
+    }
+    if (price !== 95) {
+      params.set('price', price.toString());
+    }
+    if (targetIRR !== 10) {
+      params.set('targetIRR', targetIRR.toString());
+    }
+    if (selectedScenarios.length > 0) {
+      const scenarioIds = selectedScenarios.map(s => s.id).join(',');
+      params.set('selected', scenarioIds);
+    }
+
+    setSearchParams(params, { replace: true });
+  }, [selectedVintage, upb, wac, wam, price, targetIRR, selectedScenarios, setSearchParams]);
 
   // Track when scenarios are loaded (using useEffect for side effects)
   // Create stable scenario IDs for dependency checking
