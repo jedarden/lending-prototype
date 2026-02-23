@@ -91,7 +91,7 @@ test.describe('Scenario Analysis', () => {
     await page.waitForTimeout(1000);
 
     // Should show cash flow chart
-    const chart = page.locator('.recharts-wrapper, svg').first();
+    const chart = page.locator('.recharts-wrapper').first();
     await expect(chart).toBeVisible({ timeout: 15000 });
   });
 

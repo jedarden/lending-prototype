@@ -40,9 +40,10 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
     const anyNumberInput = page.locator('input[type="number"], input[type="range"]').first();
 
     if (await priceInput.count() > 0) {
-      await priceInput.fill('90');
+      // Use a valid value within the range (90% of 1M = 900,000)
+      await priceInput.fill('900000');
     } else if (await anyNumberInput.count() > 0) {
-      await anyNumberInput.fill('90');
+      await anyNumberInput.fill('900000');
     }
 
     // Wait for recalculation
@@ -80,7 +81,8 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
 
   test('displays cash flow table or chart', async ({ page }) => {
     // Should show cash flow breakdown (table or chart)
-    const cashFlowDisplay = page.locator('table, .recharts-wrapper, svg').first();
+    // Use more specific selector to avoid matching SVG icons
+    const cashFlowDisplay = page.locator('.recharts-wrapper, table').first();
     await expect(cashFlowDisplay).toBeVisible({ timeout: 10000 });
   });
 

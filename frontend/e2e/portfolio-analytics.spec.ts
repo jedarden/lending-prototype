@@ -45,15 +45,16 @@ test.describe('Portfolio Analytics Page', () => {
     await page.waitForLoadState('networkidle');
 
     // Wait for map to load (SVG element from react-simple-maps)
-    const map = page.locator('svg').first();
-    await expect(map).toBeVisible({ timeout: 15000 });
+    // Look for the geographic map container or text instead of just any SVG
+    const mapContainer = page.locator('text=/geographic|state|map/i').first();
+    await expect(mapContainer).toBeVisible({ timeout: 15000 });
   });
 
   test('loads and displays vintage performance chart', async ({ page }) => {
     await page.waitForLoadState('networkidle');
 
     // Wait for Recharts SVG to load (Recharts creates responsive containers)
-    const chart = page.locator('.recharts-wrapper, svg').nth(1);
+    const chart = page.locator('.recharts-wrapper').nth(1);
     await expect(chart).toBeVisible({ timeout: 15000 });
   });
 
@@ -61,7 +62,7 @@ test.describe('Portfolio Analytics Page', () => {
     await page.waitForLoadState('networkidle');
 
     // Multiple charts should be present
-    const charts = page.locator('.recharts-wrapper, svg');
+    const charts = page.locator('.recharts-wrapper');
     await expect(charts.nth(2)).toBeVisible({ timeout: 15000 });
   });
 
