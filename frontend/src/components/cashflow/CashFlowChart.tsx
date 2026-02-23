@@ -4,7 +4,7 @@
 // ============================================================================
 
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { InfoTooltip } from '../ui/InfoTooltip';
 import { ExportButtons } from '../ui/ExportButtons';
 import type { MonthlyCashFlow } from '@/lib/types';
@@ -77,7 +77,7 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
   const chartData = transformCashFlowData(cashFlows);
 
   // Handle legend click to toggle series visibility
-  const handleLegendClick = (dataKey: string) => {
+  const handleLegendClick = useCallback((dataKey: string) => {
     setHiddenSeries(prev => {
       const newSet = new Set(prev);
       if (newSet.has(dataKey)) {
@@ -87,10 +87,10 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
       }
       return newSet;
     });
-  };
+  }, []);
 
   // Custom legend renderer with strikethrough for hidden series
-  const renderCustomLegend = (props: any) => {
+  const renderCustomLegend = useCallback((props: any) => {
     const { payload } = props;
     if (!payload) return null;
 
@@ -118,7 +118,7 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
         })}
       </ul>
     );
-  };
+  }, [hiddenSeries, handleLegendClick]);
 
   // Calculate Y-axis domain to accommodate both positive and negative values
   const maxPositive = Math.max(
@@ -218,58 +218,53 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
           />
 
           {/* Positive cash flows - stack above axis */}
-          {!hiddenSeries.has('principal') && (
-            <Area
-              type="monotone"
-              dataKey="principal"
-              name="Principal"
-              stackId="positive"
-              stroke="#3b82f6"
-              fill="url(#colorPrincipal)"
-            />
-          )}
-          {!hiddenSeries.has('interest') && (
-            <Area
-              type="monotone"
-              dataKey="interest"
-              name="Interest"
-              stackId="positive"
-              stroke="#22c55e"
-              fill="url(#colorInterest)"
-            />
-          )}
-          {!hiddenSeries.has('prepay') && (
-            <Area
-              type="monotone"
-              dataKey="prepay"
-              name="Prepayment"
-              stackId="positive"
-              stroke="#a855f7"
-              fill="url(#colorPrepay)"
-            />
-          )}
-          {!hiddenSeries.has('recovery') && (
-            <Area
-              type="monotone"
-              dataKey="recovery"
-              name="Recovery"
-              stackId="positive"
-              stroke="#14b8a6"
-              fill="url(#colorRecovery)"
-            />
-          )}
+          <Area
+            type="monotone"
+            dataKey="principal"
+            name="Principal"
+            stackId="positive"
+            stroke="#3b82f6"
+            fill="url(#colorPrincipal)"
+            hide={hiddenSeries.has('principal')}
+          />
+          <Area
+            type="monotone"
+            dataKey="interest"
+            name="Interest"
+            stackId="positive"
+            stroke="#22c55e"
+            fill="url(#colorInterest)"
+            hide={hiddenSeries.has('interest')}
+          />
+          <Area
+            type="monotone"
+            dataKey="prepay"
+            name="Prepayment"
+            stackId="positive"
+            stroke="#a855f7"
+            fill="url(#colorPrepay)"
+            hide={hiddenSeries.has('prepay')}
+          />
+          <Area
+            type="monotone"
+            dataKey="recovery"
+            name="Recovery"
+            stackId="positive"
+            stroke="#14b8a6"
+            fill="url(#colorRecovery)"
+            hide={hiddenSeries.has('recovery')}
+          />
 
           {/* Negative cash flows - stack below axis */}
-          {!hiddenSeries.has('defaults') && (
-            <Area
-              type="monotone"
-              dataKey="defaults"
-              name="Defaults"
-              stackId="negative"
-              stroke="#ef4444"
-              fill="url(#colorDefaults)"
-            />
-          )}
+          <Area
+            type="monotone"
+            dataKey="defaults"
+            name="Defaults"
+            stackId="negative"
+            stroke="#ef4444"
+            fill="url(#colorDefaults)"
+            hide={hiddenSeries.has('defaults')}
+          />
         </AreaChart>
       </ResponsiveContainer>
     </div>

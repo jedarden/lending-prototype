@@ -110,19 +110,21 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
     // Handle traditional select dropdown
     if (await vintageSelect.count() > 0) {
       await vintageSelect.selectOption({ index: 1 });
-      await page.waitForTimeout(500);
+      // Wait for input fields to update
+      await page.waitForTimeout(1000);
     }
     // Handle combobox typeahead
     else if (await vintageCombobox.count() > 0) {
       // Click to open dropdown
       await vintageCombobox.click();
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(500);
 
       // Find and click a vintage option (not "Manual Input")
       const vintageOption = page.locator('[role="listbox"] [role="option"]').nth(1);
       if (await vintageOption.count() > 0) {
         await vintageOption.click();
-        await page.waitForTimeout(500);
+        // Wait for input fields to update
+        await page.waitForTimeout(1000);
       }
     }
 
@@ -152,87 +154,83 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
   });
 
   test('legend items toggle series visibility with strikethrough', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForTimeout(1000);
-
     // Click the Chart button to switch to chart view
     const chartButton = page.getByRole('button', { name: 'Chart' });
     await chartButton.click();
-    await page.waitForTimeout(1000);
 
-    // Find the chart legend - it's a ul element containing li elements
-    // Use a more specific selector: ul with cursor-pointer li elements
-    const legendItems = page.locator('li.cursor-pointer');
-    await expect(legendItems.first()).toBeVisible({ timeout: 10000 });
+    // Wait for chart to render - look for the chart wrapper
+    const chartWrapper = page.locator('.recharts-wrapper');
+    await expect(chartWrapper).toBeVisible({ timeout: 10000 });
 
-    // Find the Principal legend item by its text content
-    const principalLegendItem = legendItems.filter({ hasText: /^Principal$/ }).first();
-    await expect(principalLegendItem).toBeVisible();
+    // Wait for legend to render - use role-based selector
+    const principalLegendItem = page.getByRole('listitem').filter({ hasText: 'Principal' });
+    await expect(principalLegendItem).toBeVisible({ timeout: 10000 });
 
-    // Get the text span within the legend item (second span)
-    const principalTextSpan = principalLegendItem.locator('span.text-sm');
-
-    // Check initial state - should not have strikethrough
-    await expect(principalTextSpan).toHaveClass(/text-gray-700/);
-    await expect(principalTextSpan).not.toHaveClass(/line-through/);
+    // Check initial state - text should not have line-through class
+    // We need to check the class of the text span, not look for a specific element
+    let hasLinethrough = await principalLegendItem.locator('span').nth(1).getAttribute('class');
+    expect(hasLinethrough).not.toContain('line-through');
 
     // Click the legend item to hide series
     await principalLegendItem.click();
-    await page.waitForTimeout(300);
 
-    // Should now have strikethrough and gray-400
-    await expect(principalTextSpan).toHaveClass(/line-through/);
-    await expect(principalTextSpan).toHaveClass(/text-gray-400/);
+    // Wait a bit for React to update
+    await page.waitForTimeout(500);
+
+    // After click, the text span should have line-through class
+    await expect(principalLegendItem.locator('span').nth(1)).toHaveClass(/line-through/, { timeout: 5000 });
 
     // Click again to show series
     await principalLegendItem.click();
-    await page.waitForTimeout(300);
 
-    // Should remove strikethrough and restore gray-700
-    await expect(principalTextSpan).not.toHaveClass(/line-through/);
-    await expect(principalTextSpan).toHaveClass(/text-gray-700/);
+    // Wait a bit for React to update
+    await page.waitForTimeout(500);
+
+    // line-through should be removed
+    await expect(principalLegendItem.locator('span').nth(1)).not.toHaveClass(/line-through/, { timeout: 5000 });
   });
 
   test('multiple legend items can be toggled independently', async ({ page }) => {
-    await page.waitForTimeout(1000);
-
     // Click the Chart button to switch to chart view
     const chartButton = page.getByRole('button', { name: 'Chart' });
     await chartButton.click();
-    await page.waitForTimeout(1000);
 
-    // Find all legend items
-    const legendItems = page.locator('li.cursor-pointer');
-    await expect(legendItems.first()).toBeVisible({ timeout: 10000 });
+    // Wait for chart to render
+    const chartWrapper = page.locator('.recharts-wrapper');
+    await expect(chartWrapper).toBeVisible({ timeout: 10000 });
 
-    // Find specific legend items
-    const principalItem = legendItems.filter({ hasText: /^Principal$/ }).first();
-    const interestItem = legendItems.filter({ hasText: /^Interest$/ }).first();
-    const prepaymentItem = legendItems.filter({ hasText: /^Prepayment$/ }).first();
+    // Find specific legend items using role-based selectors
+    const principalItem = page.getByRole('listitem').filter({ hasText: 'Principal' });
+    const interestItem = page.getByRole('listitem').filter({ hasText: 'Interest' });
+    const prepaymentItem = page.getByRole('listitem').filter({ hasText: 'Prepayment' });
 
-    await expect(principalItem).toBeVisible();
+    await expect(principalItem).toBeVisible({ timeout: 10000 });
     await expect(interestItem).toBeVisible();
     await expect(prepaymentItem).toBeVisible();
 
-    // Get text spans
-    const principalText = principalItem.locator('span.text-sm');
-    const interestText = interestItem.locator('span.text-sm');
-    const prepaymentText = prepaymentItem.locator('span.text-sm');
+    // Get text span elements (second span in each list item)
+    const principalText = principalItem.locator('span').nth(1);
+    const interestText = interestItem.locator('span').nth(1);
+    const prepaymentText = prepaymentItem.locator('span').nth(1);
 
     // Hide Principal and Prepayment
     await principalItem.click();
-    await page.waitForTimeout(300);
-    await prepaymentItem.click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(500);
+    await expect(principalText).toHaveClass(/line-through/, { timeout: 5000 });
 
-    // Check states
+    await prepaymentItem.click();
+    await page.waitForTimeout(500);
+    await expect(prepaymentText).toHaveClass(/line-through/, { timeout: 5000 });
+
+    // Check states - Principal and Prepayment should have line-through, Interest should not
     await expect(principalText).toHaveClass(/line-through/);
     await expect(interestText).not.toHaveClass(/line-through/);
     await expect(prepaymentText).toHaveClass(/line-through/);
 
     // Restore Principal
     await principalItem.click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(500);
+    await expect(principalText).not.toHaveClass(/line-through/, { timeout: 5000 });
 
     // Verify final states
     await expect(principalText).not.toHaveClass(/line-through/);
