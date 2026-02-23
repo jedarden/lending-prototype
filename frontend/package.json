@@ -18,12 +18,14 @@
   "dependencies": {
     "d3-scale": "^4.0.2",
     "d3-scale-chromatic": "^3.1.0",
+    "posthog-js": "^1.352.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.13.0",
     "react-simple-maps": "^3.0.0",
-    "recharts": "^3.7.0"
+    "recharts": "^3.7.0",
+    "web-vitals": "^5.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",

@@ -6,6 +6,7 @@ import type { CashFlowInput } from '../lib/types';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { CashFlowProjectionLoader } from '@/components/ui/LoadingSkeleton';
 import { useDataLoading } from '@/hooks/useDataLoading';
+import { useAnalytics } from '@/hooks/useAnalytics';
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -19,6 +20,7 @@ const defaultInput: CashFlowInput = {
 
 export function CashFlowProjection() {
   const isLoading = useDataLoading(300);
+  const { trackEvent } = useAnalytics(); // Track page views and interactions
   const [selectedVintage, setSelectedVintage] = useState<string>('');
   const [input, setInput] = useState<CashFlowInput>(defaultInput);
   const [pricePercent, setPricePercent] = useState(95);
@@ -56,6 +58,12 @@ export function CashFlowProjection() {
   // Handle vintage selection
   const handleVintageChange = (vintage: string) => {
     setSelectedVintage(vintage);
+
+    // Track vintage selection
+    trackEvent('vintage_selected', {
+      vintage: vintage || 'manual',
+      has_data: !!vintage,
+    });
 
     if (!vintage) {
       // Reset to default if no vintage selected

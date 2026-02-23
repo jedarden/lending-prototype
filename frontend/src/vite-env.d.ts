@@ -4,6 +4,17 @@ declare const __APP_VERSION__: string;
 declare const __BUILD_TIME__: string;
 declare const __COMMIT_SHA__: string;
 
+// Environment variable types
+interface ImportMetaEnv {
+  readonly VITE_POSTHOG_API_KEY: string;
+  readonly VITE_POSTHOG_HOST: string;
+  readonly VITE_POSTHOG_ENABLED: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+
 // Type declarations for packages without built-in types
 declare module 'react-simple-maps' {
   export interface GeographyStyle {

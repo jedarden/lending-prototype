@@ -14,6 +14,7 @@ import { getScenarioTemplates } from '../lib/data/scenarios';
 import { useSelectedScenarios } from '../hooks/useSelectedScenarios';
 import { ScenarioAnalysisLoader } from '../components/ui/LoadingSkeleton';
 import { useDataLoading } from '../hooks/useDataLoading';
+import { useAnalytics } from '../hooks/useAnalytics';
 
 // Lazy load heavy chart components (Recharts)
 const IRRByScenarioChart = lazy(() => import('../components/analytics/IRRByScenarioChart').then(m => ({ default: m.IRRByScenarioChart })));
@@ -36,6 +37,7 @@ function ChartLoadingFallback() {
 
 export function ScenarioAnalysis() {
   const isLoading = useDataLoading(300);
+  const { trackEvent } = useAnalytics(); // Track page views and interactions
 
   // Portfolio parameters from base assumptions
   const [upb] = useState(1000000); // Fixed at $1M for simplicity
@@ -46,6 +48,16 @@ export function ScenarioAnalysis() {
 
   // Get selected scenarios from ScenarioManager (via shared localStorage)
   const selectedScenarios = useSelectedScenarios();
+
+  // Track when scenarios are loaded
+  useMemo(() => {
+    if (selectedScenarios.length > 0) {
+      trackEvent('scenarios_loaded', {
+        scenario_count: selectedScenarios.length,
+        scenario_names: selectedScenarios.map(s => s.name),
+      });
+    }
+  }, [selectedScenarios.length]); // Only track when count changes
 
   if (isLoading) {
     return <ScenarioAnalysisLoader />;

@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { analytics } from '../lib/analytics';
 
 interface Props {
   children: ReactNode;
@@ -15,6 +16,7 @@ interface State {
  * Error Boundary Component
  * Catches JavaScript errors anywhere in the child component tree,
  * logs those errors, and displays a fallback UI.
+ * Errors are also reported to analytics for monitoring.
  */
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
@@ -35,6 +37,14 @@ export class ErrorBoundary extends Component<Props, State> {
     // Log error details for debugging
     console.error('ErrorBoundary caught an error:', error, errorInfo);
     this.setState({ errorInfo });
+
+    // Report error to analytics
+    analytics.captureError(error, {
+      component_stack: errorInfo.componentStack,
+      error_boundary: true,
+      url: window.location.href,
+      user_agent: navigator.userAgent,
+    });
   }
 
   handleReset = () => {

@@ -12,6 +12,7 @@ import { InsightsPanel } from '@/components/InsightsPanel';
 import { PortfolioSummary } from '@/components/analytics/PortfolioSummary';
 import { PortfolioAnalyticsLoader } from '@/components/ui/LoadingSkeleton';
 import { useDataLoading } from '@/hooks/useDataLoading';
+import { useAnalytics } from '@/hooks/useAnalytics';
 
 // Lazy load heavy chart components (Recharts + d3 + react-simple-maps)
 const VintagePerformanceChart = lazy(() => import('@/components/VintagePerformanceChart').then(m => ({ default: m.VintagePerformanceChart })));
@@ -35,6 +36,8 @@ function ChartLoadingFallback() {
 // Main Portfolio Analytics Page
 export function PortfolioAnalytics() {
   const isLoading = useDataLoading(300);
+  // Track page views and interactions (automatically tracks page view on mount)
+  useAnalytics();
 
   if (isLoading) {
     return <PortfolioAnalyticsLoader />;
