@@ -172,7 +172,7 @@ export function StratificationTable() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
         <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           Pool Stratification
-          <InfoTooltip content="Breakdown of the portfolio by different characteristics" />
+          <InfoTooltip content="This table breaks down the portfolio by different characteristics (grade, term, purpose, state, vintage). For each segment, it shows: unpaid principal balance (UPB), loan count, percentage of total pool, weighted average interest rate, and cumulative default rate (CDR). Click column headers to sort. Use the dropdown to switch between dimensions." />
         </h2>
         <select
           value={dimension}
