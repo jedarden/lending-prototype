@@ -1,5 +1,52 @@
-import { useReducer, useState } from 'react';
+import { useReducer, useState, useEffect } from 'react';
 import type { Scenario } from '../../lib/types';
+import { getScenarioTemplates } from '../../lib/data/scenarios';
+
+// ============================================================================
+// localStorage Utilities
+// ============================================================================
+
+const STORAGE_KEY = 'lending-scenarios';
+
+interface StoredData {
+  customScenarios: Scenario[];
+  selectedIds: string[];
+}
+
+function loadFromStorage(): StoredData {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) {
+      // Default: all template scenarios selected
+      const templates = getScenarioTemplates();
+      return {
+        customScenarios: [],
+        selectedIds: templates.map(s => s.id),
+      };
+    }
+    const data = JSON.parse(stored);
+    return {
+      customScenarios: data.customScenarios || [],
+      selectedIds: data.selectedIds || [],
+    };
+  } catch (error) {
+    console.error('Failed to load scenarios from localStorage:', error);
+    const templates = getScenarioTemplates();
+    return {
+      customScenarios: [],
+      selectedIds: templates.map(s => s.id),
+    };
+  }
+}
+
+function saveToStorage(customScenarios: Scenario[], selectedIds: string[]): void {
+  try {
+    const data: StoredData = { customScenarios, selectedIds };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.error('Failed to save scenarios to localStorage:', error);
+  }
+}
 
 // ============================================================================
 // State Management with useReducer
@@ -8,6 +55,7 @@ import type { Scenario } from '../../lib/types';
 interface ScenarioState {
   custom: Scenario[];
   editing: string | null;
+  selected: Set<string>;
 }
 
 type ScenarioAction =
@@ -15,11 +63,15 @@ type ScenarioAction =
   | { type: 'UPDATE_SCENARIO'; payload: Scenario }
   | { type: 'DELETE_SCENARIO'; payload: string }
   | { type: 'START_EDIT'; payload: string }
-  | { type: 'CANCEL_EDIT' };
+  | { type: 'CANCEL_EDIT' }
+  | { type: 'TOGGLE_SELECTION'; payload: string }
+  | { type: 'LOAD_STORED_DATA'; payload: StoredData }
+  | { type: 'IMPORT_SCENARIOS'; payload: Scenario[] };
 
 const initialState: ScenarioState = {
   custom: [],
   editing: null,
+  selected: new Set<string>(),
 };
 
 function scenarioReducer(state: ScenarioState, action: ScenarioAction): ScenarioState {
@@ -28,6 +80,7 @@ function scenarioReducer(state: ScenarioState, action: ScenarioAction): Scenario
       return {
         ...state,
         custom: [...state.custom, action.payload],
+        selected: new Set([...state.selected, action.payload.id]),
       };
     case 'UPDATE_SCENARIO':
       return {
@@ -37,11 +90,15 @@ function scenarioReducer(state: ScenarioState, action: ScenarioAction): Scenario
         ),
         editing: null,
       };
-    case 'DELETE_SCENARIO':
+    case 'DELETE_SCENARIO': {
+      const newSelected = new Set(state.selected);
+      newSelected.delete(action.payload);
       return {
         ...state,
         custom: state.custom.filter(s => s.id !== action.payload),
+        selected: newSelected,
       };
+    }
     case 'START_EDIT':
       return {
         ...state,
@@ -51,6 +108,33 @@ function scenarioReducer(state: ScenarioState, action: ScenarioAction): Scenario
       return {
         ...state,
         editing: null,
+      };
+    case 'TOGGLE_SELECTION': {
+      const newSelected = new Set(state.selected);
+      if (newSelected.has(action.payload)) {
+        // Only allow unselect if more than one is selected
+        if (newSelected.size > 1) {
+          newSelected.delete(action.payload);
+        }
+      } else {
+        newSelected.add(action.payload);
+      }
+      return {
+        ...state,
+        selected: newSelected,
+      };
+    }
+    case 'LOAD_STORED_DATA':
+      return {
+        ...state,
+        custom: action.payload.customScenarios,
+        selected: new Set(action.payload.selectedIds),
+      };
+    case 'IMPORT_SCENARIOS':
+      return {
+        ...state,
+        custom: action.payload,
+        selected: new Set([...state.selected, ...action.payload.map(s => s.id)]),
       };
     default:
       return state;
@@ -381,6 +465,18 @@ export function ScenarioManager() {
   const [state, dispatch] = useReducer(scenarioReducer, initialState);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    const stored = loadFromStorage();
+    dispatch({ type: 'LOAD_STORED_DATA', payload: stored });
+  }, []);
+
+  // Save to localStorage whenever custom scenarios or selected set changes
+  useEffect(() => {
+    saveToStorage(state.custom, Array.from(state.selected));
+  }, [state.custom, state.selected]);
 
   const handleCreate = (scenario: Scenario) => {
     dispatch({ type: 'ADD_SCENARIO', payload: scenario });
@@ -396,6 +492,61 @@ export function ScenarioManager() {
     setDeleteConfirmId(null);
   };
 
+  const handleToggleSelection = (id: string) => {
+    dispatch({ type: 'TOGGLE_SELECTION', payload: id });
+  };
+
+  const handleExport = () => {
+    const data = {
+      customScenarios: state.custom,
+      selectedIds: Array.from(state.selected),
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lending-scenarios-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const data = JSON.parse(content);
+
+        // Validate the imported data
+        if (!Array.isArray(data.customScenarios)) {
+          throw new Error('Invalid format: customScenarios must be an array');
+        }
+
+        // Validate each scenario has required fields
+        for (const scenario of data.customScenarios) {
+          if (!scenario.id || !scenario.name || typeof scenario.cdr !== 'number') {
+            throw new Error('Invalid scenario format');
+          }
+        }
+
+        dispatch({ type: 'IMPORT_SCENARIOS', payload: data.customScenarios });
+        setImportError(null);
+      } catch (error) {
+        setImportError(error instanceof Error ? error.message : 'Failed to import scenarios');
+      }
+    };
+    reader.readAsText(file);
+    // Reset input so same file can be imported again
+    event.target.value = '';
+  };
+
+  const templates = getScenarioTemplates();
   const editingScenario = state.custom.find(s => s.id === state.editing);
   const deleteScenario = state.custom.find(s => s.id === deleteConfirmId);
 
@@ -404,20 +555,100 @@ export function ScenarioManager() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Custom Scenarios</h2>
-          <p className="text-sm text-gray-600">Create and manage custom analysis scenarios</p>
+          <h2 className="text-xl font-bold text-gray-900">Scenario Management</h2>
+          <p className="text-sm text-gray-600">Select scenarios for analysis and create custom scenarios</p>
         </div>
-        {!showCreateForm && (
+        <div className="flex gap-2">
           <button
-            onClick={() => setShowCreateForm(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
+            onClick={handleExport}
+            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center gap-2"
+            title="Export scenarios to JSON"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            New Scenario
+            Export
           </button>
-        )}
+          <label className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center gap-2 cursor-pointer">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            Import
+            <input
+              type="file"
+              accept=".json"
+              onChange={handleImport}
+              className="hidden"
+            />
+          </label>
+          {!showCreateForm && (
+            <button
+              onClick={() => setShowCreateForm(true)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              New Scenario
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Import Error */}
+      {importError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
+          <svg className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <h3 className="font-semibold text-red-900">Import Failed</h3>
+            <p className="text-sm text-red-700 mt-1">{importError}</p>
+          </div>
+          <button
+            onClick={() => setImportError(null)}
+            className="ml-auto text-red-600 hover:text-red-800"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* Template Scenarios */}
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold text-gray-900">Template Scenarios</h3>
+          <p className="text-sm text-gray-600">Select scenarios to include in analysis (at least one required)</p>
+        </div>
+        <div className="space-y-3">
+          {templates.map((scenario) => (
+            <label
+              key={scenario.id}
+              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition-colors"
+            >
+              <input
+                type="checkbox"
+                checked={state.selected.has(scenario.id)}
+                onChange={() => handleToggleSelection(scenario.id)}
+                className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              />
+              <div
+                className="w-6 h-6 rounded border border-gray-300 flex-shrink-0"
+                style={{ backgroundColor: scenario.color }}
+              />
+              <div className="flex-1">
+                <div className="font-medium text-gray-900">{scenario.name}</div>
+                <div className="text-sm text-gray-600">{scenario.description}</div>
+              </div>
+              <div className="text-sm text-gray-600 flex items-center gap-4">
+                <span>CDR: {scenario.cdr.toFixed(1)}%</span>
+                <span>CPR: {scenario.cpr.toFixed(1)}%</span>
+              </div>
+            </label>
+          ))}
+        </div>
       </div>
 
       {/* Create Form */}
@@ -434,23 +665,34 @@ export function ScenarioManager() {
         </div>
       )}
 
-      {/* Scenario List */}
-      {state.custom.length === 0 ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <div className="text-gray-400 mb-2">
-            <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
-          <p className="text-gray-600 font-medium">No custom scenarios yet</p>
-          <p className="text-sm text-gray-500 mt-1">Click "New Scenario" to create your first custom scenario</p>
+      {/* Custom Scenario List */}
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-900">Custom Scenarios</h3>
+          <p className="text-sm text-gray-600">User-created scenarios</p>
         </div>
-      ) : (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        {state.custom.length === 0 ? (
+          <div className="p-12 text-center">
+            <div className="text-gray-400 mb-2">
+              <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p className="text-gray-600 font-medium">No custom scenarios yet</p>
+            <p className="text-sm text-gray-500 mt-1">Click "New Scenario" to create your first custom scenario</p>
+          </div>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600 w-12">
+                    <input
+                      type="checkbox"
+                      className="w-5 h-5 text-blue-600 rounded opacity-0 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  </th>
                   <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Name</th>
                   <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">CDR</th>
                   <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">CPR</th>
@@ -463,6 +705,14 @@ export function ScenarioManager() {
               <tbody className="divide-y divide-gray-100">
                 {state.custom.map((scenario) => (
                   <tr key={scenario.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3">
+                      <input
+                        type="checkbox"
+                        checked={state.selected.has(scenario.id)}
+                        onChange={() => handleToggleSelection(scenario.id)}
+                        className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                      />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-gray-900">{scenario.name}</div>
                     </td>
@@ -506,8 +756,8 @@ export function ScenarioManager() {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Edit Modal */}
       {editingScenario && (
