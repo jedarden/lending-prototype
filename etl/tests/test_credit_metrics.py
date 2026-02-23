@@ -40,7 +40,11 @@ class TestCreditMetrics:
             'grade': ['A', 'B', 'C', 'A', 'B'],
             'loan_status': ['Fully Paid', 'Current', 'Current', 'Fully Paid', 'Current'],
             'earliest_cr_line': ['Jan-2010', 'Jan-2010', 'Jan-2010', 'Jan-2010', 'Jan-2010'],
-            'emp_length': ['10+ years', '5 years', '2 years', '10+ years', '3 years']
+            'emp_length': ['10+ years', '5 years', '2 years', '10+ years', '3 years'],
+            'revol_util': [30.0, 45.0, 50.0, 25.0, 60.0],
+            'total_acc': [15, 20, 18, 22, 17],
+            'inq_last_6mths': [0, 1, 2, 0, 3],
+            'annual_inc': [50000, 60000, 45000, 80000, 55000]
         }
         df = pd.DataFrame(data)
         return clean_data(df)
@@ -263,3 +267,97 @@ class TestCreditMetrics:
         for key, value in metrics.items():
             assert not pd.isna(value), f"Metric {key} should not be NaN"
             assert not np.isinf(value), f"Metric {key} should not be infinite"
+
+    def test_avg_revol_util_calculation(self, sample_df):
+        """Test average revolving utilization calculation."""
+        metrics = calculate_credit_metrics(sample_df)
+
+        # Revolving utilization should be weighted by funded_amnt
+        # (10000*30 + 20000*45 + 15000*50 + 30000*25 + 25000*60) / 100000
+        # = (300000 + 900000 + 750000 + 750000 + 1500000) / 100000 = 42.0
+        expected_revol_util = 42.0
+        assert 'avg_revol_util' in metrics, "avg_revol_util not in metrics"
+        assert abs(metrics['avg_revol_util'] - expected_revol_util) < 1.0, \
+            f"Expected avg_revol_util ~{expected_revol_util}, got {metrics['avg_revol_util']}"
+
+    def test_avg_credit_age_exists(self, sample_df):
+        """Test that average credit age is calculated."""
+        metrics = calculate_credit_metrics(sample_df)
+
+        assert 'avg_credit_age' in metrics, "avg_credit_age not in metrics"
+        assert metrics['avg_credit_age'] > 0, "avg_credit_age should be positive"
+
+    def test_avg_total_accounts_calculation(self, sample_df):
+        """Test average total accounts calculation."""
+        metrics = calculate_credit_metrics(sample_df)
+
+        # Total accounts should be weighted by funded_amnt
+        # (10000*15 + 20000*20 + 15000*18 + 30000*22 + 25000*17) / 100000
+        # = (150000 + 400000 + 270000 + 660000 + 425000) / 100000 = 19.05
+        expected_total_accounts = 19.05
+        assert 'avg_total_accounts' in metrics, "avg_total_accounts not in metrics"
+        assert abs(metrics['avg_total_accounts'] - expected_total_accounts) < 0.5, \
+            f"Expected avg_total_accounts ~{expected_total_accounts}, got {metrics['avg_total_accounts']}"
+
+    def test_avg_inquiries_calculation(self, sample_df):
+        """Test average inquiries calculation."""
+        metrics = calculate_credit_metrics(sample_df)
+
+        # Inquiries should be weighted by funded_amnt
+        # (10000*0 + 20000*1 + 15000*2 + 30000*0 + 25000*3) / 100000
+        # = (0 + 20000 + 30000 + 0 + 75000) / 100000 = 1.25
+        expected_inquiries = 1.25
+        assert 'avg_inquiries' in metrics, "avg_inquiries not in metrics"
+        assert abs(metrics['avg_inquiries'] - expected_inquiries) < 0.1, \
+            f"Expected avg_inquiries ~{expected_inquiries}, got {metrics['avg_inquiries']}"
+
+    def test_avg_lti_calculation(self, sample_df):
+        """Test average loan-to-income ratio calculation."""
+        metrics = calculate_credit_metrics(sample_df)
+
+        # LTI should be weighted by funded_amnt
+        # loan_amnt / annual_inc for each loan, then weighted
+        # 10000/50000=0.2, 20000/60000=0.333, 15000/45000=0.333, 30000/80000=0.375, 25000/55000=0.454
+        # Weighted: (10000*0.2 + 20000*0.333 + 15000*0.333 + 30000*0.375 + 25000*0.454) / 100000
+        assert 'avg_lti' in metrics, "avg_lti not in metrics"
+        assert metrics['avg_lti'] > 0, "avg_lti should be positive"
+        assert metrics['avg_lti'] < 1.0, "avg_lti should be less than 1.0 for reasonable loans"
+
+    def test_risk_adjusted_yield_calculation(self, sample_df):
+        """Test risk-adjusted yield calculation."""
+        metrics = calculate_credit_metrics(sample_df)
+
+        # Risk-adjusted yield = WAC - Expected Loss
+        # Should be less than or equal to WAC (equal when expected_loss is 0)
+        assert 'risk_adjusted_yield' in metrics, "risk_adjusted_yield not in metrics"
+        assert metrics['risk_adjusted_yield'] <= metrics['wac'], \
+            "Risk-adjusted yield should be less than or equal to WAC"
+        assert metrics['risk_adjusted_yield'] > 0, \
+            "Risk-adjusted yield should be positive for performing portfolio"
+
+        # Verify calculation
+        expected_risk_adj_yield = metrics['wac'] - metrics['expected_loss']
+        assert abs(metrics['risk_adjusted_yield'] - expected_risk_adj_yield) < 0.0001, \
+            "Risk-adjusted yield should equal WAC - Expected Loss"
+
+    def test_new_metrics_exist_in_full_data(self, full_data):
+        """Test that all new Phase 1 metrics are calculated for full dataset."""
+        metrics = calculate_credit_metrics(full_data)
+
+        required_new_metrics = [
+            'avg_revol_util', 'avg_credit_age', 'avg_total_accounts',
+            'avg_inquiries', 'avg_lti', 'risk_adjusted_yield'
+        ]
+        for metric in required_new_metrics:
+            assert metric in metrics, f"Required new metric '{metric}' not found"
+
+    def test_new_metrics_are_reasonable(self, full_data):
+        """Test that all new metrics are within reasonable ranges for full dataset."""
+        metrics = calculate_credit_metrics(full_data)
+
+        assert 0 <= metrics['avg_revol_util'] <= 100, "Revolving utilization should be 0-100%"
+        assert 0 <= metrics['avg_credit_age'] <= 600, "Credit age should be 0-600 months (50 years)"
+        assert 0 <= metrics['avg_total_accounts'] <= 100, "Total accounts should be 0-100"
+        assert 0 <= metrics['avg_inquiries'] <= 20, "Inquiries should be 0-20"
+        assert 0 <= metrics['avg_lti'] <= 5.0, "LTI should be 0-5.0 (reasonable range)"
+        assert -0.05 <= metrics['risk_adjusted_yield'] <= 0.50, "Risk-adjusted yield should be reasonable"

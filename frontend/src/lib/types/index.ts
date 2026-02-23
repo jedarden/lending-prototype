@@ -40,6 +40,13 @@ export interface CreditMetrics {
   recovery_rate: number;      // Recovery rate on defaults
   expected_loss: number;      // Expected Loss (PD × LGD)
   delinquency_rate: number;   // % of loans with recent delinquencies
+  // Additional credit profile metrics (bd-37x Phase 1)
+  avg_revol_util: number;     // Weighted avg revolving utilization
+  avg_credit_age: number;     // Weighted avg credit history length (months)
+  avg_total_accounts: number; // Weighted avg total credit accounts
+  avg_inquiries: number;      // Weighted avg inquiries in last 6 months
+  avg_lti: number;            // Weighted avg loan-to-income ratio
+  risk_adjusted_yield: number; // WAC - Expected Loss
 }
 
 // Vintage Performance

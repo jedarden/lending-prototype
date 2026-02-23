@@ -1,0 +1,826 @@
+{
+  "summary": {
+    "timestamp": "2026-02-23T16:04:42.617448",
+    "total_rows": 2260701,
+    "valid_rows": 2260568,
+    "invalid_rows": 133,
+    "error_rate": 0.01,
+    "total_errors": 331,
+    "total_warnings": 0,
+    "schema_errors": 0,
+    "data_quality_errors": 331,
+    "error_breakdown": {
+      "missing_fico": 33,
+      "missing_rate": 33,
+      "missing_term": 33,
+      "missing_amount": 33,
+      "missing_status": 33,
+      "missing_grade": 33,
+      "invalid_dti": 100,
+      "missing_issue_date": 33
+    }
+  },
+  "errors": [
+    {
+      "row": 421097,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 421098,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 528963,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 528964,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 651666,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 651667,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 749522,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 749523,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 877718,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 877719,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 983171,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 983172,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1117060,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1117061,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1352691,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1352692,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1481105,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1481106,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1611879,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1611880,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1651667,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1654417,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1654418,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1751198,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1751199,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1939381,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1939382,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2038503,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2038504,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2157153,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2157154,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2260701,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2260702,
+      "column": "fico_range_low/high",
+      "type": "missing_fico",
+      "value": null,
+      "message": "FICO score is missing",
+      "severity": "error"
+    },
+    {
+      "row": 421097,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 421098,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 528963,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 528964,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 651666,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 651667,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 749522,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 749523,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 877718,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 877719,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 983171,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 983172,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1117060,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1117061,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1352691,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1352692,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1481105,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1481106,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1611879,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1611880,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1651667,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1654417,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1654418,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1751198,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1751199,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1939381,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1939382,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2038503,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2038504,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2157153,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2157154,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2260701,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2260702,
+      "column": "int_rate",
+      "type": "missing_rate",
+      "value": null,
+      "message": "Interest rate is missing",
+      "severity": "error"
+    },
+    {
+      "row": 421097,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 421098,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 528963,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 528964,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 651666,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 651667,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 749522,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 749523,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 877718,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 877719,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 983171,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 983172,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1117060,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1117061,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1352691,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1352692,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1481105,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1481106,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1611879,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1611880,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1651667,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1654417,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1654418,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1751198,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1751199,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1939381,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 1939382,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2038503,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2038504,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2157153,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2157154,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2260701,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 2260702,
+      "column": "term",
+      "type": "missing_term",
+      "value": null,
+      "message": "Loan term is missing",
+      "severity": "error"
+    },
+    {
+      "row": 421097,
+      "column": "loan_amnt",
+      "type": "missing_amount",
+      "value": null,
+      "message": "Loan amount is missing",
+      "severity": "error"
+    }
+  ],
+  "warnings": []
+}

@@ -61,7 +61,7 @@ def load_data():
         'issue_d', 'loan_status', 'purpose', 'addr_state', 'dti',
         'fico_range_low', 'fico_range_high', 'last_fico_range_low', 'last_fico_range_high',
         'delinq_2yrs', 'earliest_cr_line', 'open_acc', 'pub_rec', 'revol_bal',
-        'revol_util', 'total_acc', 'out_prncp', 'total_pymnt', 'total_rec_prncp',
+        'revol_util', 'total_acc', 'inq_last_6mths', 'out_prncp', 'total_pymnt', 'total_rec_prncp',
         'total_rec_int', 'recoveries', 'collection_recovery_fee', 'last_pymnt_d'
     ]
 
@@ -268,6 +268,49 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
     else:
         delinquency_rate = 0.0
 
+    # =========================================================================
+    # ADDITIONAL CREDIT PROFILE METRICS (bd-37x Phase 1)
+    # =========================================================================
+
+    # Revolving Utilization (weighted average)
+    if 'revol_util' in df.columns:
+        valid_revol_mask = ~df['revol_util'].isna()
+        avg_revol_util = (df.loc[valid_revol_mask, 'revol_util'] * upb[valid_revol_mask]).sum() / upb[valid_revol_mask].sum() if upb[valid_revol_mask].sum() > 0 else 0.0
+    else:
+        avg_revol_util = 0.0
+
+    # Credit History Length (weighted average) - already calculated in clean_data()
+    if 'credit_age_months' in df.columns:
+        valid_credit_age_mask = ~df['credit_age_months'].isna()
+        avg_credit_age = (df.loc[valid_credit_age_mask, 'credit_age_months'] * upb[valid_credit_age_mask]).sum() / upb[valid_credit_age_mask].sum() if upb[valid_credit_age_mask].sum() > 0 else 0.0
+    else:
+        avg_credit_age = 0.0
+
+    # Total Accounts (weighted average)
+    if 'total_acc' in df.columns:
+        valid_total_acc_mask = ~df['total_acc'].isna()
+        avg_total_accounts = (df.loc[valid_total_acc_mask, 'total_acc'] * upb[valid_total_acc_mask]).sum() / upb[valid_total_acc_mask].sum() if upb[valid_total_acc_mask].sum() > 0 else 0.0
+    else:
+        avg_total_accounts = 0.0
+
+    # Inquiries in Last 6 Months (weighted average)
+    if 'inq_last_6mths' in df.columns:
+        valid_inq_mask = ~df['inq_last_6mths'].isna()
+        avg_inquiries = (df.loc[valid_inq_mask, 'inq_last_6mths'] * upb[valid_inq_mask]).sum() / upb[valid_inq_mask].sum() if upb[valid_inq_mask].sum() > 0 else 0.0
+    else:
+        avg_inquiries = 0.0
+
+    # Loan-to-Income Ratio (weighted average)
+    if 'annual_inc' in df.columns and 'loan_amnt' in df.columns:
+        df['lti_ratio'] = df['loan_amnt'] / df['annual_inc'].replace(0, np.nan)
+        valid_lti_mask = ~df['lti_ratio'].isna()
+        avg_lti = (df.loc[valid_lti_mask, 'lti_ratio'] * upb[valid_lti_mask]).sum() / upb[valid_lti_mask].sum() if upb[valid_lti_mask].sum() > 0 else 0.0
+    else:
+        avg_lti = 0.0
+
+    # Risk-Adjusted Yield (WAC - Expected Loss)
+    risk_adjusted_yield = wac - expected_loss
+
     return {
         # Original metrics
         "wac": round(wac, 4),
@@ -276,13 +319,20 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
         "avg_fico": round(avg_fico, 1),
         "avg_dti": round(avg_dti, 2),
         "avg_loan_size": round(avg_loan_size, 2),
-        # New credit risk metrics (bd-37x)
+        # Credit risk metrics (bd-37x)
         "cdr": round(cdr_annual, 4),
         "cpr": round(cpr_annual, 4),
         "loss_severity": round(loss_severity, 4),
         "recovery_rate": round(recovery_rate, 4),
         "expected_loss": round(expected_loss, 4),
-        "delinquency_rate": round(delinquency_rate, 4)
+        "delinquency_rate": round(delinquency_rate, 4),
+        # Additional credit profile metrics (bd-37x Phase 1)
+        "avg_revol_util": round(avg_revol_util, 2),
+        "avg_credit_age": round(avg_credit_age, 1),
+        "avg_total_accounts": round(avg_total_accounts, 1),
+        "avg_inquiries": round(avg_inquiries, 2),
+        "avg_lti": round(avg_lti, 4),
+        "risk_adjusted_yield": round(risk_adjusted_yield, 4)
     }
 
 

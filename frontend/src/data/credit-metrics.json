@@ -10,5 +10,11 @@
   "loss_severity": 0.7179,
   "recovery_rate": 0.2821,
   "expected_loss": 0.0258,
-  "delinquency_rate": 0.1865
+  "delinquency_rate": 0.1865,
+  "avg_revol_util": 51.83,
+  "avg_credit_age": 205.7,
+  "avg_total_accounts": 25.6,
+  "avg_inquiries": 0.56,
+  "avg_lti": 0.8118,
+  "risk_adjusted_yield": 0.108
 }
