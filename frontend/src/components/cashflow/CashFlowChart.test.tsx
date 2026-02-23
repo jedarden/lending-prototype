@@ -28,21 +28,25 @@ describe('CashFlowChart', () => {
   const mockCashFlows: MonthlyCashFlow[] = [
     {
       month: 1,
+      beginningBalance: 10000,
       scheduledPrincipal: 1000,
       scheduledInterest: 500,
       prepayment: 200,
       recovery: 100,
       defaultPrincipal: 50,
-      outstandingBalance: 10000,
+      endingBalance: 9000,
+      netCashFlow: 1750,
     },
     {
       month: 2,
+      beginningBalance: 9000,
       scheduledPrincipal: 1100,
       scheduledInterest: 490,
       prepayment: 250,
       recovery: 120,
       defaultPrincipal: 60,
-      outstandingBalance: 9000,
+      endingBalance: 8000,
+      netCashFlow: 1900,
     },
   ];
 
