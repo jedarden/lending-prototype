@@ -63,9 +63,12 @@ const SCENARIO_TEMPLATES: ScenarioMultiplier[] = [
  * @returns Array of scenario templates with multipliers applied
  */
 export function getScenarioTemplates(): Scenario[] {
-  const baseCDR = baseAssumptions.pool_cdr_annual;
-  const baseCPR = baseAssumptions.pool_cpr_annual;
-  const baseLossSeverity = baseAssumptions.loss_severity;
+  // Base assumptions are in decimal form (e.g., 0.036 = 3.6%)
+  // Scenarios store values as percentages (e.g., 3.6 not 0.036)
+  // Convert from decimal to percentage by multiplying by 100
+  const baseCDR = baseAssumptions.pool_cdr_annual * 100;
+  const baseCPR = baseAssumptions.pool_cpr_annual * 100;
+  const baseLossSeverity = baseAssumptions.loss_severity * 100;
 
   return SCENARIO_TEMPLATES.map((template, index) => ({
     id: `template-${index}`,

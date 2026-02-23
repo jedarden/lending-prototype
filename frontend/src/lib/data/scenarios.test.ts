@@ -23,8 +23,9 @@ describe('getScenarioTemplates', () => {
     const base = scenarios.find(s => s.name === 'Base');
 
     expect(base).toBeDefined();
-    expect(base!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual, 6);
-    expect(base!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual, 6);
+    // Scenarios store values as percentages (e.g., 3.6 not 0.036)
+    expect(base!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 100, 6);
+    expect(base!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 100, 6);
   });
 
   it('should derive Moderate Stress with 1.5x CDR and 0.75x CPR', () => {
@@ -32,8 +33,9 @@ describe('getScenarioTemplates', () => {
     const moderate = scenarios.find(s => s.name === 'Moderate Stress');
 
     expect(moderate).toBeDefined();
-    expect(moderate!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 1.5, 6);
-    expect(moderate!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 0.75, 6);
+    // Scenarios store values as percentages (e.g., 5.4 not 0.054)
+    expect(moderate!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 100 * 1.5, 6);
+    expect(moderate!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 100 * 0.75, 6);
   });
 
   it('should derive Severe Stress with 2x CDR and 0.5x CPR', () => {
@@ -41,8 +43,9 @@ describe('getScenarioTemplates', () => {
     const severe = scenarios.find(s => s.name === 'Severe Stress');
 
     expect(severe).toBeDefined();
-    expect(severe!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 2.0, 6);
-    expect(severe!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 0.5, 6);
+    // Scenarios store values as percentages (e.g., 7.2 not 0.072)
+    expect(severe!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 100 * 2.0, 6);
+    expect(severe!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 100 * 0.5, 6);
   });
 
   it('should derive Upside with 0.5x CDR and 1.5x CPR', () => {
@@ -50,15 +53,17 @@ describe('getScenarioTemplates', () => {
     const upside = scenarios.find(s => s.name === 'Upside');
 
     expect(upside).toBeDefined();
-    expect(upside!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 0.5, 6);
-    expect(upside!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 1.5, 6);
+    // Scenarios store values as percentages (e.g., 1.8 not 0.018)
+    expect(upside!.cdr).toBeCloseTo(baseAssumptions.pool_cdr_annual * 100 * 0.5, 6);
+    expect(upside!.cpr).toBeCloseTo(baseAssumptions.pool_cpr_annual * 100 * 1.5, 6);
   });
 
   it('should use base assumptions loss severity for all scenarios', () => {
     const scenarios = getScenarioTemplates();
 
     scenarios.forEach(scenario => {
-      expect(scenario.lossSeverity).toBeCloseTo(baseAssumptions.loss_severity, 6);
+      // Scenarios store loss severity as percentage (e.g., 71.8 not 0.718)
+      expect(scenario.lossSeverity).toBeCloseTo(baseAssumptions.loss_severity * 100, 6);
     });
   });
 
