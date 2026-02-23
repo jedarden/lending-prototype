@@ -1,8 +1,14 @@
 {
   "wac": 0.1338,
-  "wam": 45.5,
-  "wala": 205.7,
+  "wam": 19.3,
+  "wala": 30.6,
   "avg_fico": 702.8,
   "avg_dti": 19.2,
-  "avg_loan_size": 15046.93
+  "avg_loan_size": 15041.66,
+  "cdr": 0.036,
+  "cpr": 0.1528,
+  "loss_severity": 0.7179,
+  "recovery_rate": 0.2821,
+  "expected_loss": 0.0258,
+  "delinquency_rate": 0.1865
 }
