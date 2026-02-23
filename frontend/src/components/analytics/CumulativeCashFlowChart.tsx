@@ -14,7 +14,7 @@ import {
   ReferenceLine,
   Legend,
 } from 'recharts';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { InfoTooltip } from '../ui/InfoTooltip';
 import { ExportButtons } from '../ui/ExportButtons';
 import { projectCashFlows } from '@/lib/calculations/cashflow';
@@ -121,6 +121,7 @@ export function CumulativeCashFlowChart({
   wam,
 }: CumulativeCashFlowChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
+  const [showDataTable, setShowDataTable] = useState(false);
   const { data, purchasePrice } = calculateCumulativeCashFlows(scenarios, upb, wac, wam);
 
   // Prepare export data with scenario names instead of IDs
@@ -218,6 +219,83 @@ export function CumulativeCashFlowChart({
           ))}
         </LineChart>
       </ResponsiveContainer>
+      </div>
+
+      {/* Data Table Toggle */}
+      <div className="mt-4 border-t pt-4">
+        <button
+          onClick={() => setShowDataTable(!showDataTable)}
+          className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+          aria-expanded={showDataTable}
+          aria-controls="cumulative-cashflow-data-table"
+        >
+          <svg
+            className={`w-4 h-4 transition-transform ${showDataTable ? 'rotate-90' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+          {showDataTable ? 'Hide' : 'Show'} Data Table
+        </button>
+
+        {showDataTable && (
+          <div id="cumulative-cashflow-data-table" className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <caption className="sr-only">
+                Cumulative Cash Flow by Scenario - Tabular data showing cumulative cash received over time for each scenario
+              </caption>
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50">
+                  <th className="py-3 px-4 text-left font-medium text-gray-700">Month</th>
+                  {scenarios.map((scenario) => (
+                    <th key={scenario.id} className="py-3 px-4 text-right font-medium text-gray-700">
+                      <div className="flex items-center justify-end gap-2">
+                        <span
+                          className="inline-block w-3 h-3 rounded-full"
+                          style={{ backgroundColor: scenario.color }}
+                          aria-hidden="true"
+                        />
+                        {scenario.name}
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.filter((_, index) => index % 6 === 0 || index === data.length - 1).map((row) => (
+                  <tr key={row.month} className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-3 px-4 text-gray-900">{row.month}</td>
+                    {scenarios.map((scenario) => {
+                      const value = row[scenario.id];
+                      const meetsTarget = value >= purchasePrice;
+                      return (
+                        <td
+                          key={scenario.id}
+                          className={`py-3 px-4 text-right ${meetsTarget ? 'text-green-700' : 'text-gray-700'}`}
+                        >
+                          ${(value / 1000).toFixed(1)}K
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-gray-50 font-medium">
+                  <td className="py-3 px-4 text-gray-700">Purchase Price (Break-even)</td>
+                  <td colSpan={scenarios.length} className="py-3 px-4 text-right text-gray-900">
+                    ${(purchasePrice / 1000).toFixed(1)}K
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <p className="text-xs text-gray-500 mt-2">
+              Note: Table shows every 6th month for readability. Export CSV for full data.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

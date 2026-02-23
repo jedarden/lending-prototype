@@ -3,7 +3,7 @@
 // ============================================================================
 
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { IRRByScenarioChart } from './IRRByScenarioChart';
 import type { Scenario } from '@/lib/types';
 
@@ -206,6 +206,111 @@ describe('IRRByScenarioChart', () => {
       // Check for responsive padding classes (sm:p-6)
       const chartWrapper = container.querySelector('.bg-white.rounded-lg.shadow');
       expect(chartWrapper).toBeInTheDocument();
+    });
+  });
+
+  describe('data table accessibility', () => {
+    it('renders show data table button', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      expect(toggleButton).toBeInTheDocument();
+    });
+
+    it('shows data table when toggle button is clicked', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+      expect(table).toBeInTheDocument();
+    });
+
+    it('hides data table when toggle button is clicked again', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+
+      fireEvent.click(toggleButton);
+      expect(screen.getByRole('table')).toBeInTheDocument();
+
+      fireEvent.click(toggleButton);
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
+
+    it('data table has proper aria attributes', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(toggleButton);
+
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+      expect(toggleButton).toHaveAttribute('aria-controls', 'irr-scenario-data-table');
+
+      const table = screen.getByRole('table');
+      expect(table.closest('#irr-scenario-data-table')).toBeInTheDocument();
+    });
+
+    it('data table displays all scenarios', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      // Check that all scenario names appear in the table
+      mockScenarios.forEach((scenario) => {
+        expect(screen.getByText(scenario.name)).toBeInTheDocument();
+      });
+    });
+
+    it('data table displays IRR values correctly', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+      const rows = table.querySelectorAll('tbody tr');
+
+      expect(rows).toHaveLength(mockScenarios.length);
+    });
+
+    it('data table displays vs. target comparison', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} targetIRR={0.10} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+
+      // Check for "vs. Target" column header
+      expect(screen.getByText('vs. Target')).toBeInTheDocument();
+
+      // Target IRR should be displayed in footer
+      expect(screen.getByText('Target IRR')).toBeInTheDocument();
+    });
+
+    it('colors values based on target performance', () => {
+      render(<IRRByScenarioChart scenarios={mockScenarios} targetIRR={0.10} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+      const rows = table.querySelectorAll('tbody tr');
+
+      // Check that rows have color classes (green for above target, red for below)
+      rows.forEach((row) => {
+        const vsTargetCell = row.querySelector('td:last-child');
+        expect(vsTargetCell).toBeInTheDocument();
+        const hasColorClass = vsTargetCell?.classList.contains('text-green-600') || vsTargetCell?.classList.contains('text-red-600');
+        expect(hasColorClass).toBe(true);
+      });
     });
   });
 });

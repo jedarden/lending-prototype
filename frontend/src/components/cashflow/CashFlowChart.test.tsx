@@ -157,4 +157,94 @@ describe('CashFlowChart', () => {
       expect(colorIndicator).toHaveClass('rounded-sm');
     });
   });
+
+  describe('data table accessibility', () => {
+    it('renders show data table button', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      expect(toggleButton).toBeInTheDocument();
+    });
+
+    it('shows data table when toggle button is clicked', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+      expect(table).toBeInTheDocument();
+    });
+
+    it('hides data table when toggle button is clicked again', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+
+      fireEvent.click(toggleButton);
+      expect(screen.getByRole('table')).toBeInTheDocument();
+
+      fireEvent.click(toggleButton);
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
+
+    it('data table has proper aria attributes', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(toggleButton);
+
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+      expect(toggleButton).toHaveAttribute('aria-controls', 'cashflow-data-table');
+    });
+
+    it('data table displays all cash flow months', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+      const rows = table.querySelectorAll('tbody tr');
+
+      expect(rows).toHaveLength(mockCashFlows.length);
+    });
+
+    it('data table includes all cash flow categories', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+
+      // Check for all column headers within the table
+      expect(within(table).getByText('Principal')).toBeInTheDocument();
+      expect(within(table).getByText('Interest')).toBeInTheDocument();
+      expect(within(table).getByText('Prepayment')).toBeInTheDocument();
+      expect(within(table).getByText('Recovery')).toBeInTheDocument();
+      expect(within(table).getByText('Defaults')).toBeInTheDocument();
+      expect(within(table).getByText('Net Cash Flow')).toBeInTheDocument();
+    });
+
+    it('data table formats currency values correctly', () => {
+      render(<CashFlowChart cashFlows={mockCashFlows} />);
+
+      const toggleButton = screen.getByRole('button', { name: /show data table/i });
+      fireEvent.click(toggleButton);
+
+      const table = screen.getByRole('table');
+      const cells = table.querySelectorAll('tbody td');
+
+      // Check that dollar signs and commas are present
+      const hasCurrencyFormat = Array.from(cells).some(cell =>
+        cell.textContent?.includes('$') && cell.textContent?.includes(',')
+      );
+      expect(hasCurrencyFormat).toBe(true);
+    });
+  });
 });

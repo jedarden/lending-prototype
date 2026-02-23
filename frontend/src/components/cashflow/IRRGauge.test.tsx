@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { IRRGauge } from './IRRGauge'
 
 describe('IRRGauge', () => {
@@ -253,6 +253,126 @@ describe('IRRGauge', () => {
       // Should have card class
       const card = container.querySelector('.card')
       expect(card).toBeInTheDocument()
+    })
+  })
+
+  describe('Data View Accessibility', () => {
+    it('renders show data view button', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      expect(toggleButton).toBeInTheDocument()
+    })
+
+    it('shows data view when toggle button is clicked', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      expect(screen.queryByText('Current IRR:')).not.toBeInTheDocument()
+
+      fireEvent.click(toggleButton)
+
+      expect(screen.getByText('Current IRR:')).toBeInTheDocument()
+    })
+
+    it('hides data view when toggle button is clicked again', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+
+      fireEvent.click(toggleButton)
+      expect(screen.getByText('Current IRR:')).toBeInTheDocument()
+
+      fireEvent.click(toggleButton)
+      expect(screen.queryByText('Current IRR:')).not.toBeInTheDocument()
+    })
+
+    it('data view has proper aria attributes', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'false')
+
+      fireEvent.click(toggleButton)
+
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'true')
+      expect(toggleButton).toHaveAttribute('aria-controls', 'irr-gauge-data-view')
+    })
+
+    it('data view displays current IRR', () => {
+      const { container } = render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      expect(screen.getByText('Current IRR:')).toBeInTheDocument()
+      // Use getAllByText since the value appears in both the gauge and data view
+      const irrValues = screen.getAllByText('+12.0%')
+      expect(irrValues.length).toBeGreaterThanOrEqual(1)
+    })
+
+    it('data view displays target IRR', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      expect(screen.getByText('Target IRR:')).toBeInTheDocument()
+      // Target value only appears in data view, so we can use getByText
+      const dataView = screen.getByText('Target IRR:').closest('div')
+      expect(within(dataView!).getByText('+10.0%')).toBeInTheDocument()
+    })
+
+    it('data view displays difference', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      expect(screen.getByText('Difference:')).toBeInTheDocument()
+      expect(screen.getByText('+2.00%')).toBeInTheDocument()
+    })
+
+    it('data view displays status', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      expect(screen.getByText('Status:')).toBeInTheDocument()
+      expect(screen.getAllByText('Excellent')).toHaveLength(2) // In gauge and in data view
+    })
+
+    it('data view displays scale range', () => {
+      render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      expect(screen.getByText('Scale Range:')).toBeInTheDocument()
+      expect(screen.getByText('-10% to +30%')).toBeInTheDocument()
+    })
+
+    it('difference is colored green when positive', () => {
+      const { container } = render(<IRRGauge irr={0.12} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      // Find the difference value and check its color class
+      const differenceValue = screen.getByText('+2.00%')
+      expect(differenceValue).toHaveClass('text-green-600')
+    })
+
+    it('difference is colored red when negative', () => {
+      const { container } = render(<IRRGauge irr={0.08} target={0.10} />)
+
+      const toggleButton = screen.getByRole('button', { name: /show data view/i })
+      fireEvent.click(toggleButton)
+
+      // Find the difference value and check its color class
+      const differenceValue = screen.getByText('-2.00%')
+      expect(differenceValue).toHaveClass('text-red-600')
     })
   })
 })

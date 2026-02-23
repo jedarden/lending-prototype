@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { formatIRR, getIRRStatus } from '@/lib/calculations/irr';
 
 export interface IRRGaugeProps {
@@ -53,6 +54,8 @@ function getStatusColorClass(irr: number, target: number): string {
  * - Status text below the gauge
  */
 export function IRRGauge({ irr, target = 0.10, className = '' }: IRRGaugeProps) {
+  const [showDataView, setShowDataView] = useState(false);
+
   // Gauge dimensions
   const size = 200;
   const strokeWidth = 20;
@@ -211,6 +214,55 @@ export function IRRGauge({ irr, target = 0.10, className = '' }: IRRGaugeProps) 
         <p className={`text-sm font-medium ${statusColorClass} -mt-2`}>
           {status}
         </p>
+
+        {/* Data View Toggle */}
+        <div className="mt-4 w-full border-t pt-4">
+          <button
+            onClick={() => setShowDataView(!showDataView)}
+            className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors mx-auto"
+            aria-expanded={showDataView}
+            aria-controls="irr-gauge-data-view"
+          >
+            <svg
+              className={`w-4 h-4 transition-transform ${showDataView ? 'rotate-90' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+            {showDataView ? 'Hide' : 'Show'} Data View
+          </button>
+
+          {showDataView && (
+            <div id="irr-gauge-data-view" className="mt-4">
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Current IRR:</dt>
+                  <dd className={`font-medium ${statusColorClass}`}>{formatIRR(irr)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Target IRR:</dt>
+                  <dd className="font-medium text-gray-900">{formatIRR(target)}</dd>
+                </div>
+                <div className="flex justify-between border-t pt-2">
+                  <dt className="text-gray-600">Difference:</dt>
+                  <dd className={`font-medium ${(irr - target) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {(irr - target) >= 0 ? '+' : ''}{((irr - target) * 100).toFixed(2)}%
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-600">Status:</dt>
+                  <dd className={`font-medium ${statusColorClass}`}>{status}</dd>
+                </div>
+                <div className="flex justify-between border-t pt-2">
+                  <dt className="text-gray-600">Scale Range:</dt>
+                  <dd className="text-gray-900">-10% to +30%</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

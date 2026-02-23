@@ -73,6 +73,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
   const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(new Set());
+  const [showDataTable, setShowDataTable] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
 
   const chartData = transformCashFlowData(cashFlows);
@@ -286,6 +287,75 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
           />
         </AreaChart>
       </ResponsiveContainer>
+      </div>
+
+      {/* Data Table Toggle */}
+      <div className="mt-4 border-t pt-4">
+        <button
+          onClick={() => setShowDataTable(!showDataTable)}
+          className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
+          aria-expanded={showDataTable}
+          aria-controls="cashflow-data-table"
+        >
+          <svg
+            className={`w-4 h-4 transition-transform ${showDataTable ? 'rotate-90' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+          {showDataTable ? 'Hide' : 'Show'} Data Table
+        </button>
+
+        {showDataTable && (
+          <div id="cashflow-data-table" className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <caption className="sr-only">
+                Monthly Cash Flows - Tabular data showing all cash flow components by month
+              </caption>
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50">
+                  <th className="py-3 px-4 text-left font-medium text-gray-700">Month</th>
+                  <th className="py-3 px-4 text-right font-medium text-gray-700">Principal</th>
+                  <th className="py-3 px-4 text-right font-medium text-gray-700">Interest</th>
+                  <th className="py-3 px-4 text-right font-medium text-gray-700">Prepayment</th>
+                  <th className="py-3 px-4 text-right font-medium text-gray-700">Recovery</th>
+                  <th className="py-3 px-4 text-right font-medium text-gray-700">Defaults</th>
+                  <th className="py-3 px-4 text-right font-medium text-gray-700">Net Cash Flow</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cashFlows.map((cf) => {
+                  const netCashFlow = cf.scheduledPrincipal + cf.scheduledInterest + cf.prepayment + cf.recovery - cf.defaultPrincipal;
+                  return (
+                    <tr key={cf.month} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-3 px-4 text-gray-900">{cf.month}</td>
+                      <td className="py-3 px-4 text-right text-gray-700">
+                        ${cf.scheduledPrincipal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-700">
+                        ${cf.scheduledInterest.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-700">
+                        ${cf.prepayment.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-700">
+                        ${cf.recovery.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      </td>
+                      <td className="py-3 px-4 text-right text-red-600">
+                        -${cf.defaultPrincipal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-900 font-medium">
+                        ${netCashFlow.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
