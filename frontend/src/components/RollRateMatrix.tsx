@@ -62,7 +62,7 @@ export function RollRateMatrix() {
       {/* Header with title and disclaimer */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="text-lg font-semibold text-gray-950 dark:text-white">
             Loan Status Distribution
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
