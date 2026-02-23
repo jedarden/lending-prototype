@@ -61,7 +61,11 @@ export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) 
         <InfoTooltip content="Performance metrics grouped by loan origination quarter. CDR (Constant Default Rate) measures defaults; CPR (Constant Prepayment Rate) measures early payoffs." />
       </h2>
 
-      <div className="w-full h-[250px] sm:h-[300px]">
+      <div
+        className="w-full h-[250px] sm:h-[300px]"
+        role="img"
+        aria-label="Grouped bar chart showing CDR (default rate) and CPR (prepayment rate) by vintage quarter. Each vintage displays two bars comparing default and prepayment performance."
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={vintageData} margin={{ top: 20, right: 10, left: 0, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />

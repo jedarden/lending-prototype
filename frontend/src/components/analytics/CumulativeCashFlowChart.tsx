@@ -149,11 +149,15 @@ export function CumulativeCashFlowChart({
         />
       </div>
 
-      <ResponsiveContainer width="100%" height={400}>
-        <LineChart
-          data={data}
-          margin={{ top: 20, right: 30, left: 60, bottom: 20 }}
-        >
+      <div
+        role="img"
+        aria-label={`Multi-line chart showing cumulative cash flow received over time for ${scenarios.length} scenarios. Horizontal reference line indicates purchase price (break-even point). X-axis shows months (0-60), Y-axis shows cumulative cash in dollars.`}
+      >
+        <ResponsiveContainer width="100%" height={400}>
+          <LineChart
+            data={data}
+            margin={{ top: 20, right: 30, left: 60, bottom: 20 }}
+          >
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
 
           <XAxis
@@ -214,6 +218,7 @@ export function CumulativeCashFlowChart({
           ))}
         </LineChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

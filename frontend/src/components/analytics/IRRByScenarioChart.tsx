@@ -102,12 +102,16 @@ export function IRRByScenarioChart({
         />
       </div>
 
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart
-          data={chartData}
-          layout="vertical"
-          margin={{ top: 20, right: 30, left: 100, bottom: 20 }}
-        >
+      <div
+        role="img"
+        aria-label={`Horizontal bar chart showing Internal Rate of Return (IRR) for ${scenarios.length} scenarios, sorted from best to worst. Dashed line indicates target IRR of ${(targetIRR * 100).toFixed(1)}%.`}
+      >
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart
+            data={chartData}
+            layout="vertical"
+            margin={{ top: 20, right: 30, left: 100, bottom: 20 }}
+          >
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
           <XAxis
             type="number"
@@ -148,6 +152,7 @@ export function IRRByScenarioChart({
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

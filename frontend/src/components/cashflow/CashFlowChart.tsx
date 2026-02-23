@@ -187,12 +187,16 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
         />
       </div>
 
-      <ResponsiveContainer width="100%" height={400}>
-        <AreaChart
-          data={chartData}
-          margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
-          stackOffset="sign"
-        >
+      <div
+        role="img"
+        aria-label="Stacked area chart showing monthly cash flows by category. Positive flows (Principal, Interest, Prepayment, Recovery) stack above the axis, while Defaults appear below as outflows."
+      >
+        <ResponsiveContainer width="100%" height={400}>
+          <AreaChart
+            data={chartData}
+            margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
+            stackOffset="sign"
+          >
           <defs>
             <linearGradient id="colorPrincipal" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8}/>
@@ -282,6 +286,7 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
           />
         </AreaChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

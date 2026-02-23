@@ -208,7 +208,11 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
 
       {/* Map Container */}
       {viewMode === 'map' && (
-        <div className="relative w-full aspect-[16/9] max-h-[250px] sm:max-h-[350px] lg:max-h-[400px]">
+        <div
+          className="relative w-full aspect-[16/9] max-h-[250px] sm:max-h-[350px] lg:max-h-[400px]"
+          role="img"
+          aria-label="Choropleth map of the United States showing Unpaid Principal Balance distribution by state. Darker blue colors indicate higher UPB values. Hover over states for detailed information."
+        >
           <ComposableMap
             projection="geoAlbersUsa"
             style={{ width: '100%', height: '100%' }}
