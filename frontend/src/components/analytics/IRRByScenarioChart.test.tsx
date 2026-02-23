@@ -286,8 +286,6 @@ describe('IRRByScenarioChart', () => {
       const toggleButton = screen.getByRole('button', { name: /show data table/i });
       fireEvent.click(toggleButton);
 
-      const table = screen.getByRole('table');
-
       // Check for "vs. Target" column header
       expect(screen.getByText('vs. Target')).toBeInTheDocument();
 
@@ -301,8 +299,7 @@ describe('IRRByScenarioChart', () => {
       const toggleButton = screen.getByRole('button', { name: /show data table/i });
       fireEvent.click(toggleButton);
 
-      const table = screen.getByRole('table');
-      const rows = table.querySelectorAll('tbody tr');
+      const rows = screen.getByRole('table').querySelectorAll('tbody tr');
 
       // Check that rows have color classes (green for above target, red for below)
       rows.forEach((row) => {

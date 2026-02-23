@@ -300,7 +300,7 @@ describe('IRRGauge', () => {
     })
 
     it('data view displays current IRR', () => {
-      const { container } = render(<IRRGauge irr={0.12} target={0.10} />)
+      render(<IRRGauge irr={0.12} target={0.10} />)
 
       const toggleButton = screen.getByRole('button', { name: /show data view/i })
       fireEvent.click(toggleButton)
@@ -354,7 +354,7 @@ describe('IRRGauge', () => {
     })
 
     it('difference is colored green when positive', () => {
-      const { container } = render(<IRRGauge irr={0.12} target={0.10} />)
+      render(<IRRGauge irr={0.12} target={0.10} />)
 
       const toggleButton = screen.getByRole('button', { name: /show data view/i })
       fireEvent.click(toggleButton)
@@ -365,7 +365,7 @@ describe('IRRGauge', () => {
     })
 
     it('difference is colored red when negative', () => {
-      const { container } = render(<IRRGauge irr={0.08} target={0.10} />)
+      render(<IRRGauge irr={0.08} target={0.10} />)
 
       const toggleButton = screen.getByRole('button', { name: /show data view/i })
       fireEvent.click(toggleButton)
