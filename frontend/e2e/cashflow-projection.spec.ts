@@ -100,23 +100,35 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
   });
 
   test('selecting a vintage updates all input fields', async ({ page }) => {
-    // Find vintage dropdown
+    // Find vintage selector (either select or combobox)
     const vintageSelect = page.locator('select').first();
+    const vintageCombobox = page.locator('[role="combobox"]').first();
 
+    // Get initial values
+    const initialWAC = await page.locator('input[type="number"]').first().inputValue().catch(() => '0');
+
+    // Handle traditional select dropdown
     if (await vintageSelect.count() > 0) {
-      // Get initial values
-      const initialWAC = await page.locator('input[type="number"]').first().inputValue().catch(() => '0');
-
-      // Select a different vintage
       await vintageSelect.selectOption({ index: 1 });
       await page.waitForTimeout(500);
-
-      // Values should update (at least WAC should change)
-      const newWAC = await page.locator('input[type="number"]').first().inputValue().catch(() => '0');
-
-      // Either values changed or we're still showing calculated results
-      expect(newWAC).toBeTruthy();
     }
+    // Handle combobox typeahead
+    else if (await vintageCombobox.count() > 0) {
+      // Click to open dropdown
+      await vintageCombobox.click();
+      await page.waitForTimeout(200);
+
+      // Find and click a vintage option (not "Manual Input")
+      const vintageOption = page.locator('[role="listbox"] [role="option"]').nth(1);
+      if (await vintageOption.count() > 0) {
+        await vintageOption.click();
+        await page.waitForTimeout(500);
+      }
+    }
+
+    // Values should update (at least WAC should change or still be valid)
+    const newWAC = await page.locator('input[type="number"]').first().inputValue().catch(() => '0');
+    expect(newWAC).toBeTruthy();
   });
 
   test('displays monthly cash flow breakdown', async ({ page }) => {

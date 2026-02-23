@@ -8,6 +8,7 @@ import { CashFlowProjectionLoader } from '@/components/ui/LoadingSkeleton';
 import { useDataLoading } from '@/hooks/useDataLoading';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { CashFlowChart } from '@/components/cashflow/CashFlowChart';
+import { VintageTypeahead } from '@/components/ui/VintageTypeahead';
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -103,18 +104,12 @@ export function CashFlowProjection() {
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Select Vintage
         </label>
-        <select
+        <VintageTypeahead
+          vintages={vintages}
           value={selectedVintage}
-          onChange={(e) => handleVintageChange(e.target.value)}
-          className="w-full md:w-64 px-3 py-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[44px]"
-        >
-          <option value="">Manual Input (Custom)</option>
-          {vintages.map(vintage => (
-            <option key={vintage} value={vintage}>
-              {vintage}
-            </option>
-          ))}
-        </select>
+          onChange={handleVintageChange}
+          placeholder="Type to search vintages (e.g., '2015')..."
+        />
         {selectedVintage && (
           <p className="mt-2 text-sm text-gray-500">
             Using actual portfolio data for {selectedVintage}
