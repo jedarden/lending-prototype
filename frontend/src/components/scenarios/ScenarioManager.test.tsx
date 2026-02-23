@@ -106,17 +106,17 @@ describe('ScenarioManager', () => {
       const newButton = screen.getByText('New Scenario');
       fireEvent.click(newButton);
 
-      // Wait for form to appear and fill it in
+      // Wait for modal to appear
       await waitFor(() => {
         expect(screen.getByText('Create New Scenario')).toBeInTheDocument();
       });
 
+      // Fill in the form
       const nameInput = screen.getByPlaceholderText(/Enter scenario name/i);
-      const inputs = screen.getAllByPlaceholderText('0-100');
-      const cdrInput = inputs[0] as HTMLInputElement;
+      const descriptionInput = screen.getByPlaceholderText(/Describe this scenario/i);
 
       fireEvent.change(nameInput, { target: { value: 'Test Scenario' } });
-      fireEvent.change(cdrInput, { target: { value: '15' } });
+      fireEvent.change(descriptionInput, { target: { value: 'Test description' } });
 
       // Submit the form
       const createButton = screen.getByText('Create Scenario');
@@ -136,13 +136,16 @@ describe('ScenarioManager', () => {
       // Create a custom scenario
       fireEvent.click(screen.getByText('New Scenario'));
 
-      // Wait for form to appear
+      // Wait for modal to appear
       await waitFor(() => {
         expect(screen.getByText('Create New Scenario')).toBeInTheDocument();
       });
 
       const nameInput = screen.getByPlaceholderText(/Enter scenario name/i);
+      const descriptionInput = screen.getByPlaceholderText(/Describe this scenario/i);
+
       fireEvent.change(nameInput, { target: { value: 'Persistent Scenario' } });
+      fireEvent.change(descriptionInput, { target: { value: 'Test description' } });
 
       fireEvent.click(screen.getByText('Create Scenario'));
 
