@@ -225,6 +225,17 @@ export function ScenarioManager() {
     dispatch({ type: 'TOGGLE_SELECTION', payload: id });
   };
 
+  const handleEditTemplate = (template: Scenario) => {
+    // Create a custom copy of the template scenario
+    const customCopy: Scenario = {
+      ...template,
+      id: `custom-${Date.now()}`,
+      name: `${template.name} (Custom)`,
+    };
+    dispatch({ type: 'ADD_SCENARIO', payload: customCopy });
+    dispatch({ type: 'START_EDIT', payload: customCopy.id });
+  };
+
   const handleExport = () => {
     const data = {
       customScenarios: state.custom,
@@ -363,15 +374,15 @@ export function ScenarioManager() {
         </div>
         <div className="space-y-3">
           {templates.map((scenario) => (
-            <label
+            <div
               key={scenario.id}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition-colors min-h-[44px]"
+              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors min-h-[44px]"
             >
               <input
                 type="checkbox"
                 checked={state.selected.has(scenario.id)}
                 onChange={() => handleToggleSelection(scenario.id)}
-                className="w-5 h-5 min-w-[20px] min-h-[20px] text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                className="w-5 h-5 min-w-[20px] min-h-[20px] text-blue-600 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
               />
               <div
                 className="w-6 h-6 rounded border border-gray-300 flex-shrink-0"
@@ -385,7 +396,16 @@ export function ScenarioManager() {
                 <span>CDR: {scenario.cdr.toFixed(1)}%</span>
                 <span>CPR: {scenario.cpr.toFixed(1)}%</span>
               </div>
-            </label>
+              <button
+                onClick={() => handleEditTemplate(scenario)}
+                className="p-2.5 text-blue-600 hover:bg-blue-50 rounded transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center flex-shrink-0"
+                title="Create editable copy of this template"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+            </div>
           ))}
         </div>
       </div>
