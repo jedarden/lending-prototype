@@ -150,7 +150,7 @@ export function CashFlowProjection() {
               value={input.wam}
               onChange={(val: number) => setInput({ ...input, wam: val })}
               min={12}
-              max={60}
+              max={65}
               step={1}
               suffix=" mo"
               info="Weighted Average Maturity - the average remaining term in months across all loans"
@@ -176,7 +176,7 @@ export function CashFlowProjection() {
               value={input.cpr * 100}
               onChange={(val: number) => setInput({ ...input, cpr: val / 100 })}
               min={0}
-              max={30}
+              max={60}
               step={0.5}
               suffix="%"
               info="Constant Prepayment Rate - annualized prepayment assumption"
@@ -187,7 +187,7 @@ export function CashFlowProjection() {
               value={input.lossSeverity * 100}
               onChange={(val: number) => setInput({ ...input, lossSeverity: val / 100 })}
               min={0}
-              max={100}
+              max={105}
               step={5}
               suffix="%"
               info="Percentage of defaulted balance not recovered"

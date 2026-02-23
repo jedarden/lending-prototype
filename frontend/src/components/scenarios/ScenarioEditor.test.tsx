@@ -122,7 +122,7 @@ describe('ScenarioEditor', () => {
         />
       );
 
-      // Should have 6 color buttons
+      // Should have 6 preset color buttons
       const colorButtons = screen.getAllByRole('button', { name: /Select .* color/ });
       expect(colorButtons).toHaveLength(6);
 
@@ -132,6 +132,63 @@ describe('ScenarioEditor', () => {
 
       // Verify green button has active styling
       expect(greenButton).toHaveClass('border-gray-900');
+    });
+
+    it('should allow custom color selection via color picker', () => {
+      render(
+        <ScenarioEditor
+          onSave={mockOnSave}
+          onCancel={mockOnCancel}
+        />
+      );
+
+      // Find custom color input
+      const customColorInput = screen.getByLabelText('Select custom color');
+      expect(customColorInput).toBeInTheDocument();
+      expect(customColorInput).toHaveAttribute('type', 'color');
+
+      // Change to custom color
+      fireEvent.change(customColorInput, { target: { value: '#ff5733' } });
+
+      // Verify the color was updated
+      expect(customColorInput).toHaveValue('#ff5733');
+    });
+
+    it('should allow custom color input via hex code text field', () => {
+      render(
+        <ScenarioEditor
+          onSave={mockOnSave}
+          onCancel={mockOnCancel}
+        />
+      );
+
+      // Find hex code input
+      const hexInput = screen.getByLabelText('Color hex code');
+      expect(hexInput).toBeInTheDocument();
+
+      // Enter custom hex code
+      fireEvent.change(hexInput, { target: { value: '#AB12CD' } });
+
+      // Verify the color was updated (converted to uppercase)
+      expect(hexInput).toHaveValue('#AB12CD');
+    });
+
+    it('should reject invalid hex codes in text field', () => {
+      render(
+        <ScenarioEditor
+          onSave={mockOnSave}
+          onCancel={mockOnCancel}
+        />
+      );
+
+      const hexInput = screen.getByLabelText('Color hex code');
+      const initialValue = hexInput.getAttribute('value');
+
+      // Try to enter invalid hex code
+      fireEvent.change(hexInput, { target: { value: 'invalid' } });
+
+      // Value should not change for invalid input
+      expect(hexInput).toHaveValue(initialValue);
     });
   });
 

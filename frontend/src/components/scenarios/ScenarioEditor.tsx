@@ -263,22 +263,57 @@ export function ScenarioEditor({ scenario, onSave, onCancel, onDelete }: Scenari
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Color
             </label>
-            <div className="grid grid-cols-6 gap-3">
-              {PRESET_COLORS.map((color) => (
-                <button
-                  key={color.value}
-                  type="button"
-                  onClick={() => handleChange('color', color.value)}
-                  className={`h-12 rounded-lg border-2 transition-all ${
-                    formData.color === color.value
-                      ? 'border-gray-900 ring-2 ring-gray-900 ring-offset-2'
-                      : 'border-gray-300 hover:border-gray-400'
-                  }`}
-                  style={{ backgroundColor: color.value }}
-                  title={color.name}
-                  aria-label={`Select ${color.name} color`}
-                />
-              ))}
+            <div className="space-y-3">
+              {/* Preset Colors */}
+              <div className="grid grid-cols-6 gap-3">
+                {PRESET_COLORS.map((color) => (
+                  <button
+                    key={color.value}
+                    type="button"
+                    onClick={() => handleChange('color', color.value)}
+                    className={`h-12 rounded-lg border-2 transition-all ${
+                      formData.color === color.value
+                        ? 'border-gray-900 ring-2 ring-gray-900 ring-offset-2'
+                        : 'border-gray-300 hover:border-gray-400'
+                    }`}
+                    style={{ backgroundColor: color.value }}
+                    title={color.name}
+                    aria-label={`Select ${color.name} color`}
+                  />
+                ))}
+              </div>
+
+              {/* Custom Color Picker */}
+              <div className="flex items-center gap-3 pt-2 border-t border-gray-200">
+                <label htmlFor="custom-color" className="text-sm text-gray-600 flex-shrink-0">
+                  Custom Color:
+                </label>
+                <div className="flex items-center gap-2 flex-1">
+                  <input
+                    id="custom-color"
+                    type="color"
+                    value={formData.color}
+                    onChange={(e) => handleChange('color', e.target.value)}
+                    className="w-16 h-10 rounded border border-gray-300 cursor-pointer"
+                    aria-label="Select custom color"
+                  />
+                  <input
+                    type="text"
+                    value={formData.color.toUpperCase()}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      // Only update if it's a valid hex color
+                      if (/^#[0-9A-Fa-f]{0,6}$/.test(value)) {
+                        handleChange('color', value);
+                      }
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm"
+                    placeholder="#000000"
+                    maxLength={7}
+                    aria-label="Color hex code"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
