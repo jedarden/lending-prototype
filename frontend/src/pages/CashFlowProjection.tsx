@@ -7,6 +7,8 @@ import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { CashFlowProjectionLoader } from '@/components/ui/LoadingSkeleton';
 import { useDataLoading } from '@/hooks/useDataLoading';
 import { useAnalytics } from '@/hooks/useAnalytics';
+import { CashFlowTable } from '@/components/cashflow/CashFlowTable';
+import { CashFlowChart } from '@/components/cashflow/CashFlowChart';
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -25,6 +27,7 @@ export function CashFlowProjection() {
   const [input, setInput] = useState<CashFlowInput>(defaultInput);
   const [pricePercent, setPricePercent] = useState(95);
   const [targetIRR, setTargetIRR] = useState(12);
+  const [viewMode, setViewMode] = useState<'table' | 'chart'>('table');
 
   // Get available vintages from stratification data
   const vintages = useMemo(() => {
@@ -325,42 +328,70 @@ export function CashFlowProjection() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-200">
+            <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
               <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Monthly Cash Flows</h3>
-            </div>
-            <div className="overflow-x-auto max-h-96 -mx-4 sm:mx-0">
-              <div className="inline-block min-w-full align-middle">
-                <div className="overflow-hidden">
-                  <table className="min-w-full text-xs sm:text-sm">
-                    <thead className="bg-gray-50 sticky top-0">
-                      <tr>
-                        <th className="px-2 sm:px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">Mo</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Balance</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Principal</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Interest</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Prepay</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Default</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Recovery</th>
-                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Net CF</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {cashFlows.slice(0, 60).map((cf) => (
-                        <tr key={cf.month} className="hover:bg-gray-50">
-                          <td className="px-2 sm:px-3 py-1 text-gray-600 whitespace-nowrap">{cf.month}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.beginningBalance)}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.scheduledPrincipal)}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.scheduledInterest)}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right text-green-700 whitespace-nowrap">{formatCurrency(cf.prepayment)}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right text-red-700 whitespace-nowrap">{formatCurrency(cf.defaultPrincipal)}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right text-blue-700 whitespace-nowrap">{formatCurrency(cf.recovery)}</td>
-                          <td className="px-2 sm:px-3 py-1 text-right font-medium text-gray-900 whitespace-nowrap">{formatCurrency(cf.netCashFlow)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setViewMode('table')}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                    viewMode === 'table'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  Table
+                </button>
+                <button
+                  onClick={() => setViewMode('chart')}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                    viewMode === 'chart'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  Chart
+                </button>
               </div>
+            </div>
+            <div className="p-4">
+              {viewMode === 'table' ? (
+                <div className="overflow-x-auto max-h-[500px] overflow-y-auto -mx-4 sm:mx-0">
+                  <div className="inline-block min-w-full align-middle">
+                    <div className="overflow-hidden">
+                      <table className="min-w-full text-xs sm:text-sm">
+                        <thead className="bg-gray-50 sticky top-0">
+                          <tr>
+                            <th className="px-2 sm:px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">Mo</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Balance</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Principal</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Interest</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Prepay</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Default</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Recovery</th>
+                            <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Net CF</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {cashFlows.slice(0, 60).map((cf) => (
+                            <tr key={cf.month} className="hover:bg-gray-50">
+                              <td className="px-2 sm:px-3 py-1 text-gray-600 whitespace-nowrap">{cf.month}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.beginningBalance)}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.scheduledPrincipal)}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.scheduledInterest)}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right text-green-700 whitespace-nowrap">{formatCurrency(cf.prepayment)}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right text-red-700 whitespace-nowrap">{formatCurrency(cf.defaultPrincipal)}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right text-blue-700 whitespace-nowrap">{formatCurrency(cf.recovery)}</td>
+                              <td className="px-2 sm:px-3 py-1 text-right font-medium text-gray-900 whitespace-nowrap">{formatCurrency(cf.netCashFlow)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <CashFlowChart cashFlows={cashFlows} />
+              )}
             </div>
           </div>
         </div>
