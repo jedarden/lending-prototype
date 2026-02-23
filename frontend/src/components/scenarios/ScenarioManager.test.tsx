@@ -93,10 +93,12 @@ describe('ScenarioManager', () => {
   });
 
   describe('Custom Scenarios', () => {
-    it('should show empty state when no custom scenarios exist', () => {
+    it('should show template scenarios in unified table', () => {
       render(<ScenarioManager />);
 
-      expect(screen.getByText('No custom scenarios yet')).toBeInTheDocument();
+      // All scenarios should be in the unified table
+      expect(screen.getByText('Base')).toBeInTheDocument();
+      expect(screen.getByText('Moderate Stress')).toBeInTheDocument();
     });
 
     it('should create a new custom scenario', async () => {
@@ -162,6 +164,8 @@ describe('ScenarioManager', () => {
         const data = JSON.parse(stored);
         expect(data.customScenarios).toHaveLength(1);
         expect(data.customScenarios[0].name).toBe('Persistent Scenario');
+        // New unified structure includes editedTemplates
+        expect(data).toHaveProperty('editedTemplates');
       }
     });
 
@@ -182,6 +186,7 @@ describe('ScenarioManager', () => {
             irr: 0,
           },
         ],
+        editedTemplates: [], // New unified structure
         selectedIds: ['template-0', 'custom-123'],
       };
 
@@ -251,7 +256,7 @@ describe('ScenarioManager', () => {
       const removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(removeChildMock);
 
       // Click export button
-      const exportButton = screen.getByText('Export');
+      const exportButton = screen.getByText('Export All');
       fireEvent.click(exportButton);
 
       // Verify blob was created and download triggered

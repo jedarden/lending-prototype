@@ -8,7 +8,6 @@ import { projectCashFlows } from '../lib/calculations/cashflow';
 import { calculateIRR } from '../lib/calculations/irr';
 import { baseAssumptions } from '../lib/data/loader';
 import { ScenarioManager } from '../components/scenarios/ScenarioManager';
-import { ScenarioComparison } from '../components/scenarios/ScenarioComparison';
 import { SliderTextInput } from '../components/ui/SliderTextInput';
 import { VintageTypeahead } from '../components/ui/VintageTypeahead';
 import { getScenarioTemplates } from '../lib/data/scenarios';
@@ -220,12 +219,9 @@ export function ScenarioAnalysis() {
         </div>
       </div>
 
-      {/* Scenario Manager */}
-      <ScenarioManager />
-
-      {/* Scenario Comparison Table */}
-      <ScenarioComparison
-        scenarios={scenariosWithIRR}
+      {/* Unified Scenario Manager with Comparison */}
+      <ScenarioManager
+        scenariosWithIRR={scenariosWithIRR}
         targetIRR={targetIRR / 100} // Convert to decimal
       />
 

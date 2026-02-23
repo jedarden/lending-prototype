@@ -31,20 +31,19 @@ test.describe('Cash Flow Projection & IRR Calculator', () => {
   });
 
   test('allows adjusting purchase price and recalculates IRR', async ({ page }) => {
-    // Find price input (slider or text input)
-    const priceInput = page.locator('input[type="range"], input[type="number"]').filter({
-      has: page.locator('text=/price|purchase/i')
-    }).or(page.locator('label:has-text("Price")').locator('..').locator('input')).first();
+    // Find UPB text input by its label
+    // UPB is the first input group, so we can find it by the label text
+    const upbLabel = page.getByText('UPB', { exact: true });
+    await expect(upbLabel).toBeVisible();
 
-    // If not found by association, try finding by approximate position/value
-    const anyNumberInput = page.locator('input[type="number"], input[type="range"]').first();
+    // The text input is a sibling of the label, find it in the same container
+    const upbContainer = upbLabel.locator('..').locator('..');
+    const upbTextInput = upbContainer.locator('input[type="text"]');
 
-    if (await priceInput.count() > 0) {
-      // Use a valid value within the range (90% of 1M = 900,000)
-      await priceInput.fill('900000');
-    } else if (await anyNumberInput.count() > 0) {
-      await anyNumberInput.fill('900000');
-    }
+    // Clear and fill with new value
+    await upbTextInput.click();
+    await upbTextInput.fill('2000000');
+    await upbTextInput.blur(); // Trigger onChange
 
     // Wait for recalculation
     await page.waitForTimeout(500);
