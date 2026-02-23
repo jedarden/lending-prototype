@@ -1,12 +1,14 @@
 import { useRef } from 'react';
 import { rollRates } from '@/lib/data/loader';
 import { ExportButtons } from './ui/ExportButtons';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 interface RollRateSegment {
   label: string;
   percentage: number;
   colorClass: string;
   bgColor: string;
+  color: string; // Hex color for Recharts
 }
 
 /**
@@ -34,30 +36,35 @@ export function RollRateMatrix() {
       percentage: (distribution['Current'] ?? 0) * 100,
       colorClass: 'text-blue-700 dark:text-blue-400',
       bgColor: 'bg-blue-500',
+      color: '#3b82f6', // blue-500
     },
     {
       label: 'In Grace',
       percentage: (distribution['In_Grace'] ?? 0) * 100,
       colorClass: 'text-green-700 dark:text-green-400',
       bgColor: 'bg-green-500',
+      color: '#22c55e', // green-500
     },
     {
       label: 'Late 16-30',
       percentage: (distribution['Late_16_30'] ?? 0) * 100,
       colorClass: 'text-yellow-700 dark:text-yellow-400',
       bgColor: 'bg-yellow-500',
+      color: '#eab308', // yellow-500
     },
     {
       label: 'Late 31-120',
       percentage: (distribution['Late_31_120'] ?? 0) * 100,
       colorClass: 'text-orange-700 dark:text-orange-400',
       bgColor: 'bg-orange-500',
+      color: '#f97316', // orange-500
     },
     {
       label: 'Default',
       percentage: (distribution['Default'] ?? 0) * 100,
       colorClass: 'text-red-700 dark:text-red-400',
       bgColor: 'bg-red-500',
+      color: '#ef4444', // red-500
     },
   ].sort((a, b) => b.percentage - a.percentage); // Sort by percentage descending
 
@@ -68,11 +75,55 @@ export function RollRateMatrix() {
     console.warn(`RollRateMatrix: Percentages sum to ${totalPercentage.toFixed(1)}%, expected 100%`);
   }
 
+  // Prepare chart data for Recharts
+  const chartData = segments.map((segment) => ({
+    name: segment.label,
+    value: segment.percentage,
+    color: segment.color,
+  }));
+
   // Prepare export data
   const exportData = segments.map((segment) => ({
     Status: segment.label,
     'Percentage (%)': parseFloat(segment.percentage.toFixed(2)),
   }));
+
+  // Custom tooltip component
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (!active || !payload || !payload[0]) return null;
+    const data = payload[0];
+    return (
+      <div className="bg-white border border-gray-300 rounded p-3 shadow-lg">
+        <p className="font-semibold mb-1">{data.name}</p>
+        <p className="text-sm" style={{ color: data.payload.color }}>
+          {data.value.toFixed(1)}%
+        </p>
+      </div>
+    );
+  };
+
+  // Custom legend component
+  const renderLegend = () => {
+    return (
+      <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4">
+        {segments.map((segment) => (
+          <div key={segment.label} className="flex items-center gap-2">
+            <div
+              className={`w-3 h-3 rounded-sm`}
+              style={{ backgroundColor: segment.color }}
+              aria-hidden="true"
+            />
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              {segment.label}
+            </span>
+            <span className={`text-sm font-semibold ${segment.colorClass}`}>
+              {segment.percentage.toFixed(1)}%
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div ref={chartRef} className="w-full space-y-4">
@@ -107,38 +158,32 @@ export function RollRateMatrix() {
         </div>
       </div>
 
-      {/* Stacked Bar */}
-      <div className="space-y-3">
-        <div className="h-8 w-full flex rounded-md overflow-hidden shadow-sm">
-          {segments.map((segment) => (
-            <div
-              key={segment.label}
-              className={`${segment.bgColor} transition-all hover:opacity-90`}
-              style={{ width: `${segment.percentage}%` }}
-              title={`${segment.label}: ${segment.percentage.toFixed(1)}%`}
-              aria-label={`${segment.label}: ${segment.percentage.toFixed(1)}%`}
-            />
-          ))}
-        </div>
-
-        {/* Legend */}
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {segments.map((segment) => (
-            <div key={segment.label} className="flex items-center gap-2">
-              <div
-                className={`w-3 h-3 rounded-sm ${segment.bgColor}`}
-                aria-hidden="true"
-              />
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                {segment.label}
-              </span>
-              <span className={`text-sm font-semibold ${segment.colorClass}`}>
-                {segment.percentage.toFixed(1)}%
-              </span>
-            </div>
-          ))}
-        </div>
+      {/* Donut Chart */}
+      <div className="w-full h-80">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={chartData}
+              cx="50%"
+              cy="50%"
+              innerRadius="60%"
+              outerRadius="80%"
+              paddingAngle={2}
+              dataKey="value"
+              label={({ name, value }) => `${name}: ${value.toFixed(1)}%`}
+              labelLine={true}
+            >
+              {chartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip content={<CustomTooltip />} />
+          </PieChart>
+        </ResponsiveContainer>
       </div>
+
+      {/* Legend */}
+      {renderLegend()}
     </div>
   );
 }

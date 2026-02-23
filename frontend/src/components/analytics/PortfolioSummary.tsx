@@ -30,11 +30,19 @@ function formatDateRange(startDate: string, endDate: string): string {
 }
 
 /**
+ * Format percentage with 2 decimal places
+ */
+function formatPercent(value: number): string {
+  return `${(value * 100).toFixed(2)}%`;
+}
+
+/**
  * PortfolioSummary Component
  * Displays key portfolio metrics and KPI cards with info tooltips
  */
 export function PortfolioSummary() {
   const kpis = [
+    // Primary portfolio metrics
     {
       label: 'Total UPB',
       value: formatCurrency(data.summary.total_upb),
@@ -55,10 +63,52 @@ export function PortfolioSummary() {
       value: formatDateRange(data.summary.date_range.start, data.summary.date_range.end),
       tooltip: 'Time period covered by the loan portfolio data'
     },
+    // Credit risk metrics
+    {
+      label: 'CDR',
+      value: formatPercent(data.creditMetrics.cdr),
+      tooltip: 'Cumulative Default Rate - Annualized percentage of loans expected to default'
+    },
+    {
+      label: 'CPR',
+      value: formatPercent(data.creditMetrics.cpr),
+      tooltip: 'Cumulative Prepayment Rate - Annualized percentage of loans expected to prepay'
+    },
+    {
+      label: 'Expected Loss',
+      value: formatPercent(data.creditMetrics.expected_loss),
+      tooltip: 'Expected Loss Rate - Probability of Default × Loss Given Default'
+    },
+    {
+      label: 'Delinquency Rate',
+      value: formatPercent(data.creditMetrics.delinquency_rate),
+      tooltip: 'Percentage of loans with recent delinquencies or late payments'
+    },
+    // Performance metrics
+    {
+      label: 'Risk-Adj Yield',
+      value: formatPercent(data.creditMetrics.risk_adjusted_yield),
+      tooltip: 'Risk-Adjusted Yield - WAC minus Expected Loss, representing net yield after credit losses'
+    },
+    {
+      label: 'Recovery Rate',
+      value: formatPercent(data.creditMetrics.recovery_rate),
+      tooltip: 'Recovery Rate - Expected percentage of principal recovered on defaulted loans'
+    },
+    {
+      label: 'Loss Severity',
+      value: formatPercent(data.creditMetrics.loss_severity),
+      tooltip: 'Loss Severity (LGD) - Expected percentage of principal lost on defaulted loans (1 - Recovery Rate)'
+    },
+    {
+      label: 'Grade HHI',
+      value: data.creditMetrics.grade_hhi.toFixed(4),
+      tooltip: 'Grade Concentration (Herfindahl-Hirschman Index) - Measures portfolio concentration across loan grades. Lower values indicate better diversification.'
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
       {kpis.map((kpi) => (
         <div key={kpi.label} className="bg-white rounded-lg shadow p-4 sm:p-5">
           <div className="flex items-center gap-1.5">
