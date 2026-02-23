@@ -4,6 +4,8 @@ import { calculateIRR, solvePrice } from '../lib/calculations/irr';
 import { data } from '@/lib/data/loader';
 import type { CashFlowInput } from '../lib/types';
 import { InfoTooltip } from '@/components/ui/InfoTooltip';
+import { CashFlowProjectionLoader } from '@/components/ui/LoadingSkeleton';
+import { useDataLoading } from '@/hooks/useDataLoading';
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -16,6 +18,7 @@ const defaultInput: CashFlowInput = {
 };
 
 export function CashFlowProjection() {
+  const isLoading = useDataLoading(300);
   const [selectedVintage, setSelectedVintage] = useState<string>('');
   const [input, setInput] = useState<CashFlowInput>(defaultInput);
   const [pricePercent, setPricePercent] = useState(95);
@@ -25,6 +28,10 @@ export function CashFlowProjection() {
   const vintages = useMemo(() => {
     return data.stratifications.vintage.map(v => v.segment).sort();
   }, []);
+
+  if (isLoading) {
+    return <CashFlowProjectionLoader />;
+  }
 
   // Handle vintage selection
   const handleVintageChange = (vintage: string) => {

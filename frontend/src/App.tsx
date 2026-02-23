@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Agentation } from 'agentation';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/layout/Layout';
 import { PortfolioAnalytics } from './pages/PortfolioAnalytics';
 import { CashFlowProjection } from './pages/CashFlowProjection';
@@ -11,16 +12,18 @@ const showFeedback = import.meta.env.DEV || new URLSearchParams(window.location.
 export default function App() {
   return (
     <>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Navigate to="/analytics" replace />} />
-            <Route path="analytics" element={<PortfolioAnalytics />} />
-            <Route path="cashflow" element={<CashFlowProjection />} />
-            <Route path="scenarios" element={<ScenarioAnalysis />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <ErrorBoundary>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<Navigate to="/analytics" replace />} />
+              <Route path="analytics" element={<PortfolioAnalytics />} />
+              <Route path="cashflow" element={<CashFlowProjection />} />
+              <Route path="scenarios" element={<ScenarioAnalysis />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </ErrorBoundary>
       {showFeedback && <Agentation />}
     </>
   );

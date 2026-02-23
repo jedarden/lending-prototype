@@ -15,8 +15,12 @@ import { SensitivityHeatmap } from '../components/scenarios/SensitivityHeatmap';
 import { SliderTextInput } from '../components/ui/SliderTextInput';
 import { getScenarioTemplates } from '../lib/data/scenarios';
 import { useSelectedScenarios } from '../hooks/useSelectedScenarios';
+import { ScenarioAnalysisLoader } from '../components/ui/LoadingSkeleton';
+import { useDataLoading } from '../hooks/useDataLoading';
 
 export function ScenarioAnalysis() {
+  const isLoading = useDataLoading(300);
+
   // Portfolio parameters from base assumptions
   const [upb] = useState(1000000); // Fixed at $1M for simplicity
   const [wac, setWAC] = useState(baseAssumptions.wac * 100); // Convert to percentage
@@ -26,6 +30,10 @@ export function ScenarioAnalysis() {
 
   // Get selected scenarios from ScenarioManager (via shared localStorage)
   const selectedScenarios = useSelectedScenarios();
+
+  if (isLoading) {
+    return <ScenarioAnalysisLoader />;
+  }
 
   // Calculate IRR for each selected scenario
   const scenariosWithIRR = useMemo(() => {

@@ -12,9 +12,17 @@ import { StratificationTable } from '@/components/StratificationTable';
 import { InsightsPanel } from '@/components/InsightsPanel';
 import { PortfolioSummary } from '@/components/analytics/PortfolioSummary';
 import { ChoroplethMap } from '@/components/ChoroplethMap';
+import { PortfolioAnalyticsLoader } from '@/components/ui/LoadingSkeleton';
+import { useDataLoading } from '@/hooks/useDataLoading';
 
 // Main Portfolio Analytics Page
 export function PortfolioAnalytics() {
+  const isLoading = useDataLoading(300);
+
+  if (isLoading) {
+    return <PortfolioAnalyticsLoader />;
+  }
+
   return (
     <div className="p-4 sm:p-6 space-y-6">
       <div className="mb-6">
