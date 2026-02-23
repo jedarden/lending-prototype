@@ -13,6 +13,57 @@ describe('projectCashFlows', () => {
     recoveryLag: 12,
   };
 
+  it('should convert annual rates to monthly rates correctly', () => {
+    // Test the CPR to SMM conversion: SMM = 1 - (1 - CPR)^(1/12)
+    const testCases = [
+      { annual: 0.10, expected: 1 - Math.pow(1 - 0.10, 1/12) },  // 10% CPR
+      { annual: 0.20, expected: 1 - Math.pow(1 - 0.20, 1/12) },  // 20% CPR
+      { annual: 0.05, expected: 1 - Math.pow(1 - 0.05, 1/12) },  // 5% CPR
+      { annual: 0, expected: 0 },                                 // 0% CPR
+    ];
+
+    for (const tc of testCases) {
+      const input: CashFlowInput = {
+        ...baseInput,
+        cpr: tc.annual,
+        cdr: 0,  // Isolate prepayment
+      };
+
+      const cashFlows = projectCashFlows(input);
+      const firstMonth = cashFlows[0];
+
+      // Calculate expected prepayment using SMM
+      const balanceAfterScheduled = firstMonth.beginningBalance - firstMonth.scheduledPrincipal;
+      const expectedPrepayment = balanceAfterScheduled * tc.expected;
+
+      expect(firstMonth.prepayment).toBeCloseTo(expectedPrepayment, 2);
+    }
+
+    // Test the CDR to MDR conversion: MDR = 1 - (1 - CDR)^(1/12)
+    const defaultTestCases = [
+      { annual: 0.02, expected: 1 - Math.pow(1 - 0.02, 1/12) },  // 2% CDR
+      { annual: 0.05, expected: 1 - Math.pow(1 - 0.05, 1/12) },  // 5% CDR
+      { annual: 0, expected: 0 },                                 // 0% CDR
+    ];
+
+    for (const tc of defaultTestCases) {
+      const input: CashFlowInput = {
+        ...baseInput,
+        cdr: tc.annual,
+        cpr: 0,  // Isolate defaults
+      };
+
+      const cashFlows = projectCashFlows(input);
+      const firstMonth = cashFlows[0];
+
+      // Calculate expected default using MDR
+      const balanceAfterScheduled = firstMonth.beginningBalance - firstMonth.scheduledPrincipal;
+      const expectedDefault = balanceAfterScheduled * tc.expected;
+
+      expect(firstMonth.defaultPrincipal).toBeCloseTo(expectedDefault, 2);
+    }
+  });
+
   it('should return an array of monthly cash flows', () => {
     const cashFlows = projectCashFlows(baseInput);
 
@@ -231,6 +282,42 @@ describe('projectCashFlows', () => {
 
     expect(cashFlows).toBeInstanceOf(Array);
     expect(cashFlows.length).toBeLessThanOrEqual(24);  // Should complete within reasonable time
+  });
+
+  it('should handle 100% prepayment in month 1 (extreme prepay)', () => {
+    const fullPrepayInput: CashFlowInput = {
+      ...baseInput,
+      cpr: 1.0,  // 100% annual prepayment rate
+      cdr: 0,    // No defaults for cleaner test
+    };
+
+    const cashFlows = projectCashFlows(fullPrepayInput);
+
+    expect(cashFlows).toBeInstanceOf(Array);
+
+    // With 100% CPR, the loan should pay off very quickly (typically 1-2 months)
+    expect(cashFlows.length).toBeLessThanOrEqual(3);
+
+    // First month should have:
+    const firstMonth = cashFlows[0];
+    expect(firstMonth.scheduledPrincipal).toBeGreaterThan(0);
+    expect(firstMonth.scheduledInterest).toBeGreaterThan(0);
+
+    // Most of the balance should prepay
+    expect(firstMonth.prepayment).toBeGreaterThan(0);
+
+    // No defaults
+    expect(firstMonth.defaultPrincipal).toBe(0);
+
+    // Final balance should be close to zero
+    const finalMonth = cashFlows[cashFlows.length - 1];
+    expect(finalMonth.endingBalance).toBeLessThan(0.01);
+
+    // Total principal outflow should equal UPB
+    const totalPrincipalOut = cashFlows.reduce((sum, cf) =>
+      sum + cf.scheduledPrincipal + cf.prepayment + cf.defaultPrincipal, 0
+    );
+    expect(totalPrincipalOut).toBeCloseTo(baseInput.upb, 2);
   });
 });
 
