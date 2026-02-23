@@ -47,6 +47,12 @@ export interface CreditMetrics {
   avg_inquiries: number;      // Weighted avg inquiries in last 6 months
   avg_lti: number;            // Weighted avg loan-to-income ratio
   risk_adjusted_yield: number; // WAC - Expected Loss
+  // Portfolio concentration metrics (bd-37x Phase 2)
+  grade_hhi: number;          // Grade concentration (Herfindahl-Hirschman Index)
+  max_vintage_concentration: number; // % of portfolio in largest vintage
+  max_vintage_name: string;   // Name of largest vintage (e.g., "2016Q4")
+  avg_open_accounts: number;  // Weighted avg open credit accounts
+  avg_public_records: number; // Weighted avg public records (bankruptcies, liens)
 }
 
 // Vintage Performance

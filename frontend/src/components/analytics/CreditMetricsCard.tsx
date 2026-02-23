@@ -19,7 +19,9 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
     { label: 'Revol Util', value: `${creditMetrics.avg_revol_util.toFixed(1)}%`, description: 'Revolving credit usage' },
     { label: 'Credit Age', value: `${creditMetrics.avg_credit_age.toFixed(0)} mo`, description: 'Credit history length' },
     { label: 'Total Accounts', value: `${creditMetrics.avg_total_accounts.toFixed(1)}`, description: 'Avg credit lines' },
+    { label: 'Open Accounts', value: `${creditMetrics.avg_open_accounts.toFixed(1)}`, description: 'Active credit lines' },
     { label: 'Inquiries (6mo)', value: `${creditMetrics.avg_inquiries.toFixed(1)}`, description: 'Recent hard inquiries' },
+    { label: 'Public Records', value: `${creditMetrics.avg_public_records.toFixed(2)}`, description: 'Bankruptcies, liens' },
   ];
 
   const riskMetrics = [
@@ -30,6 +32,11 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
     { label: 'Expected Loss', value: `${(creditMetrics.expected_loss * 100).toFixed(2)}%`, description: 'PD × LGD' },
     { label: 'Risk-Adj Yield', value: `${(creditMetrics.risk_adjusted_yield * 100).toFixed(2)}%`, description: 'Yield after expected losses' },
     { label: 'Delinquency Rate', value: `${(creditMetrics.delinquency_rate * 100).toFixed(2)}%`, description: 'Loans with recent delinq' },
+  ];
+
+  const concentrationMetrics = [
+    { label: 'Grade HHI', value: creditMetrics.grade_hhi.toFixed(3), description: 'Diversification index (lower = more diversified)' },
+    { label: 'Largest Vintage', value: `${(creditMetrics.max_vintage_concentration * 100).toFixed(1)}%`, description: `${creditMetrics.max_vintage_name}` },
   ];
 
   return (
@@ -55,7 +62,7 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
         {/* Credit Profile Metrics */}
         <div className="mb-6">
           <h4 className="text-sm font-medium text-gray-700 mb-3">Credit Profile</h4>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {creditProfileMetrics.map((metric) => (
               <div key={metric.label} className="text-center">
                 <p className="text-sm text-gray-500">{metric.label}</p>
@@ -67,10 +74,24 @@ export function CreditMetricsCard({ creditMetrics }: { creditMetrics: CreditMetr
         </div>
 
         {/* Credit Risk Metrics */}
-        <div>
+        <div className="mb-6">
           <h4 className="text-sm font-medium text-gray-700 mb-3">Credit Risk Indicators</h4>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {riskMetrics.map((metric) => (
+              <div key={metric.label} className="text-center">
+                <p className="text-sm text-gray-500">{metric.label}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{metric.value}</p>
+                <p className="text-xs text-gray-400 mt-1">{metric.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Portfolio Concentration Metrics */}
+        <div>
+          <h4 className="text-sm font-medium text-gray-700 mb-3">Portfolio Concentration</h4>
+          <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
+            {concentrationMetrics.map((metric) => (
               <div key={metric.label} className="text-center">
                 <p className="text-sm text-gray-500">{metric.label}</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{metric.value}</p>

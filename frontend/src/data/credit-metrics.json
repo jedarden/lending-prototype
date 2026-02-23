@@ -16,5 +16,10 @@
   "avg_total_accounts": 25.6,
   "avg_inquiries": 0.56,
   "avg_lti": 0.8118,
-  "risk_adjusted_yield": 0.108
+  "risk_adjusted_yield": 0.108,
+  "grade_hhi": 0.2215,
+  "max_vintage_concentration": 0.0614,
+  "max_vintage_name": "2016Q1",
+  "avg_open_accounts": 12.2,
+  "avg_public_records": 0.18
 }

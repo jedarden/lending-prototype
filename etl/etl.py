@@ -311,6 +311,48 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
     # Risk-Adjusted Yield (WAC - Expected Loss)
     risk_adjusted_yield = wac - expected_loss
 
+    # =========================================================================
+    # PORTFOLIO CONCENTRATION METRICS (bd-37x Phase 2)
+    # =========================================================================
+
+    # Grade Concentration (Herfindahl-Hirschman Index)
+    # HHI ranges from 1/n (perfectly diversified) to 1 (fully concentrated)
+    # Lower HHI = more diversified, Higher HHI = more concentrated
+    if 'grade' in df.columns:
+        grade_upb = df.groupby('grade')['funded_amnt'].sum()
+        grade_shares = grade_upb / total_upb
+        grade_hhi = (grade_shares ** 2).sum()
+    else:
+        grade_hhi = 0.0
+
+    # Vintage Concentration
+    # Percentage of portfolio in the largest vintage
+    if 'vintage' in df.columns:
+        vintage_upb = df.groupby('vintage')['funded_amnt'].sum().sort_values(ascending=False)
+        if len(vintage_upb) > 0:
+            max_vintage_concentration = vintage_upb.iloc[0] / total_upb
+            max_vintage_name = vintage_upb.index[0]
+        else:
+            max_vintage_concentration = 0.0
+            max_vintage_name = "N/A"
+    else:
+        max_vintage_concentration = 0.0
+        max_vintage_name = "N/A"
+
+    # Weighted Average Open Accounts
+    if 'open_acc' in df.columns:
+        valid_open_acc_mask = ~df['open_acc'].isna()
+        avg_open_accounts = (df.loc[valid_open_acc_mask, 'open_acc'] * upb[valid_open_acc_mask]).sum() / upb[valid_open_acc_mask].sum() if upb[valid_open_acc_mask].sum() > 0 else 0.0
+    else:
+        avg_open_accounts = 0.0
+
+    # Weighted Average Public Records
+    if 'pub_rec' in df.columns:
+        valid_pub_rec_mask = ~df['pub_rec'].isna()
+        avg_public_records = (df.loc[valid_pub_rec_mask, 'pub_rec'] * upb[valid_pub_rec_mask]).sum() / upb[valid_pub_rec_mask].sum() if upb[valid_pub_rec_mask].sum() > 0 else 0.0
+    else:
+        avg_public_records = 0.0
+
     return {
         # Original metrics
         "wac": round(wac, 4),
@@ -332,7 +374,13 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
         "avg_total_accounts": round(avg_total_accounts, 1),
         "avg_inquiries": round(avg_inquiries, 2),
         "avg_lti": round(avg_lti, 4),
-        "risk_adjusted_yield": round(risk_adjusted_yield, 4)
+        "risk_adjusted_yield": round(risk_adjusted_yield, 4),
+        # Portfolio concentration metrics (bd-37x Phase 2)
+        "grade_hhi": round(grade_hhi, 4),
+        "max_vintage_concentration": round(max_vintage_concentration, 4),
+        "max_vintage_name": max_vintage_name,
+        "avg_open_accounts": round(avg_open_accounts, 1),
+        "avg_public_records": round(avg_public_records, 2)
     }
 
 
