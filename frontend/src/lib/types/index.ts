@@ -84,8 +84,14 @@ export interface CumulativeCurves {
 // Roll Rate Distribution
 export interface RollRates {
   distribution: Record<string, number>;
+  data_type?: string;
   methodology: string;
-  limitation: string;
+  limitation: string | {
+    summary: string;
+    reason: string;
+    what_would_be_needed: string[];
+    what_this_shows_instead: string;
+  };
 }
 
 // Vintage Assumptions
