@@ -768,6 +768,7 @@ export function ScenarioManager({ scenariosWithIRR = [], targetIRR = 0.10 }: Sce
       {/* Create Modal */}
       {showCreateModal && (
         <ScenarioEditor
+          existingScenarios={allScenarios}
           onSave={handleCreate}
           onCancel={() => setShowCreateModal(false)}
         />
@@ -777,6 +778,7 @@ export function ScenarioManager({ scenariosWithIRR = [], targetIRR = 0.10 }: Sce
       {editingScenario && (
         <ScenarioEditor
           scenario={editingScenario}
+          existingScenarios={allScenarios}
           onSave={handleEdit}
           onCancel={() => dispatch({ type: 'CANCEL_EDIT' })}
           onDelete={isTemplateBeingEdited ? undefined : () => setDeleteConfirmId(editingScenario.id)}

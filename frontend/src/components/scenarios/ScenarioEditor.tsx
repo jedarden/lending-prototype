@@ -3,9 +3,10 @@
 // Unified modal for creating and editing custom scenarios
 // ============================================================================
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { Scenario } from '../../lib/types';
 import { SliderTextInput } from '../ui/SliderTextInput';
+import { findMostDistinctColor } from '../../lib/utils/colorDistance';
 
 // ============================================================================
 // Preset Colors
@@ -85,13 +86,29 @@ function validateScenarioForm(data: ScenarioFormData): ValidationErrors {
 
 export interface ScenarioEditorProps {
   scenario?: Scenario; // If provided, edit mode; otherwise create mode
+  existingScenarios?: Scenario[]; // All existing scenarios (for color selection)
   onSave: (scenario: Scenario) => void;
   onCancel: () => void;
   onDelete?: () => void; // Only available in edit mode
 }
 
-export function ScenarioEditor({ scenario, onSave, onCancel, onDelete }: ScenarioEditorProps) {
+export function ScenarioEditor({ scenario, existingScenarios = [], onSave, onCancel, onDelete }: ScenarioEditorProps) {
   const isEditMode = !!scenario;
+
+  // Calculate the most distinct color for new scenarios
+  const recommendedColor = useMemo(() => {
+    // If editing, use existing color
+    if (scenario?.color) {
+      return scenario.color;
+    }
+
+    // Get colors from existing scenarios
+    const existingColors = existingScenarios.map(s => s.color);
+    const availableColors = PRESET_COLORS.map(c => c.value);
+
+    // Find the most distinct color
+    return findMostDistinctColor(availableColors, existingColors);
+  }, [scenario, existingScenarios]);
 
   const [formData, setFormData] = useState<ScenarioFormData>({
     name: scenario?.name || '',
@@ -101,7 +118,7 @@ export function ScenarioEditor({ scenario, onSave, onCancel, onDelete }: Scenari
     // Convert decimal to percentage for display (0.40 -> 40)
     lossSeverity: scenario?.lossSeverity ? scenario.lossSeverity * 100 : 40,
     recoveryLag: scenario?.recoveryLag || 6,
-    color: scenario?.color || PRESET_COLORS[0].value,
+    color: recommendedColor,
   });
 
   const [errors, setErrors] = useState<ValidationErrors>({});
