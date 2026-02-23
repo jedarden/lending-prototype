@@ -239,12 +239,12 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={chartData}
-            margin={{ top: 20, right: 10, left: 0, bottom: 40 }}
+            margin={{ top: 20, right: 10, left: 0, bottom: 50 }}
           >
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
             <XAxis
               dataKey="month"
-              label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -5, style: { fontSize: '12px' } }}
+              label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -10, style: { fontSize: '12px' } }}
               tick={{ fontSize: 10 }}
             />
           <YAxis
