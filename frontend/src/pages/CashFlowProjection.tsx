@@ -3,6 +3,7 @@ import { projectCashFlows, calculateCashFlowSummary } from '../lib/calculations/
 import { calculateIRR, solvePrice } from '../lib/calculations/irr';
 import { data } from '@/lib/data/loader';
 import type { CashFlowInput } from '../lib/types';
+import { InfoTooltip } from '@/components/ui/InfoTooltip';
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -116,6 +117,7 @@ export function CashFlowProjection() {
               max={10000000}
               step={50000}
               prefix="$"
+              info="Unpaid Principal Balance - the total outstanding loan amount in the portfolio"
             />
 
             <InputControl
@@ -126,6 +128,7 @@ export function CashFlowProjection() {
               max={25}
               step={0.25}
               suffix="%"
+              info="Weighted Average Coupon - the average interest rate across all loans in the portfolio"
             />
 
             <InputControl
@@ -136,6 +139,7 @@ export function CashFlowProjection() {
               max={60}
               step={1}
               suffix=" mo"
+              info="Weighted Average Maturity - the average remaining term in months across all loans"
             />
           </div>
 
@@ -187,6 +191,7 @@ export function CashFlowProjection() {
               max={110}
               step={0.5}
               suffix="% of UPB"
+              info="Purchase price as a percentage of the Unpaid Principal Balance"
             />
 
             <div className="mt-4 pt-4 border-t border-gray-200">
@@ -208,6 +213,7 @@ export function CashFlowProjection() {
               max={30}
               step={0.5}
               suffix="%"
+              info="Desired annual Internal Rate of Return - the solver will calculate the required purchase price to achieve this return"
             />
 
             <div className="mt-4 p-3 bg-blue-50 rounded-lg">
@@ -230,22 +236,26 @@ export function CashFlowProjection() {
               value={(irr * 100).toFixed(2) + '%'}
               description="Internal Rate of Return"
               color={irr > 0.10 ? 'green' : irr > 0.05 ? 'yellow' : 'red'}
+              info="Internal Rate of Return - the annualized return on investment accounting for the timing of all cash flows"
             />
             <ResultCard
               label="Total Return"
               value={totalReturn.toFixed(1) + '%'}
               description="ROI over life"
               color={totalReturn > 10 ? 'green' : totalReturn > 0 ? 'yellow' : 'red'}
+              info="Total percentage return over the life of the investment, calculated as (total cash - purchase price) / purchase price"
             />
             <ResultCard
               label="Total Cash Flow"
               value={formatCurrency(summary.totalCashFlow)}
               description={summary.months + ' months'}
+              info="Sum of all cash flows received over the entire investment period, including principal, interest, prepayments, and recoveries"
             />
             <ResultCard
               label="Multiple"
               value={(summary.totalCashFlow / purchasePrice).toFixed(2) + 'x'}
               description="Equity multiple"
+              info="Equity multiple - total cash received divided by purchase price (e.g., 1.5x means you received $1.50 for every $1.00 invested)"
             />
           </div>
 
@@ -253,27 +263,45 @@ export function CashFlowProjection() {
             <h3 className="font-semibold text-gray-900 mb-4">Cash Flow Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <div className="text-gray-500">Scheduled Principal</div>
+                <div className="flex items-center gap-1 text-gray-500">
+                  <span>Scheduled Principal</span>
+                  <InfoTooltip content="Regular monthly principal payments based on the amortization schedule" position="top" />
+                </div>
                 <div className="font-semibold">{formatCurrency(summary.totalPrincipal)}</div>
               </div>
               <div>
-                <div className="text-gray-500">Scheduled Interest</div>
+                <div className="flex items-center gap-1 text-gray-500">
+                  <span>Scheduled Interest</span>
+                  <InfoTooltip content="Regular monthly interest payments based on the weighted average coupon rate" position="top" />
+                </div>
                 <div className="font-semibold">{formatCurrency(summary.totalInterest)}</div>
               </div>
               <div>
-                <div className="text-gray-500">Prepayments</div>
+                <div className="flex items-center gap-1 text-gray-500">
+                  <span>Prepayments</span>
+                  <InfoTooltip content="Early loan payoffs - principal returned ahead of schedule based on CPR assumption" position="top" />
+                </div>
                 <div className="font-semibold">{formatCurrency(summary.totalPrepayment)}</div>
               </div>
               <div>
-                <div className="text-gray-500">Defaults</div>
+                <div className="flex items-center gap-1 text-gray-500">
+                  <span>Defaults</span>
+                  <InfoTooltip content="Loan defaults and charge-offs - principal lost due to borrower defaults based on CDR assumption" position="top" />
+                </div>
                 <div className="font-semibold text-red-600">{formatCurrency(summary.totalDefault)}</div>
               </div>
               <div>
-                <div className="text-gray-500">Recoveries</div>
+                <div className="flex items-center gap-1 text-gray-500">
+                  <span>Recoveries</span>
+                  <InfoTooltip content="Principal recovered from defaulted loans after the recovery lag period, adjusted for loss severity" position="top" />
+                </div>
                 <div className="font-semibold text-green-600">{formatCurrency(summary.totalRecovery)}</div>
               </div>
               <div>
-                <div className="text-gray-500">Net Cash Flow</div>
+                <div className="flex items-center gap-1 text-gray-500">
+                  <span>Net Cash Flow</span>
+                  <InfoTooltip content="Total net cash flow after accounting for all principal, interest, prepayments, defaults, and recoveries" position="top" />
+                </div>
                 <div className="font-semibold">{formatCurrency(summary.totalCashFlow)}</div>
               </div>
             </div>
@@ -348,7 +376,7 @@ function InputControl({
     <div className="mb-4">
       <div className="flex items-center gap-2 mb-1">
         <label className="block text-sm font-medium text-gray-700">{label}</label>
-        {info && <span className="text-xs text-gray-400 cursor-help" title={info}>ℹ️</span>}
+        {info && <InfoTooltip content={info} position="right" />}
       </div>
       <input
         type="range"
@@ -376,11 +404,12 @@ function InputControl({
   );
 }
 
-function ResultCard({ label, value, description, color }: {
+function ResultCard({ label, value, description, color, info }: {
   label: string;
   value: string;
   description: string;
   color?: 'green' | 'yellow' | 'red';
+  info?: string;
 }) {
   const colorClasses = {
     green: 'bg-green-50 border-green-200 text-green-900',
@@ -390,7 +419,10 @@ function ResultCard({ label, value, description, color }: {
 
   return (
     <div className={`rounded-lg border p-4 ${color ? colorClasses[color] : 'bg-white border-gray-200'}`}>
-      <div className="text-sm opacity-70">{label}</div>
+      <div className="flex items-center gap-2 text-sm opacity-70">
+        <span>{label}</span>
+        {info && <InfoTooltip content={info} position="top" />}
+      </div>
       <div className="text-xl font-bold">{value}</div>
       <div className="text-xs opacity-60">{description}</div>
     </div>
