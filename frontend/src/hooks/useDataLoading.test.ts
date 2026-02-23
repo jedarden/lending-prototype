@@ -77,7 +77,7 @@ describe('useDataLoading', () => {
   });
 
   it('should cleanup timer on unmount', () => {
-    const clearTimeoutSpy = vi.spyOn(global, 'clearTimeout');
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
 
     const { unmount } = renderHook(() => useDataLoading(300));
 

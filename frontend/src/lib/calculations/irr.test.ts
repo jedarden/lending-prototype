@@ -4,7 +4,6 @@ import {
   calculateIRR,
   solvePrice,
   solvePriceBinarySearch,
-  solvePriceForTargetIRR,
   formatIRR,
   getIRRColor,
   getIRRStatus,

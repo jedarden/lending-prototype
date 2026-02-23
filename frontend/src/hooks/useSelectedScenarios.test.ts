@@ -51,7 +51,8 @@ describe('useSelectedScenarios', () => {
       id: 'custom-1',
       name: 'Custom Scenario',
       description: 'Test custom scenario',
-      assumptions: templates[0].assumptions,
+      cdr: templates[0].cdr,
+      cpr: templates[0].cpr,
       color: '#FF0000',
       price: 95,
       irr: 0
@@ -121,7 +122,7 @@ describe('useSelectedScenarios', () => {
 
   it('should cleanup event listeners on unmount', () => {
     const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
-    const clearIntervalSpy = vi.spyOn(global, 'clearInterval');
+    const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
 
     const { unmount } = renderHook(() => useSelectedScenarios());
     unmount();
@@ -137,7 +138,8 @@ describe('useSelectedScenarios', () => {
       id: 'custom-1',
       name: 'Custom Scenario',
       description: 'Test',
-      assumptions: templates[0].assumptions,
+      cdr: templates[0].cdr,
+      cpr: templates[0].cpr,
       color: '#FF0000',
       price: 95,
       irr: 0
