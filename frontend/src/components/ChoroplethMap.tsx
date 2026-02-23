@@ -2,7 +2,7 @@
 // US Choropleth Map Component
 // Displays state-by-state UPB distribution using react-simple-maps
 // Color scale based on Unpaid Principal Balance (UPB)
-// Includes toggle for table view
+// Includes toggle for table view with sortable columns
 // ============================================================================
 
 import { useState, useMemo } from 'react';
@@ -60,6 +60,35 @@ function formatUPB(upb: number): string {
   return `$${upb.toLocaleString()}`;
 }
 
+// Sort icon component - shows both arrows with active direction highlighted
+function SortIcon({ direction }: { direction: 'asc' | 'desc' | null }) {
+  return (
+    <div className="inline-flex flex-col gap-0 -my-1 ml-1">
+      {/* Up arrow */}
+      <svg
+        className={`w-3 h-3 ${direction === 'asc' ? 'text-blue-600' : 'text-gray-400'}`}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
+      </svg>
+      {/* Down arrow */}
+      <svg
+        className={`w-3 h-3 ${direction === 'desc' ? 'text-blue-600' : 'text-gray-400'}`}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  );
+}
+
+// Sortable field type for state table
+type SortField = 'state' | 'upb' | 'pct_of_pool' | 'count';
+
 export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('map');
   const [hoveredState, setHoveredState] = useState<{
@@ -70,6 +99,10 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
     x: number;
     y: number;
   } | null>(null);
+
+  // Table sorting state
+  const [sortField, setSortField] = useState<SortField>('upb');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
   // Create a map of state codes to data for quick lookup
   const stateDataMap = useMemo(() => {
@@ -90,10 +123,58 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
     return scaleSequential(interpolateBlues).domain([0, maxUpb]);
   }, [maxUpb]);
 
-  // Sort state data by UPB (descending)
+  // Handle column header click for sorting
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      // Toggle direction if clicking same field
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      // Set new field and default to desc
+      setSortField(field);
+      setSortDirection('desc');
+    }
+  };
+
+  // Sort state data based on current sort field and direction
   const sortedStateData = useMemo(() => {
-    return [...stateData].sort((a, b) => b.upb - a.upb);
-  }, [stateData]);
+    return [...stateData].sort((a, b) => {
+      let aVal: string | number;
+      let bVal: string | number;
+
+      // Get values based on sort field
+      switch (sortField) {
+        case 'state':
+          aVal = STATE_NAMES[a.segment] || a.segment;
+          bVal = STATE_NAMES[b.segment] || b.segment;
+          break;
+        case 'upb':
+          aVal = a.upb;
+          bVal = b.upb;
+          break;
+        case 'pct_of_pool':
+          aVal = a.pct_of_pool;
+          bVal = b.pct_of_pool;
+          break;
+        case 'count':
+          aVal = a.count;
+          bVal = b.count;
+          break;
+        default:
+          aVal = a.upb;
+          bVal = b.upb;
+      }
+
+      // Compare values
+      let cmp: number;
+      if (typeof aVal === 'string') {
+        cmp = aVal.localeCompare(bVal as string);
+      } else {
+        cmp = aVal - (bVal as number);
+      }
+
+      return sortDirection === 'asc' ? cmp : -cmp;
+    });
+  }, [stateData, sortField, sortDirection]);
 
   return (
     <div className="bg-white rounded-lg shadow p-4 sm:p-6">
@@ -204,10 +285,42 @@ export function ChoroplethMap({ stateData }: ChoroplethMapProps) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="py-3 px-2 text-left font-medium text-gray-700">State</th>
-                <th className="py-3 px-2 text-right font-medium text-gray-700">UPB</th>
-                <th className="py-3 px-2 text-right font-medium text-gray-700">%</th>
-                <th className="py-3 px-2 text-right font-medium text-gray-700">Count</th>
+                <th
+                  className="py-3 px-2 text-left font-medium text-gray-700 cursor-pointer hover:bg-gray-50 transition-colors select-none"
+                  onClick={() => handleSort('state')}
+                >
+                  <div className="flex items-center">
+                    <span>State</span>
+                    <SortIcon direction={sortField === 'state' ? sortDirection : null} />
+                  </div>
+                </th>
+                <th
+                  className="py-3 px-2 text-right font-medium text-gray-700 cursor-pointer hover:bg-gray-50 transition-colors select-none"
+                  onClick={() => handleSort('upb')}
+                >
+                  <div className="flex items-center justify-end">
+                    <span>UPB</span>
+                    <SortIcon direction={sortField === 'upb' ? sortDirection : null} />
+                  </div>
+                </th>
+                <th
+                  className="py-3 px-2 text-right font-medium text-gray-700 cursor-pointer hover:bg-gray-50 transition-colors select-none"
+                  onClick={() => handleSort('pct_of_pool')}
+                >
+                  <div className="flex items-center justify-end">
+                    <span>%</span>
+                    <SortIcon direction={sortField === 'pct_of_pool' ? sortDirection : null} />
+                  </div>
+                </th>
+                <th
+                  className="py-3 px-2 text-right font-medium text-gray-700 cursor-pointer hover:bg-gray-50 transition-colors select-none"
+                  onClick={() => handleSort('count')}
+                >
+                  <div className="flex items-center justify-end">
+                    <span>Count</span>
+                    <SortIcon direction={sortField === 'count' ? sortDirection : null} />
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>

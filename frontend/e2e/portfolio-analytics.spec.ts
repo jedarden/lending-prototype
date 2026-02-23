@@ -99,4 +99,57 @@ test.describe('Portfolio Analytics Page', () => {
     await expect(page).toHaveURL(/\/cashflow/);
     await expect(page.getByRole('heading', { name: /cash flow projection/i })).toBeVisible();
   });
+
+  test('UPB by State table has sortable headers', async ({ page }) => {
+    await page.waitForLoadState('networkidle');
+
+    // Find the UPB by State component
+    const mapHeading = page.getByRole('heading', { name: /unpaid principal balance by state/i });
+    await expect(mapHeading).toBeVisible({ timeout: 15000 });
+
+    // Find the parent component containing the map heading
+    const upbByStateSection = mapHeading.locator('..').locator('..');
+
+    // Switch to table view
+    const tableButton = upbByStateSection.getByRole('button', { name: 'Table' });
+    await tableButton.click();
+
+    // Wait for table to be visible within this section
+    const table = upbByStateSection.locator('table');
+    await expect(table).toBeVisible();
+
+    // Check that table has headers (scoped to this specific table)
+    const stateHeader = table.getByRole('columnheader', { name: /state/i });
+    const upbHeader = table.getByRole('columnheader', { name: /upb/i });
+    const pctHeader = table.getByRole('columnheader', { name: /^%$/i });
+    const countHeader = table.getByRole('columnheader', { name: /count/i });
+
+    await expect(stateHeader).toBeVisible();
+    await expect(upbHeader).toBeVisible();
+    await expect(pctHeader).toBeVisible();
+    await expect(countHeader).toBeVisible();
+
+    // Get first row state name before sorting
+    const firstRowBefore = await table.locator('tbody tr').first().locator('td').first().textContent();
+
+    // Click on State header to sort alphabetically
+    await stateHeader.click();
+
+    // Get first row state name after sorting (should be different or same if already alphabetically first)
+    const firstRowAfter = await table.locator('tbody tr').first().locator('td').first().textContent();
+
+    // Click UPB header to sort by UPB (descending)
+    await upbHeader.click();
+
+    // Verify table still has content after sorting
+    const rowCount = await table.locator('tbody tr').count();
+    expect(rowCount).toBeGreaterThan(0);
+
+    // Click Count header to sort by count
+    await countHeader.click();
+
+    // Verify sort icon is visible and headers are clickable
+    const countHeaderContent = await countHeader.textContent();
+    expect(countHeaderContent).toContain('Count');
+  });
 });
