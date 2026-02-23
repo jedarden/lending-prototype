@@ -9,6 +9,7 @@ import { useDataLoading } from '@/hooks/useDataLoading';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { CashFlowChart } from '@/components/cashflow/CashFlowChart';
 import { VintageTypeahead } from '@/components/ui/VintageTypeahead';
+import { SliderTextInput } from '@/components/ui/SliderTextInput';
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -174,7 +175,7 @@ export function CashFlowProjection() {
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <h2 className="font-semibold text-gray-900 mb-4">Portfolio Parameters</h2>
 
-            <InputControl
+            <SliderTextInput
               label="UPB"
               value={input.upb}
               onChange={(val: number) => setInput({ ...input, upb: val })}
@@ -185,7 +186,7 @@ export function CashFlowProjection() {
               info="Unpaid Principal Balance - the total outstanding loan amount in the portfolio"
             />
 
-            <InputControl
+            <SliderTextInput
               label="WAC"
               value={input.wac * 100}
               onChange={(val: number) => setInput({ ...input, wac: val / 100 })}
@@ -196,7 +197,7 @@ export function CashFlowProjection() {
               info="Weighted Average Coupon - the average interest rate across all loans in the portfolio"
             />
 
-            <InputControl
+            <SliderTextInput
               label="WAM"
               value={input.wam}
               onChange={(val: number) => setInput({ ...input, wam: val })}
@@ -211,7 +212,7 @@ export function CashFlowProjection() {
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <h2 className="font-semibold text-gray-900 mb-4">Prepayment & Default Assumptions</h2>
 
-            <InputControl
+            <SliderTextInput
               label="CDR (Annual)"
               value={input.cdr * 100}
               onChange={(val: number) => setInput({ ...input, cdr: val / 100 })}
@@ -222,7 +223,7 @@ export function CashFlowProjection() {
               info="Constant Default Rate - annualized default assumption"
             />
 
-            <InputControl
+            <SliderTextInput
               label="CPR (Annual)"
               value={input.cpr * 100}
               onChange={(val: number) => setInput({ ...input, cpr: val / 100 })}
@@ -233,7 +234,7 @@ export function CashFlowProjection() {
               info="Constant Prepayment Rate - annualized prepayment assumption"
             />
 
-            <InputControl
+            <SliderTextInput
               label="Loss Severity"
               value={input.lossSeverity * 100}
               onChange={(val: number) => setInput({ ...input, lossSeverity: val / 100 })}
@@ -248,7 +249,7 @@ export function CashFlowProjection() {
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <h2 className="font-semibold text-gray-900 mb-4">Purchase Price</h2>
 
-            <InputControl
+            <SliderTextInput
               label="Price"
               value={pricePercent}
               onChange={setPricePercent}
@@ -270,7 +271,7 @@ export function CashFlowProjection() {
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <h2 className="font-semibold text-gray-900 mb-4">Solve for Target IRR</h2>
 
-            <InputControl
+            <SliderTextInput
               label="Target IRR"
               value={targetIRR}
               onChange={setTargetIRR}
@@ -500,62 +501,6 @@ export function CashFlowProjection() {
             )}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function InputControl({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step,
-  prefix = '',
-  suffix = '',
-  format: formatProp,
-  info
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min: number;
-  max: number;
-  step: number;
-  prefix?: string;
-  suffix?: string;
-  format?: (value: number) => string;
-  info?: string;
-}) {
-  void formatProp; // Intentionally unused for now
-  return (
-    <div className="mb-4">
-      <div className="flex items-center gap-2 mb-1">
-        <label className="block text-sm font-medium text-gray-700">{label}</label>
-        {info && <InfoTooltip content={info} position="right" />}
-      </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full mb-2"
-      />
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-500">{prefix}</span>
-        <input
-          type="number"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="flex-1 px-2 py-1 border rounded text-sm"
-        />
-        <span className="text-sm text-gray-500">{suffix}</span>
       </div>
     </div>
   );
