@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { vi } from 'vitest'
+import { vi, beforeAll, afterAll } from 'vitest'
 
 // Suppress React error boundary error logs in tests
 // These are expected when testing error boundaries and clutter test output
