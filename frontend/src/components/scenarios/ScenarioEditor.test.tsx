@@ -14,7 +14,7 @@ describe('ScenarioEditor', () => {
     description: 'Test description',
     cdr: 15,
     cpr: 18,
-    lossSeverity: 50,
+    lossSeverity: 0.50, // Stored as decimal (0-1)
     recoveryLag: 8,
     color: '#3b82f6',
     price: 0.95,
@@ -67,7 +67,7 @@ describe('ScenarioEditor', () => {
             description: 'A new test scenario',
             cdr: 10, // default
             cpr: 12, // default
-            lossSeverity: 40, // default
+            lossSeverity: 0.40, // default (40% as decimal)
             recoveryLag: 6, // default
           })
         );

@@ -98,7 +98,8 @@ export function ScenarioEditor({ scenario, onSave, onCancel, onDelete }: Scenari
     description: scenario?.description || '',
     cdr: scenario?.cdr || 10,
     cpr: scenario?.cpr || 12,
-    lossSeverity: scenario?.lossSeverity || 40,
+    // Convert decimal to percentage for display (0.40 -> 40)
+    lossSeverity: scenario?.lossSeverity ? scenario.lossSeverity * 100 : 40,
     recoveryLag: scenario?.recoveryLag || 6,
     color: scenario?.color || PRESET_COLORS[0].value,
   });
@@ -128,7 +129,8 @@ export function ScenarioEditor({ scenario, onSave, onCancel, onDelete }: Scenari
       description: formData.description.trim(),
       cdr: formData.cdr,
       cpr: formData.cpr,
-      lossSeverity: formData.lossSeverity,
+      // Convert percentage to decimal for storage (40 -> 0.40)
+      lossSeverity: formData.lossSeverity / 100,
       recoveryLag: formData.recoveryLag,
       color: formData.color,
       price: scenario?.price || 1.0,

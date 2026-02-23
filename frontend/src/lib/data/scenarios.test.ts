@@ -62,8 +62,9 @@ describe('getScenarioTemplates', () => {
     const scenarios = getScenarioTemplates();
 
     scenarios.forEach(scenario => {
-      // Scenarios store loss severity as percentage (e.g., 71.8 not 0.718)
-      expect(scenario.lossSeverity).toBeCloseTo(baseAssumptions.loss_severity * 100, 6);
+      // Scenarios store loss severity as decimal (e.g., 0.718 not 71.8)
+      // This is required for cash flow calculations: recovery = defaulted * (1 - lossSeverity)
+      expect(scenario.lossSeverity).toBeCloseTo(baseAssumptions.loss_severity, 6);
     });
   });
 
