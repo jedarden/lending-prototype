@@ -165,9 +165,9 @@ export function StratificationTable() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           Pool Stratification
           <InfoTooltip content="Breakdown of the portfolio by different characteristics" />
         </h2>
@@ -179,7 +179,7 @@ export function StratificationTable() {
             setSortField('pct_of_pool');
             setSortDirection('desc');
           }}
-          className="rounded border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full sm:w-auto rounded border border-gray-300 dark:border-gray-600 px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[44px]"
         >
           {(Object.entries(DIMENSION_LABELS) as [Dimension, string][]).map(([value, label]) => (
             <option key={value} value={value}>
@@ -189,14 +189,16 @@ export function StratificationTable() {
         </select>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="inline-block min-w-full align-middle">
+          <div className="overflow-hidden">
+            <table className="min-w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 dark:border-gray-700">
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
-                  className={`py-3 px-2 ${col.align === 'right' ? 'text-right' : 'text-left'} cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors select-none`}
+                  className={`py-3 px-3 sm:px-2 ${col.align === 'right' ? 'text-right' : 'text-left'} cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors select-none min-h-[44px]`}
                   onClick={() => handleSort(col.key)}
                 >
                   <div className={`flex items-center gap-1 ${col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
@@ -211,10 +213,10 @@ export function StratificationTable() {
           <tbody>
             {sortedData.map((row) => (
               <tr key={row.segment} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors">
-                <td className="py-3 px-2 font-medium text-gray-900 dark:text-gray-100">{row.segment}</td>
-                <td className="py-3 px-2 text-right text-gray-700 dark:text-gray-300">{formatCurrency(row.upb)}</td>
-                <td className="py-3 px-2 text-right text-gray-700 dark:text-gray-300">{row.count.toLocaleString()}</td>
-                <td className="py-3 px-2 text-right">
+                <td className="py-3 px-3 sm:px-2 font-medium text-gray-900 dark:text-gray-100 whitespace-nowrap">{row.segment}</td>
+                <td className="py-3 px-3 sm:px-2 text-right text-gray-700 dark:text-gray-300 whitespace-nowrap">{formatCurrency(row.upb)}</td>
+                <td className="py-3 px-3 sm:px-2 text-right text-gray-700 dark:text-gray-300 whitespace-nowrap">{row.count.toLocaleString()}</td>
+                <td className="py-3 px-3 sm:px-2 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <span className="text-gray-700 dark:text-gray-300 w-16">{formatPercentageValue(row.pct_of_pool)}</span>
                     <div className="w-20">
@@ -222,12 +224,14 @@ export function StratificationTable() {
                     </div>
                   </div>
                 </td>
-                <td className="py-3 px-2 text-right text-gray-700 dark:text-gray-300">{formatPercent(row.avg_rate)}</td>
-                <td className="py-3 px-2 text-right text-gray-700 dark:text-gray-300">{formatPercentageValue(row.cdr)}</td>
+                <td className="py-3 px-3 sm:px-2 text-right text-gray-700 dark:text-gray-300 whitespace-nowrap">{formatPercent(row.avg_rate)}</td>
+                <td className="py-3 px-3 sm:px-2 text-right text-gray-700 dark:text-gray-300 whitespace-nowrap">{formatPercentageValue(row.cdr)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+          </div>
+        </div>
       </div>
     </div>
   );

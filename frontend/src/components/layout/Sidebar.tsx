@@ -45,11 +45,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         transform transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
-        {/* Close button for mobile */}
+        {/* Close button for mobile - 44px minimum touch target */}
         <div className="lg:hidden absolute top-4 right-4">
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-2"
+            className="text-gray-400 hover:text-white p-3 min-w-[44px] min-h-[44px] flex items-center justify-center"
+            aria-label="Close menu"
           >
             <FiX className="w-6 h-6" />
           </button>
@@ -76,7 +77,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 to={item.path}
                 onClick={() => onClose()}
                 className={({ isActive }) => `
-                  flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                  flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors min-h-[44px]
                   ${isActive
                     ? 'bg-blue-600 text-white'
                     : 'text-gray-400 hover:bg-gray-800 hover:text-white'

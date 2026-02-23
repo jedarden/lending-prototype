@@ -94,7 +94,7 @@ export function CashFlowProjection() {
         <select
           value={selectedVintage}
           onChange={(e) => handleVintageChange(e.target.value)}
-          className="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full md:w-64 px-3 py-2.5 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-h-[44px]"
         >
           <option value="">Manual Input (Custom)</option>
           {vintages.map(vintage => (
@@ -316,37 +316,41 @@ export function CashFlowProjection() {
 
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="px-4 py-3 border-b border-gray-200">
-              <h3 className="font-semibold text-gray-900">Monthly Cash Flows</h3>
+              <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Monthly Cash Flows</h3>
             </div>
-            <div className="overflow-x-auto max-h-96">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 sticky top-0">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-medium text-gray-600">Mo</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Balance</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Principal</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Interest</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Prepay</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Default</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Recovery</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-600">Net CF</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {cashFlows.slice(0, 60).map((cf) => (
-                    <tr key={cf.month} className="hover:bg-gray-50">
-                      <td className="px-3 py-1 text-gray-600">{cf.month}</td>
-                      <td className="px-3 py-1 text-right text-gray-700">{formatCurrency(cf.beginningBalance)}</td>
-                      <td className="px-3 py-1 text-right text-gray-700">{formatCurrency(cf.scheduledPrincipal)}</td>
-                      <td className="px-3 py-1 text-right text-gray-700">{formatCurrency(cf.scheduledInterest)}</td>
-                      <td className="px-3 py-1 text-right text-green-700">{formatCurrency(cf.prepayment)}</td>
-                      <td className="px-3 py-1 text-right text-red-700">{formatCurrency(cf.defaultPrincipal)}</td>
-                      <td className="px-3 py-1 text-right text-blue-700">{formatCurrency(cf.recovery)}</td>
-                      <td className="px-3 py-1 text-right font-medium text-gray-900">{formatCurrency(cf.netCashFlow)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="overflow-x-auto max-h-96 -mx-4 sm:mx-0">
+              <div className="inline-block min-w-full align-middle">
+                <div className="overflow-hidden">
+                  <table className="min-w-full text-xs sm:text-sm">
+                    <thead className="bg-gray-50 sticky top-0">
+                      <tr>
+                        <th className="px-2 sm:px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">Mo</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Balance</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Principal</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Interest</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Prepay</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Default</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Recovery</th>
+                        <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Net CF</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {cashFlows.slice(0, 60).map((cf) => (
+                        <tr key={cf.month} className="hover:bg-gray-50">
+                          <td className="px-2 sm:px-3 py-1 text-gray-600 whitespace-nowrap">{cf.month}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.beginningBalance)}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.scheduledPrincipal)}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.scheduledInterest)}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right text-green-700 whitespace-nowrap">{formatCurrency(cf.prepayment)}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right text-red-700 whitespace-nowrap">{formatCurrency(cf.defaultPrincipal)}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right text-blue-700 whitespace-nowrap">{formatCurrency(cf.recovery)}</td>
+                          <td className="px-2 sm:px-3 py-1 text-right font-medium text-gray-900 whitespace-nowrap">{formatCurrency(cf.netCashFlow)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </div>

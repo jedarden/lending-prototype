@@ -167,13 +167,13 @@ function DeleteConfirmation({ scenarioName, onConfirm, onCancel }: DeleteConfirm
         <div className="flex gap-3">
           <button
             onClick={onConfirm}
-            className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+            className="flex-1 px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium min-h-[44px]"
           >
             Delete
           </button>
           <button
             onClick={onCancel}
-            className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+            className="flex-1 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium min-h-[44px]"
           >
             Cancel
           </button>
@@ -282,15 +282,15 @@ export function ScenarioManager() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Scenario Management</h2>
-          <p className="text-sm text-gray-600">Select scenarios for analysis and create custom scenarios</p>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">Scenario Management</h2>
+          <p className="text-xs sm:text-sm text-gray-600">Select scenarios for analysis and create custom scenarios</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={handleExport}
-            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center gap-2"
+            className="px-4 py-2.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center gap-2 min-h-[44px] text-sm sm:text-base"
             title="Export scenarios to JSON"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -298,7 +298,7 @@ export function ScenarioManager() {
             </svg>
             Export
           </button>
-          <label className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center gap-2 cursor-pointer">
+          <label className="px-4 py-2.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium flex items-center gap-2 cursor-pointer min-h-[44px] text-sm sm:text-base">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
@@ -312,7 +312,7 @@ export function ScenarioManager() {
           </label>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
+            className="px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2 min-h-[44px] text-sm sm:text-base"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -353,13 +353,13 @@ export function ScenarioManager() {
           {templates.map((scenario) => (
             <label
               key={scenario.id}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition-colors"
+              className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition-colors min-h-[44px]"
             >
               <input
                 type="checkbox"
                 checked={state.selected.has(scenario.id)}
                 onChange={() => handleToggleSelection(scenario.id)}
-                className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                className="w-5 h-5 min-w-[20px] min-h-[20px] text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
               />
               <div
                 className="w-6 h-6 rounded border border-gray-300 flex-shrink-0"
@@ -403,30 +403,32 @@ export function ScenarioManager() {
             <p className="text-sm text-gray-500 mt-1">Click "New Scenario" to create your first custom scenario</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600 w-12">
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <div className="inline-block min-w-full align-middle">
+              <div className="overflow-hidden">
+                <table className="min-w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-medium text-gray-600 w-12">
                     <input
                       type="checkbox"
                       className="w-5 h-5 text-blue-600 rounded opacity-0 pointer-events-none"
                       aria-hidden="true"
                     />
                   </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Name</th>
-                  <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">CDR</th>
-                  <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">CPR</th>
-                  <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">Loss Severity</th>
-                  <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">Recovery Lag</th>
-                  <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">Color</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {state.custom.map((scenario) => (
-                  <tr key={scenario.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
+                      <th className="px-2 sm:px-4 py-3 text-left text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">Name</th>
+                      <th className="px-2 sm:px-4 py-3 text-center text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">CDR</th>
+                      <th className="px-2 sm:px-4 py-3 text-center text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">CPR</th>
+                      <th className="px-2 sm:px-4 py-3 text-center text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">Loss Severity</th>
+                      <th className="px-2 sm:px-4 py-3 text-center text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">Recovery Lag</th>
+                      <th className="px-2 sm:px-4 py-3 text-center text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">Color</th>
+                      <th className="px-2 sm:px-4 py-3 text-right text-xs sm:text-sm font-medium text-gray-600 whitespace-nowrap">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {state.custom.map((scenario) => (
+                      <tr key={scenario.id} className="hover:bg-gray-50">
+                        <td className="px-2 sm:px-4 py-3">
                       <input
                         type="checkbox"
                         checked={state.selected.has(scenario.id)}
@@ -434,14 +436,14 @@ export function ScenarioManager() {
                         className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
                       />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900">{scenario.name}</div>
-                    </td>
-                    <td className="px-4 py-3 text-center text-gray-700">{scenario.cdr.toFixed(1)}%</td>
-                    <td className="px-4 py-3 text-center text-gray-700">{scenario.cpr.toFixed(1)}%</td>
-                    <td className="px-4 py-3 text-center text-gray-700">{scenario.lossSeverity.toFixed(0)}%</td>
-                    <td className="px-4 py-3 text-center text-gray-700">{scenario.recoveryLag} mo</td>
-                    <td className="px-4 py-3">
+                        <td className="px-2 sm:px-4 py-3">
+                          <div className="font-medium text-gray-900 text-xs sm:text-sm whitespace-nowrap">{scenario.name}</div>
+                        </td>
+                        <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.cdr.toFixed(1)}%</td>
+                        <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.cpr.toFixed(1)}%</td>
+                        <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.lossSeverity.toFixed(0)}%</td>
+                        <td className="px-2 sm:px-4 py-3 text-center text-gray-700 text-xs sm:text-sm whitespace-nowrap">{scenario.recoveryLag} mo</td>
+                        <td className="px-2 sm:px-4 py-3">
                       <div className="flex items-center justify-center gap-2">
                         <div
                           className="w-6 h-6 rounded border border-gray-300"
@@ -450,22 +452,22 @@ export function ScenarioManager() {
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => dispatch({ type: 'START_EDIT', payload: scenario.id })}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                          title="Edit scenario"
-                        >
+                        <td className="px-2 sm:px-4 py-3">
+                          <div className="flex items-center justify-end gap-1 sm:gap-2">
+                            <button
+                              onClick={() => dispatch({ type: 'START_EDIT', payload: scenario.id })}
+                              className="p-2.5 text-blue-600 hover:bg-blue-50 rounded transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                              title="Edit scenario"
+                            >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         </button>
-                        <button
-                          onClick={() => setDeleteConfirmId(scenario.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
-                          title="Delete scenario"
-                        >
+                            <button
+                              onClick={() => setDeleteConfirmId(scenario.id)}
+                              className="p-2.5 text-red-600 hover:bg-red-50 rounded transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                              title="Delete scenario"
+                            >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
@@ -473,9 +475,11 @@ export function ScenarioManager() {
                       </div>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
       </div>

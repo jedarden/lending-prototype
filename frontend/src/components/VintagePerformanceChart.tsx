@@ -61,16 +61,18 @@ export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) 
         <InfoTooltip content="Performance metrics grouped by loan origination quarter. CDR (Constant Default Rate) measures defaults; CPR (Constant Prepayment Rate) measures early payoffs." />
       </h2>
 
-      <ResponsiveContainer width="100%" height={250} className="sm:h-[300px]">
-        <BarChart data={vintageData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+      <div className="w-full h-[250px] sm:h-[300px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={vintageData} margin={{ top: 20, right: 10, left: 0, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis
-            dataKey="vintage"
-            tick={{ fontSize: 12 }}
-            angle={-45}
-            textAnchor="end"
-            height={60}
-          />
+            <XAxis
+              dataKey="vintage"
+              tick={{ fontSize: 10 }}
+              angle={-45}
+              textAnchor="end"
+              height={60}
+              interval="preserveStartEnd"
+            />
           <YAxis
             tickFormatter={(v) => `${v}%`}
             domain={[0, 'auto']}
@@ -104,8 +106,9 @@ export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) 
               radius={[4, 4, 0, 0]}
             />
           )}
-        </BarChart>
-      </ResponsiveContainer>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

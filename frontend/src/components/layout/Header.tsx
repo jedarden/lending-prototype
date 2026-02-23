@@ -10,10 +10,10 @@ export function Header({ onMenuClick }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between">
       <div className="flex items-center gap-2 sm:gap-4">
-        {/* Hamburger menu for mobile */}
+        {/* Hamburger menu for mobile - 44px minimum touch target */}
         <button
           onClick={onMenuClick}
-          className="lg:hidden text-gray-600 hover:text-gray-900 p-2 -ml-2"
+          className="lg:hidden text-gray-600 hover:text-gray-900 p-3 -ml-3 min-w-[44px] min-h-[44px] flex items-center justify-center"
           aria-label="Open menu"
         >
           <FiMenu className="w-6 h-6" />

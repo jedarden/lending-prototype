@@ -107,11 +107,11 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
         </h2>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">Metric:</span>
+          <span className="text-xs sm:text-sm text-gray-600">Metric:</span>
           <div className="flex rounded border overflow-hidden">
             <button
               onClick={() => setMetric('cdr')}
-              className={`px-3 py-1 text-sm font-medium transition-colors ${
+              className={`px-4 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] ${
                 metric === 'cdr'
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
@@ -121,7 +121,7 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
             </button>
             <button
               onClick={() => setMetric('cpr')}
-              className={`px-3 py-1 text-sm font-medium transition-colors ${
+              className={`px-4 py-2 text-xs sm:text-sm font-medium transition-colors min-h-[44px] ${
                 metric === 'cpr'
                   ? 'bg-blue-600 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-50'
@@ -133,17 +133,18 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
         </div>
       </div>
 
-      <ResponsiveContainer width="100%" height={250} className="sm:h-[350px]">
-        <LineChart
-          data={chartData}
-          margin={{ top: 20, right: 30, left: 20, bottom: 40 }}
-        >
+      <div className="w-full h-[250px] sm:h-[350px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={chartData}
+            margin={{ top: 20, right: 10, left: 0, bottom: 40 }}
+          >
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis
-            dataKey="month"
-            label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -5 }}
-            tick={{ fontSize: 12 }}
-          />
+            <XAxis
+              dataKey="month"
+              label={{ value: 'Loan Age (months)', position: 'insideBottom', offset: -5, style: { fontSize: '12px' } }}
+              tick={{ fontSize: 10 }}
+            />
           <YAxis
             label={{ value: 'Cumulative Rate (%)', angle: -90, position: 'insideLeft' }}
             tickFormatter={(v) => `${v}%`}
@@ -182,8 +183,9 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
               />
             ) : null;
           })}
-        </LineChart>
-      </ResponsiveContainer>
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
