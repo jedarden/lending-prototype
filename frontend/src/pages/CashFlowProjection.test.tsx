@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { CashFlowProjection } from './CashFlowProjection';
@@ -9,25 +9,16 @@ function renderWithRouter(component: React.ReactElement) {
 }
 
 describe('CashFlowProjection', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it('renders vintage picker component', async () => {
     renderWithRouter(<CashFlowProjection />);
 
-    // Fast-forward past the loading state (300ms)
-    vi.advanceTimersByTime(300);
-
-    // Wait for the loading state to complete
-    await waitFor(() => {
-      expect(screen.getByText('Select Vintage')).toBeInTheDocument();
-    });
+    // Wait for the loading state to complete (300ms loading time)
+    await waitFor(
+      () => {
+        expect(screen.getByText('Select Vintage')).toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
 
     // Check if the VintageTypeahead input is rendered
     const vintageInput = screen.getByPlaceholderText(/Type to search vintages/i);
@@ -38,14 +29,14 @@ describe('CashFlowProjection', () => {
   it('vintage picker is in the main content area', async () => {
     renderWithRouter(<CashFlowProjection />);
 
-    // Fast-forward past the loading state
-    vi.advanceTimersByTime(300);
-
     // Wait for the loading state to complete
-    await waitFor(() => {
-      const vintageSection = screen.getByText('Select Vintage').closest('div');
-      expect(vintageSection).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        const vintageSection = screen.getByText('Select Vintage').closest('div');
+        expect(vintageSection).toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
 
     const vintageSection = screen.getByText('Select Vintage').closest('div');
 
@@ -58,13 +49,13 @@ describe('CashFlowProjection', () => {
   it('renders all main sections in correct order', async () => {
     renderWithRouter(<CashFlowProjection />);
 
-    // Fast-forward past the loading state
-    vi.advanceTimersByTime(300);
-
     // Wait for the loading state to complete
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Cash Flow Projection/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Cash Flow Projection/i })).toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
 
     // Verify page structure
     expect(screen.getByText('Select Vintage')).toBeInTheDocument();
