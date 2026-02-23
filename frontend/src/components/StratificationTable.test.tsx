@@ -29,10 +29,8 @@ describe('StratificationTable', () => {
       const table = screen.getByRole('table');
       const upbHeader = screen.getByText('UPB');
 
-      // Get initial first row value
+      // Get table body for checking rows
       const tbody = within(table).getAllByRole('rowgroup')[1];
-      const initialFirstRow = within(tbody).getAllByRole('row')[0];
-      const initialFirstValue = within(initialFirstRow).getAllByRole('cell')[1].textContent;
 
       // Click UPB header to sort
       fireEvent.click(upbHeader);
