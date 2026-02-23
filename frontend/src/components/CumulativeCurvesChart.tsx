@@ -73,6 +73,7 @@ function transformCumulativeData(
 
 export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
   const [metric, setMetric] = useState<'cdr' | 'cpr'>('cdr');
+  const [hiddenVintages, setHiddenVintages] = useState<Set<string>>(new Set());
 
   const chartData = transformCumulativeData(data, metric);
   const vintages = Object.keys(data).sort();
@@ -80,6 +81,22 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
   const metricDescription = metric === 'cdr'
     ? 'Cumulative Default Rate shows the total percentage of loans that have defaulted over time.'
     : 'Cumulative Prepayment Rate shows the total percentage of loans that have paid off early over time.';
+
+  // Handle legend click to toggle vintage visibility
+  const handleLegendClick = (data: any) => {
+    const dataKey = data?.dataKey || data?.value;
+    if (!dataKey || typeof dataKey !== 'string') return;
+
+    setHiddenVintages(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(dataKey)) {
+        newSet.delete(dataKey);
+      } else {
+        newSet.add(dataKey);
+      }
+      return newSet;
+    });
+  };
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
@@ -147,20 +164,24 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
           />
           <Legend
             formatter={(value) => formatVintageLabel(value as string)}
-            wrapperStyle={{ paddingTop: '10px' }}
+            wrapperStyle={{ paddingTop: '10px', cursor: 'pointer' }}
+            onClick={handleLegendClick}
           />
-          {vintages.map((vintage, index) => (
-            <Line
-              key={vintage}
-              dataKey={vintage}
-              name={vintage}
-              stroke={VINTAGE_COLORS[index % VINTAGE_COLORS.length]}
-              strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 5 }}
-              connectNulls={false}
-            />
-          ))}
+          {vintages.map((vintage, index) => {
+            const isHidden = hiddenVintages.has(vintage);
+            return !isHidden ? (
+              <Line
+                key={vintage}
+                dataKey={vintage}
+                name={vintage}
+                stroke={VINTAGE_COLORS[index % VINTAGE_COLORS.length]}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 5 }}
+                connectNulls={false}
+              />
+            ) : null;
+          })}
         </LineChart>
       </ResponsiveContainer>
     </div>

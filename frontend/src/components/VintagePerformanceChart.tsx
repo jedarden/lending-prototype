@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { useState } from 'react';
 import { InfoTooltip } from './ui/InfoTooltip';
 
 interface VintageDataPoint {
@@ -34,7 +35,24 @@ const transformVintageData = (
 };
 
 export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) {
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(new Set());
   const vintageData = transformVintageData(data);
+
+  // Handle legend click to toggle series visibility
+  const handleLegendClick = (data: any) => {
+    const dataKey = data?.dataKey || data?.value;
+    if (!dataKey || typeof dataKey !== 'string') return;
+
+    setHiddenSeries(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(dataKey)) {
+        newSet.delete(dataKey);
+      } else {
+        newSet.add(dataKey);
+      }
+      return newSet;
+    });
+  };
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
@@ -66,19 +84,26 @@ export function VintagePerformanceChart({ data }: VintagePerformanceChartProps) 
               borderRadius: '4px',
             }}
           />
-          <Legend />
-          <Bar
-            dataKey="cdr"
-            name="CDR (Default)"
-            fill="#ef4444"
-            radius={[4, 4, 0, 0]}
+          <Legend
+            wrapperStyle={{ cursor: 'pointer' }}
+            onClick={handleLegendClick}
           />
-          <Bar
-            dataKey="cpr"
-            name="CPR (Prepay)"
-            fill="#22c55e"
-            radius={[4, 4, 0, 0]}
-          />
+          {!hiddenSeries.has('cdr') && (
+            <Bar
+              dataKey="cdr"
+              name="CDR (Default)"
+              fill="#ef4444"
+              radius={[4, 4, 0, 0]}
+            />
+          )}
+          {!hiddenSeries.has('cpr') && (
+            <Bar
+              dataKey="cpr"
+              name="CPR (Prepay)"
+              fill="#22c55e"
+              radius={[4, 4, 0, 0]}
+            />
+          )}
         </BarChart>
       </ResponsiveContainer>
     </div>
