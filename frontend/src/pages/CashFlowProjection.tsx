@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { projectCashFlows, calculateCashFlowSummary } from '../lib/calculations/cashflow';
 import { calculateIRR, solvePrice } from '../lib/calculations/irr';
+import { data } from '@/lib/data/loader';
 import type { CashFlowInput } from '../lib/types';
 
 const defaultInput: CashFlowInput = {
@@ -14,9 +15,43 @@ const defaultInput: CashFlowInput = {
 };
 
 export function CashFlowProjection() {
+  const [selectedVintage, setSelectedVintage] = useState<string>('');
   const [input, setInput] = useState<CashFlowInput>(defaultInput);
   const [pricePercent, setPricePercent] = useState(95);
   const [targetIRR, setTargetIRR] = useState(12);
+
+  // Get available vintages from stratification data
+  const vintages = useMemo(() => {
+    return data.stratifications.vintage.map(v => v.segment).sort();
+  }, []);
+
+  // Handle vintage selection
+  const handleVintageChange = (vintage: string) => {
+    setSelectedVintage(vintage);
+
+    if (!vintage) {
+      // Reset to default if no vintage selected
+      setInput(defaultInput);
+      return;
+    }
+
+    // Find vintage data
+    const vintageStrat = data.stratifications.vintage.find(v => v.segment === vintage);
+    const vintageCurve = data.performance.vintageCurves[vintage];
+    const vintageAssumption = data.baseAssumptions.by_vintage.find(v => v.vintage === vintage);
+
+    if (vintageStrat && vintageCurve && vintageAssumption) {
+      setInput({
+        upb: vintageStrat.upb,
+        wac: vintageStrat.avg_rate,
+        wam: vintageAssumption.wam,
+        cdr: vintageCurve.cdr,
+        cpr: vintageCurve.cpr,
+        lossSeverity: data.baseAssumptions.loss_severity,
+        recoveryLag: 6
+      });
+    }
+  };
 
   const cashFlows = useMemo(() => projectCashFlows(input), [input]);
   const summary = useMemo(() => calculateCashFlowSummary(cashFlows), [cashFlows]);
@@ -41,6 +76,30 @@ export function CashFlowProjection() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Cash Flow Projection</h1>
         <p className="text-gray-600">Model future cash flows and calculate IRR</p>
+      </div>
+
+      {/* Vintage Picker */}
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Select Vintage
+        </label>
+        <select
+          value={selectedVintage}
+          onChange={(e) => handleVintageChange(e.target.value)}
+          className="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="">Manual Input (Custom)</option>
+          {vintages.map(vintage => (
+            <option key={vintage} value={vintage}>
+              {vintage}
+            </option>
+          ))}
+        </select>
+        {selectedVintage && (
+          <p className="mt-2 text-sm text-gray-500">
+            Using actual portfolio data for {selectedVintage}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
