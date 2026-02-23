@@ -3,7 +3,7 @@
 // Full scenario management, comparison, and sensitivity analysis
 // ============================================================================
 
-import { useState, useMemo, lazy, Suspense } from 'react';
+import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { projectCashFlows } from '../lib/calculations/cashflow';
 import { calculateIRR } from '../lib/calculations/irr';
 import { baseAssumptions } from '../lib/data/loader';
@@ -49,21 +49,7 @@ export function ScenarioAnalysis() {
   // Get selected scenarios from ScenarioManager (via shared localStorage)
   const selectedScenarios = useSelectedScenarios();
 
-  // Track when scenarios are loaded
-  useMemo(() => {
-    if (selectedScenarios.length > 0) {
-      trackEvent('scenarios_loaded', {
-        scenario_count: selectedScenarios.length,
-        scenario_names: selectedScenarios.map(s => s.name),
-      });
-    }
-  }, [selectedScenarios.length]); // Only track when count changes
-
-  if (isLoading) {
-    return <ScenarioAnalysisLoader />;
-  }
-
-  // Calculate IRR for each selected scenario
+  // Calculate IRR for each selected scenario (must be before early return to satisfy Rules of Hooks)
   const scenariosWithIRR = useMemo(() => {
     return selectedScenarios.map(scenario => {
       const cashFlows = projectCashFlows({
@@ -92,6 +78,21 @@ export function ScenarioAnalysis() {
   // Base scenario for sensitivity heatmap (use first template)
   const templates = getScenarioTemplates();
   const baseScenario = templates[0]; // "Base" scenario
+
+  // Track when scenarios are loaded (using useEffect for side effects)
+  useEffect(() => {
+    if (selectedScenarios.length > 0) {
+      trackEvent('scenarios_loaded', {
+        scenario_count: selectedScenarios.length,
+        scenario_names: selectedScenarios.map(s => s.name),
+      });
+    }
+  }, [selectedScenarios.length, trackEvent]); // Track when count changes
+
+  // Early return for loading state (must come AFTER all hooks)
+  if (isLoading) {
+    return <ScenarioAnalysisLoader />;
+  }
 
   return (
     <div className="p-4 sm:p-6 space-y-6">
