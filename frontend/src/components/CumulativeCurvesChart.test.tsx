@@ -29,19 +29,23 @@ vi.mock('recharts', () => ({
 // Mock data for testing
 const mockCumulativeCurves: CumulativeCurves = {
   '2014.0Q1.0': {
-    vintage_label: '2014.0Q1.0',
+    originated_upb: 1000000,
+    loan_count: 100,
+    max_age_months: 3,
     monthly_curves: [
-      { month: 1, cumulative_cdr: 0.1, cumulative_cpr: 0.5 },
-      { month: 2, cumulative_cdr: 0.2, cumulative_cpr: 1.0 },
-      { month: 3, cumulative_cdr: 0.3, cumulative_cpr: 1.5 },
+      { month: 1, cumulative_cdr: 0.1, cumulative_cpr: 0.5, remaining_factor: 99.9 },
+      { month: 2, cumulative_cdr: 0.2, cumulative_cpr: 1.0, remaining_factor: 99.8 },
+      { month: 3, cumulative_cdr: 0.3, cumulative_cpr: 1.5, remaining_factor: 99.7 },
     ],
   },
   '2015.0Q1.0': {
-    vintage_label: '2015.0Q1.0',
+    originated_upb: 1200000,
+    loan_count: 120,
+    max_age_months: 3,
     monthly_curves: [
-      { month: 1, cumulative_cdr: 0.15, cumulative_cpr: 0.6 },
-      { month: 2, cumulative_cdr: 0.25, cumulative_cpr: 1.1 },
-      { month: 3, cumulative_cdr: 0.35, cumulative_cpr: 1.6 },
+      { month: 1, cumulative_cdr: 0.15, cumulative_cpr: 0.6, remaining_factor: 99.85 },
+      { month: 2, cumulative_cdr: 0.25, cumulative_cpr: 1.1, remaining_factor: 99.75 },
+      { month: 3, cumulative_cdr: 0.35, cumulative_cpr: 1.6, remaining_factor: 99.65 },
     ],
   },
 };
