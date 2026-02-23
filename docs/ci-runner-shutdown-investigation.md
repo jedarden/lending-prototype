@@ -129,6 +129,26 @@ The solution will be validated by:
 
 ## Follow-up Actions Required
 
+### ✅ Root Cause Identified (2026-02-23)
+
+**Investigation complete!** See: [`docs/arc-runner-resource-exhaustion-analysis.md`](./arc-runner-resource-exhaustion-analysis.md)
+
+**Root Cause:** Cluster resource exhaustion in apexalgo-iad cluster preventing ARC from scaling runner pods.
+
+**Evidence:**
+- 6 workflows stuck in "in_progress" state
+- 2 runner pods stuck in Pending (FailedScheduling: Insufficient cpu, memory)
+- Node at 111% CPU, multiple nodes at 80-97% memory
+- ARC trying to scale from 6 to 8 runners but cluster lacks capacity
+
+**Recommended Solutions:**
+1. **Immediate:** Reduce maxRunners from 24 to 6 (match current capacity)
+2. **Medium-term:** Add dedicated nodes with taints for GitHub Actions runners
+
+See full analysis document for implementation details.
+
+---
+
 ### Infrastructure Investigation (Human Required)
 
 A human bead has been created for infrastructure team to investigate:
