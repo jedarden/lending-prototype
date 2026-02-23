@@ -20,6 +20,33 @@ const defaultInput: CashFlowInput = {
   recoveryLag: 6
 };
 
+// Sortable field types for the inline cash flow table
+type SortField = 'month' | 'beginningBalance' | 'scheduledPrincipal' | 'scheduledInterest' | 'prepayment' | 'defaultPrincipal' | 'recovery' | 'netCashFlow';
+
+// Sort icon component
+function SortIcon({ direction }: { direction: 'asc' | 'desc' | null }) {
+  return (
+    <div className="inline-flex flex-col gap-0 -my-1 ml-1">
+      <svg
+        className={`w-3 h-3 ${direction === 'asc' ? 'text-blue-600' : 'text-gray-400'}`}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
+      </svg>
+      <svg
+        className={`w-3 h-3 ${direction === 'desc' ? 'text-blue-600' : 'text-gray-400'}`}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  );
+}
+
 export function CashFlowProjection() {
   const isLoading = useDataLoading(300);
   const { trackEvent } = useAnalytics(); // Track page views and interactions
@@ -28,6 +55,8 @@ export function CashFlowProjection() {
   const [pricePercent, setPricePercent] = useState(95);
   const [targetIRR, setTargetIRR] = useState(12);
   const [viewMode, setViewMode] = useState<'table' | 'chart'>('table');
+  const [sortField, setSortField] = useState<SortField>('month');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   // Get available vintages from stratification data
   const vintages = useMemo(() => {
@@ -52,6 +81,28 @@ export function CashFlowProjection() {
 
   const totalCashFlow = summary.totalCashFlow;
   const totalReturn = ((totalCashFlow - purchasePrice) / purchasePrice) * 100;
+
+  // Sort cash flows for table display
+  const sortedCashFlows = useMemo(() => {
+    return [...cashFlows].sort((a, b) => {
+      const aVal = a[sortField];
+      const bVal = b[sortField];
+      const cmp = aVal - bVal;
+      return sortDirection === 'asc' ? cmp : -cmp;
+    });
+  }, [cashFlows, sortField, sortDirection]);
+
+  // Handle column header click for sorting
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      // Toggle direction if clicking same field
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      // Set new field and default to asc for month, desc for others
+      setSortField(field);
+      setSortDirection(field === 'month' ? 'asc' : 'desc');
+    }
+  };
 
   // Early return for loading state (must come AFTER all hooks)
   if (isLoading) {
@@ -350,20 +401,84 @@ export function CashFlowProjection() {
             {viewMode === 'table' ? (
               <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
                 <table className="min-w-full text-xs sm:text-sm">
-                  <thead className="bg-gray-50 sticky top-0">
+                  <thead className="bg-gray-50 sticky top-0 z-10">
                     <tr>
-                      <th className="px-2 sm:px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">Mo</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Balance</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Principal</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Interest</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Prepay</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Default</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Recovery</th>
-                      <th className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap">Net CF</th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('month')}
+                      >
+                        <span className="inline-flex items-center">
+                          Mo
+                          <SortIcon direction={sortField === 'month' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('beginningBalance')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Balance
+                          <SortIcon direction={sortField === 'beginningBalance' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('scheduledPrincipal')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Principal
+                          <SortIcon direction={sortField === 'scheduledPrincipal' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('scheduledInterest')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Interest
+                          <SortIcon direction={sortField === 'scheduledInterest' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('prepayment')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Prepay
+                          <SortIcon direction={sortField === 'prepayment' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('defaultPrincipal')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Default
+                          <SortIcon direction={sortField === 'defaultPrincipal' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('recovery')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Recovery
+                          <SortIcon direction={sortField === 'recovery' ? sortDirection : null} />
+                        </span>
+                      </th>
+                      <th
+                        className="px-2 sm:px-3 py-2 text-right font-medium text-gray-600 whitespace-nowrap cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                        onClick={() => handleSort('netCashFlow')}
+                      >
+                        <span className="inline-flex items-center justify-end">
+                          Net CF
+                          <SortIcon direction={sortField === 'netCashFlow' ? sortDirection : null} />
+                        </span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {cashFlows.slice(0, 60).map((cf) => (
+                    {sortedCashFlows.slice(0, 60).map((cf) => (
                       <tr key={cf.month} className="hover:bg-gray-50">
                         <td className="px-2 sm:px-3 py-1 text-gray-600 whitespace-nowrap">{cf.month}</td>
                         <td className="px-2 sm:px-3 py-1 text-right text-gray-700 whitespace-nowrap">{formatCurrency(cf.beginningBalance)}</td>
