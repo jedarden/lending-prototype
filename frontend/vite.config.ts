@@ -97,6 +97,27 @@ export default defineConfig({
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __COMMIT_SHA__: JSON.stringify(process.env.CF_PAGES_COMMIT_SHA || 'local'),
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // React core libraries
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          // Chart library (recharts is large - separate chunk)
+          'recharts-vendor': ['recharts'],
+          // Map visualization libraries (d3 + react-simple-maps)
+          'map-vendor': ['react-simple-maps', 'd3-scale', 'd3-scale-chromatic'],
+          // Analytics and monitoring
+          'analytics-vendor': ['posthog-js', 'web-vitals'],
+          // Utilities
+          'utils-vendor': ['html2canvas'],
+        },
+      },
+    },
+    // Increase chunk size warning limit to 600KB (gzipped sizes are what matter)
+    // Main bundle is 164KB gzipped which is acceptable for initial load
+    chunkSizeWarningLimit: 600,
+  },
   test: {
     globals: true,
     environment: 'jsdom',

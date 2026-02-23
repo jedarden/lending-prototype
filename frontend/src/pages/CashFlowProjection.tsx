@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { projectCashFlows, calculateCashFlowSummary } from '../lib/calculations/cashflow';
 import { calculateIRR, solvePrice } from '../lib/calculations/irr';
 import { data } from '@/lib/data/loader';
@@ -7,9 +7,11 @@ import { InfoTooltip } from '@/components/ui/InfoTooltip';
 import { CashFlowProjectionLoader } from '@/components/ui/LoadingSkeleton';
 import { useDataLoading } from '@/hooks/useDataLoading';
 import { useAnalytics } from '@/hooks/useAnalytics';
-import { CashFlowChart } from '@/components/cashflow/CashFlowChart';
 import { VintageTypeahead } from '@/components/ui/VintageTypeahead';
 import { SliderTextInput } from '@/components/ui/SliderTextInput';
+
+// Lazy load chart component (only needed when viewMode === 'chart')
+const CashFlowChart = lazy(() => import('@/components/cashflow/CashFlowChart').then(m => ({ default: m.CashFlowChart })));
 
 const defaultInput: CashFlowInput = {
   upb: 1000000,
@@ -520,7 +522,16 @@ export function CashFlowProjection() {
               </div>
             ) : (
               <div className="p-4">
-                <CashFlowChart cashFlows={cashFlows} />
+                <Suspense fallback={
+                  <div className="flex items-center justify-center h-64">
+                    <div className="text-center">
+                      <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent"></div>
+                      <p className="mt-2 text-sm text-gray-600">Loading chart...</p>
+                    </div>
+                  </div>
+                }>
+                  <CashFlowChart cashFlows={cashFlows} />
+                </Suspense>
               </div>
             )}
           </div>
