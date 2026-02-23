@@ -6,6 +6,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { FiDownload, FiImage, FiFileText } from 'react-icons/fi';
 import { exportChartToPNG, exportToCSV, exportToJSON } from '@/lib/export-utils';
+import { trackInteractionEvent } from '@/lib/performance';
 
 export interface ExportButtonsProps {
   /** Reference to the chart container element for PNG export */
@@ -73,6 +74,8 @@ export function ExportButtons({
       return;
     }
 
+    trackInteractionEvent('export_png', { filename, component: 'ExportButtons' });
+
     setIsExporting(true);
     setIsOpen(false);
 
@@ -95,6 +98,8 @@ export function ExportButtons({
       return;
     }
 
+    trackInteractionEvent('export_csv', { filename, component: 'ExportButtons', rows: data.length });
+
     setIsExporting(true);
     setIsOpen(false);
 
@@ -116,6 +121,8 @@ export function ExportButtons({
       console.error('No data available for JSON export');
       return;
     }
+
+    trackInteractionEvent('export_json', { filename, component: 'ExportButtons', items: data.length });
 
     setIsExporting(true);
     setIsOpen(false);

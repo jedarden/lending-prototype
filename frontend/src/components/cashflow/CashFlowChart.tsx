@@ -4,10 +4,11 @@
 // ============================================================================
 
 import { AreaChart, Area, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { InfoTooltip } from '../ui/InfoTooltip';
 import { ExportButtons } from '../ui/ExportButtons';
 import type { MonthlyCashFlow } from '@/lib/types';
+import { trackChartRender } from '@/lib/performance';
 
 export interface CashFlowChartProps {
   cashFlows: MonthlyCashFlow[];
@@ -75,6 +76,20 @@ export function CashFlowChart({ cashFlows }: CashFlowChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
 
   const chartData = transformCashFlowData(cashFlows);
+
+  // Track chart render performance
+  useEffect(() => {
+    const startTime = performance.now();
+
+    // Use requestAnimationFrame to measure after render is complete
+    requestAnimationFrame(() => {
+      const duration = performance.now() - startTime;
+      trackChartRender('CashFlowChart', duration, {
+        data_points: chartData.length,
+        hidden_series_count: hiddenSeries.size,
+      });
+    });
+  }, [chartData.length, hiddenSeries.size]);
 
   // Handle legend click to toggle series visibility
   const handleLegendClick = useCallback((dataKey: string) => {

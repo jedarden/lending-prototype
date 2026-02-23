@@ -4,10 +4,11 @@
 // ============================================================================
 
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, type LegendProps } from 'recharts';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { InfoTooltip } from './ui/InfoTooltip';
 import { ExportButtons } from './ui/ExportButtons';
 import type { CumulativeCurves } from '@/lib/types';
+import { trackChartRender } from '@/lib/performance';
 
 interface ChartDataPoint {
   month: number;
@@ -125,6 +126,22 @@ export function CumulativeCurvesChart({ data }: CumulativeCurvesChartProps) {
 
   const chartData = transformCumulativeData(data, metric);
   const vintages = Object.keys(data).sort();
+
+  // Track chart render performance
+  useEffect(() => {
+    const startTime = performance.now();
+
+    // Use requestAnimationFrame to measure after render is complete
+    requestAnimationFrame(() => {
+      const duration = performance.now() - startTime;
+      trackChartRender('CumulativeCurvesChart', duration, {
+        metric,
+        data_points: chartData.length,
+        vintages_count: vintages.length,
+        hidden_count: hiddenVintages.size,
+      });
+    });
+  }, [chartData, metric, vintages.length, hiddenVintages.size]);
 
   const metricDescription = metric === 'cdr'
     ? 'Cumulative Default Rate shows the total percentage of loans that have defaulted over time.'

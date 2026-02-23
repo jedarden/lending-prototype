@@ -3,6 +3,8 @@
  * using bisection method for root finding
  */
 
+import { trackIRRCalculation } from '../performance';
+
 /**
  * Calculate Net Present Value (NPV) of a series of cash flows
  *
@@ -59,6 +61,8 @@ export function calculateIRR(
   tolerance: number = 1e-6,
   maxIterations: number = 50
 ): number {
+  const startTime = performance.now();
+
   // Edge case: empty cash flows
   if (cashFlows.length === 0) {
     return 0;
@@ -151,6 +155,14 @@ export function calculateIRR(
   // Convert monthly IRR to annual IRR using compound interest formula
   // annual = (1 + monthly)^12 - 1
   const annualIRR = Math.pow(1 + currentMonthlyRate, 12) - 1;
+
+  // Track performance
+  const duration = performance.now() - startTime;
+  trackIRRCalculation(duration, {
+    cash_flows_length: cashFlows.length,
+    iterations: iteration,
+    purchase_price: purchasePrice,
+  });
 
   return annualIRR;
 }

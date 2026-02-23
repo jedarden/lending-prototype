@@ -9,6 +9,7 @@ import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 const PortfolioAnalytics = lazy(() => import('./pages/PortfolioAnalytics').then(m => ({ default: m.PortfolioAnalytics })));
 const CashFlowProjection = lazy(() => import('./pages/CashFlowProjection').then(m => ({ default: m.CashFlowProjection })));
 const ScenarioAnalysis = lazy(() => import('./pages/ScenarioAnalysis').then(m => ({ default: m.ScenarioAnalysis })));
+const PerformanceDashboard = lazy(() => import('./pages/PerformanceDashboard').then(m => ({ default: m.PerformanceDashboard })));
 const Offline = lazy(() => import('./pages/Offline').then(m => ({ default: m.Offline })));
 
 // Show Agentation in dev mode OR when ?feedback=true is in URL
@@ -38,6 +39,7 @@ export default function App() {
                 <Route path="analytics" element={<PortfolioAnalytics />} />
                 <Route path="cashflow" element={<CashFlowProjection />} />
                 <Route path="scenarios" element={<ScenarioAnalysis />} />
+                <Route path="performance" element={<PerformanceDashboard />} />
               </Route>
               <Route path="/offline" element={<Offline />} />
             </Routes>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { InfoTooltip } from './InfoTooltip';
+import { trackInteractionEvent, createPerformanceTimer } from '@/lib/performance';
 
 export interface SliderTextInputProps {
   label: string;
@@ -41,10 +42,13 @@ export function SliderTextInput({
   }, [value, format, prefix, suffix]);
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const timer = createPerformanceTimer('user_interaction');
     const newValue = Number(e.target.value);
     onChange(newValue);
     setInputValue(format ? format(newValue) : `${prefix}${newValue}${suffix}`);
     setIsInvalid(false);
+    timer.end({ interaction_type: 'slider_change', component: 'SliderTextInput', label });
+    trackInteractionEvent('slider_change', { component: 'SliderTextInput', label, value: newValue });
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,6 +56,7 @@ export function SliderTextInput({
   };
 
   const handleInputBlur = () => {
+    const timer = createPerformanceTimer('user_interaction');
     const parsed = parseFloat(inputValue);
     if (!isNaN(parsed)) {
       const clamped = Math.max(min, Math.min(max, parsed));
@@ -65,10 +70,13 @@ export function SliderTextInput({
 
       onChange(clamped);
       setInputValue(format ? format(clamped) : `${prefix}${clamped}${suffix}`);
+      timer.end({ interaction_type: 'text_input_blur', component: 'SliderTextInput', label });
+      trackInteractionEvent('text_input_blur', { component: 'SliderTextInput', label, value: clamped });
     } else {
       // Invalid input - show error and reset to current value
       setIsInvalid(true);
       setInputValue(format ? format(value) : `${prefix}${value}${suffix}`);
+      timer.end({ interaction_type: 'text_input_blur_invalid', component: 'SliderTextInput', label });
     }
   };
 

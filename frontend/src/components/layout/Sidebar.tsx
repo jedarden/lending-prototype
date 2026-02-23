@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FiPieChart, FiDollarSign, FiTrendingUp, FiX } from 'react-icons/fi';
+import { FiPieChart, FiDollarSign, FiTrendingUp, FiActivity, FiX } from 'react-icons/fi';
 
 const navItems = [
   {
@@ -19,6 +19,12 @@ const navItems = [
     label: 'Scenario Analysis',
     icon: FiTrendingUp,
     description: 'Compare base, stress, and upside cases'
+  },
+  {
+    path: '/performance',
+    label: 'Performance Monitor',
+    icon: FiActivity,
+    description: 'Track app performance and metrics'
   }
 ];
 
