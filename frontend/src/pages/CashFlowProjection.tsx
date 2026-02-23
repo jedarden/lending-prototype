@@ -107,8 +107,8 @@ export function CashFlowProjection() {
       return 100000000; // Fallback to $100M
     }
 
-    // Max slider value = 60% of vintage UPB
-    return Math.ceil(vintageStrat.upb * 0.6);
+    // Max slider value = 120% of vintage UPB (20% larger than vintage)
+    return Math.ceil(vintageStrat.upb * 1.2);
   }, [selectedVintage]);
 
   // Calculate dynamic step size based on scale
