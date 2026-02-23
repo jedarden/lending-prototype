@@ -1,0 +1,197 @@
+// ============================================================================
+// Cumulative Cash Flow Chart Component
+// Multi-line chart showing cumulative cash received over time by scenario
+// ============================================================================
+
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  ReferenceLine,
+  Legend,
+} from 'recharts';
+import { InfoTooltip } from '../ui/InfoTooltip';
+import { projectCashFlows } from '@/lib/calculations/cashflow';
+import type { Scenario } from '@/lib/types';
+
+export interface CumulativeCashFlowChartProps {
+  scenarios: Scenario[];
+  upb: number;      // Unpaid principal balance
+  wac: number;      // Weighted avg coupon (annual decimal, e.g., 0.125 for 12.5%)
+  wam: number;      // Weighted avg maturity (months)
+}
+
+interface ChartDataPoint {
+  month: number;
+  [scenarioId: string]: number; // Dynamic keys for each scenario
+}
+
+/**
+ * Calculate cumulative cash flows for all scenarios
+ */
+function calculateCumulativeCashFlows(
+  scenarios: Scenario[],
+  upb: number,
+  wac: number,
+  wam: number
+): { data: ChartDataPoint[]; purchasePrice: number } {
+  // Calculate purchase price from first scenario (assuming same price for all)
+  const purchasePrice = upb * (scenarios[0]?.price || 1.0);
+
+  // Project cash flows for each scenario
+  const scenarioCashFlows = scenarios.map((scenario) => {
+    const cashFlows = projectCashFlows({
+      upb,
+      wac,
+      wam,
+      cdr: scenario.cdr / 100, // Convert percentage to decimal
+      cpr: scenario.cpr / 100,
+      lossSeverity: scenario.lossSeverity,
+      recoveryLag: scenario.recoveryLag,
+    });
+
+    // Calculate cumulative cash flows
+    let cumulative = 0;
+    return cashFlows.map((cf) => {
+      cumulative += cf.netCashFlow;
+      return {
+        month: cf.month,
+        cumulative,
+      };
+    });
+  });
+
+  // Merge all scenario data into single data points (keyed by month)
+  const maxMonths = 60;
+  const chartData: ChartDataPoint[] = [];
+
+  for (let month = 0; month <= maxMonths; month++) {
+    const dataPoint: ChartDataPoint = { month };
+
+    scenarios.forEach((scenario, index) => {
+      const scenarioData = scenarioCashFlows[index];
+
+      if (month === 0) {
+        // Month 0: no cash received yet
+        dataPoint[scenario.id] = 0;
+      } else {
+        // Find the cash flow for this month (or use last available)
+        const cfPoint = scenarioData.find((cf) => cf.month === month);
+        const lastCfPoint = scenarioData[scenarioData.length - 1];
+
+        // Use the cash flow if found, otherwise use the last value (fully paid out)
+        dataPoint[scenario.id] = cfPoint ? cfPoint.cumulative : (lastCfPoint?.cumulative || 0);
+      }
+    });
+
+    chartData.push(dataPoint);
+  }
+
+  return { data: chartData, purchasePrice };
+}
+
+/**
+ * Custom tooltip showing cumulative cash for each scenario at a given month
+ */
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (!active || !payload || payload.length === 0) return null;
+
+  return (
+    <div className="bg-white border border-gray-300 rounded p-3 shadow-lg">
+      <p className="font-semibold mb-2">Month {label}</p>
+      {payload.map((entry: any) => (
+        <p key={entry.dataKey} className="text-sm" style={{ color: entry.stroke }}>
+          {entry.name}: ${(entry.value / 1000).toFixed(1)}K
+        </p>
+      ))}
+    </div>
+  );
+};
+
+export function CumulativeCashFlowChart({
+  scenarios,
+  upb,
+  wac,
+  wam,
+}: CumulativeCashFlowChartProps) {
+  const { data, purchasePrice } = calculateCumulativeCashFlows(scenarios, upb, wac, wam);
+
+  return (
+    <div className="bg-white rounded-lg shadow p-4 sm:p-6">
+      <h2 className="text-base sm:text-lg font-semibold mb-4 flex items-center gap-2">
+        Cumulative Cash Flow by Scenario
+        <InfoTooltip content="Cumulative cash received over time for each scenario. Horizontal line shows purchase price (break-even point)." />
+      </h2>
+
+      <ResponsiveContainer width="100%" height={400}>
+        <LineChart
+          data={data}
+          margin={{ top: 20, right: 30, left: 60, bottom: 20 }}
+        >
+          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+
+          <XAxis
+            dataKey="month"
+            label={{
+              value: 'Months',
+              position: 'insideBottom',
+              offset: -10,
+            }}
+            domain={[0, 60]}
+          />
+
+          <YAxis
+            tickFormatter={(v) => `$${(v / 1000).toFixed(0)}K`}
+            label={{
+              value: 'Cumulative Cash ($)',
+              angle: -90,
+              position: 'insideLeft',
+              offset: 10,
+            }}
+          />
+
+          <Tooltip content={<CustomTooltip />} />
+
+          <Legend
+            wrapperStyle={{ paddingTop: '20px' }}
+            formatter={(value) => {
+              const scenario = scenarios.find((s) => s.id === value);
+              return scenario?.name || value;
+            }}
+          />
+
+          {/* Purchase price reference line (break-even) */}
+          <ReferenceLine
+            y={purchasePrice}
+            stroke="#6b7280"
+            strokeDasharray="5 5"
+            strokeWidth={2}
+            label={{
+              value: `Purchase Price: $${(purchasePrice / 1000).toFixed(0)}K`,
+              position: 'right',
+              fill: '#6b7280',
+              fontSize: 12,
+            }}
+          />
+
+          {/* Draw a line for each scenario */}
+          {scenarios.map((scenario) => (
+            <Line
+              key={scenario.id}
+              type="monotone"
+              dataKey={scenario.id}
+              stroke={scenario.color}
+              strokeWidth={2}
+              dot={false}
+              name={scenario.name}
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

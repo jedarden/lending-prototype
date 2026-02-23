@@ -7,3 +7,4 @@ export { RollRateMatrix } from './RollRateMatrix';
 export { GeographicHeatmap } from './GeographicHeatmap';
 export { InsightsPanel } from './InsightsPanel';
 export { IRRByScenarioChart } from './IRRByScenarioChart';
+export { CumulativeCashFlowChart } from './CumulativeCashFlowChart';
