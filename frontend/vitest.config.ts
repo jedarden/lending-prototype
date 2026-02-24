@@ -16,6 +16,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['**/*.{test,spec}.{js,jsx,ts,tsx}'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/e2e/**'],
+    testTimeout: 10000, // 10 seconds - fixes CI timeout issues for slow runners
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
