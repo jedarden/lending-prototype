@@ -7,8 +7,7 @@ import { trackIRRCalculation } from '../performance';
 import {
   validateMonetary,
   validatePercentage,
-  roundToCents,
-  safeDivide
+  roundToCents
 } from './precision';
 
 /**
