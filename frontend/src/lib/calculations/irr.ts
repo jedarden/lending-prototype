@@ -4,6 +4,12 @@
  */
 
 import { trackIRRCalculation } from '../performance';
+import {
+  validateMonetary,
+  validatePercentage,
+  roundToCents,
+  safeDivide
+} from './precision';
 
 /**
  * Calculate Net Present Value (NPV) of a series of cash flows
@@ -11,7 +17,7 @@ import { trackIRRCalculation } from '../performance';
  * @param purchasePrice - Initial investment (negative cash flow at t=0)
  * @param cashFlows - Array of future cash flows (indexed by month)
  * @param rate - ANNUAL discount rate (as decimal, e.g., 0.10 for 10%)
- * @returns NPV value
+ * @returns NPV value rounded to cents
  *
  * @example
  * calculateNPV(1000, [100, 100, 100, 100], 0.12) // NPV at 12% annual
@@ -21,6 +27,10 @@ export function calculateNPV(
   cashFlows: number[],
   rate: number
 ): number {
+  // Validate inputs
+  validateMonetary(purchasePrice, 'Purchase price');
+  validatePercentage(rate, 'Discount rate');
+
   // Convert annual rate to monthly rate for monthly cash flows
   const monthlyRate = rate / 12;
 
@@ -37,7 +47,7 @@ export function calculateNPV(
     }
   }
 
-  return npv;
+  return roundToCents(npv);
 }
 
 /**
@@ -62,6 +72,19 @@ export function calculateIRR(
   maxIterations: number = 50
 ): number {
   const startTime = performance.now();
+
+  // Validate inputs
+  validateMonetary(purchasePrice, 'Purchase price');
+
+  // Validate tolerance is positive
+  if (tolerance <= 0) {
+    throw new Error(`Tolerance must be positive, got ${tolerance}`);
+  }
+
+  // Validate maxIterations is positive
+  if (maxIterations <= 0) {
+    throw new Error(`Max iterations must be positive, got ${maxIterations}`);
+  }
 
   // Edge case: empty cash flows
   if (cashFlows.length === 0) {
@@ -174,7 +197,7 @@ export function calculateIRR(
  *
  * @param targetIRR - Desired ANNUAL IRR (as decimal)
  * @param cashFlows - Array of expected cash flows (monthly)
- * @returns Purchase price that achieves the target IRR
+ * @returns Purchase price that achieves the target IRR, rounded to cents
  *
  * @example
  * solvePrice(0.10, [100, 100, 100, 100]) // Returns PV at 10% annual
@@ -183,6 +206,9 @@ export function solvePrice(
   targetIRR: number,
   cashFlows: number[]
 ): number {
+  // Validate inputs
+  validatePercentage(targetIRR, 'Target IRR');
+
   // Convert annual rate to monthly rate using compound formula inverse
   // annual = (1 + monthly)^12 - 1  =>  monthly = (1 + annual)^(1/12) - 1
   const monthlyRate = Math.pow(1 + targetIRR, 1 / 12) - 1;
@@ -198,7 +224,7 @@ export function solvePrice(
     }
   }
 
-  return price;
+  return roundToCents(price);
 }
 
 /**

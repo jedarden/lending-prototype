@@ -4,6 +4,13 @@
 // ============================================================================
 
 import type { CashFlowInput, MonthlyCashFlow } from '../types';
+import {
+  validateUPB,
+  validateWAC,
+  validateWAM,
+  validateAnnualRate,
+  validateLossSeverity,
+} from './precision';
 
 /**
  * Project monthly cash flows for a loan portfolio
@@ -16,9 +23,22 @@ import type { CashFlowInput, MonthlyCashFlow } from '../types';
  *
  * @param input - Cash flow projection parameters
  * @returns Array of monthly cash flows
+ * @throws Error if input parameters are invalid
  */
 export function projectCashFlows(input: CashFlowInput): MonthlyCashFlow[] {
   const { upb, wac, wam, cdr, cpr, lossSeverity, recoveryLag } = input;
+
+  // Validate inputs for financial accuracy
+  validateUPB(upb);
+  validateWAC(wac);
+  validateWAM(wam);
+  validateAnnualRate(cdr, 'CDR');
+  validateAnnualRate(cpr, 'CPR');
+  validateLossSeverity(lossSeverity);
+
+  if (recoveryLag < 0 || recoveryLag > 24) {
+    throw new Error(`Recovery lag must be between 0 and 24 months, got ${recoveryLag}`);
+  }
 
   // Convert annual rates to monthly
   const smm = 1 - Math.pow(1 - cpr, 1/12);  // Single Monthly Mortality
@@ -85,6 +105,12 @@ export function projectCashFlows(input: CashFlowInput): MonthlyCashFlow[] {
 
 /**
  * Calculate summary statistics from projected cash flows
+ *
+ * Returns unrounded values for maximum precision. Rounding should be
+ * applied at display time using roundToCents() utility.
+ *
+ * @param cashFlows - Array of monthly cash flows
+ * @returns Summary statistics
  */
 export function calculateCashFlowSummary(cashFlows: MonthlyCashFlow[]) {
   const totalPrincipal = cashFlows.reduce((sum, cf) => sum + cf.scheduledPrincipal, 0);
