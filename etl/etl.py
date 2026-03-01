@@ -331,13 +331,10 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
         vintage_upb = df.groupby('vintage')['funded_amnt'].sum().sort_values(ascending=False)
         if len(vintage_upb) > 0:
             max_vintage_concentration = vintage_upb.iloc[0] / total_upb
-            max_vintage_name = vintage_upb.index[0]
         else:
             max_vintage_concentration = 0.0
-            max_vintage_name = "N/A"
     else:
         max_vintage_concentration = 0.0
-        max_vintage_name = "N/A"
 
     # Weighted Average Open Accounts
     if 'open_acc' in df.columns:
@@ -378,7 +375,6 @@ def calculate_credit_metrics(df: pd.DataFrame) -> Dict[str, Any]:
         # Portfolio concentration metrics (bd-37x Phase 2)
         "grade_hhi": round(grade_hhi, 4),
         "max_vintage_concentration": round(max_vintage_concentration, 4),
-        "max_vintage_name": max_vintage_name,
         "avg_open_accounts": round(avg_open_accounts, 1),
         "avg_public_records": round(avg_public_records, 2)
     }
